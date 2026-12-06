@@ -240,7 +240,7 @@ export const AREAS: Area[] = [
 /** An area's name with Paucho's own name in it ("El rancho de Tito"); `the` lowercases the article. */
 export function areaName(area: number, companion: string, the = false) {
   const name = AREAS[area].name.replace('Paucho', companion)
-  return the ? name.replace(/^El /, 'el ').replace(/^La /, 'la ') : name
+  return the ? name.replace(/^(El|La|Los|Las) /, (a) => a.toLowerCase()) : name
 }
 
 /** The trip between El galpón and Los corrales. */

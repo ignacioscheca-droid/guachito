@@ -3,6 +3,7 @@ import { Button } from '../components/ui'
 import { art } from '../game/content'
 import { dayKey } from '../game/friendship'
 import { RESCUE_HABITS, TERMOS_MAX } from '../game/store'
+import { say } from '../game/voice'
 
 // The streak's morning mate: the screen that opens each day, and the first one in the onboarding.
 
@@ -56,17 +57,16 @@ const CLOUDS = [
 const TYPE_AT = 2650
 const TYPE_STEP = 26
 const READY_AT = 4600
-const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)]
 
 /** What Gauchito says over the mate: the first one, a new run, a termo, the goal, or one more day. */
 function streakLine(days: number, first: boolean, goal: number | null, termo: number, rescue: number) {
   if (rescue > 0) return `¡Este mate va de arranque! Hacé ${RESCUE_HABITS} hábitos hoy y recuperamos ${rescue === 1 ? 'el día' : `los ${rescue} días`}.`
   if (termo > 0)
     return termo === 1 ? 'Ayer no viniste, pero el termo mantuvo el agua caliente. ¡Seguimos!' : `Estos ${termo} días no viniste, pero los termos mantuvieron el agua caliente. ¡Seguimos!`
-  if (days === 1) return first ? '¡Primer mate de la racha! Volvé mañana y nos cebamos otro.' : pick(['¡Un mate nuevo, una racha nueva! Mañana nos cebamos otro.', '¡Arrancamos de nuevo, y con mate! Te espero mañana.'])
+  if (days === 1) return first ? '¡Primer mate de la racha! Volvé mañana y nos cebamos otro.' : say('racha_nueva')
   if (goal && days >= goal) return `¡${days} mates seguidos! Llegamos a tu meta.`
   if (goal && Math.random() < 0.5) return `¡${days} mates seguidos! ${goal - days === 1 ? 'Falta uno' : `Faltan ${goal - days}`} para tu meta.`
-  return pick([`¡${days} días seguidos tomando mate juntos! Mañana te espero con otro.`, `¡Ya van ${days} mates seguidos! Así da gusto arrancar el día.`, `¡${days} días de racha! Este mate tiene gusto a constancia.`])
+  return say('racha', { dias: days })
 }
 
 /**

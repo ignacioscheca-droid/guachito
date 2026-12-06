@@ -7,8 +7,7 @@ import { art } from '../game/content'
 import { coinsOf, dailyView, daysLeft, lineView, type LineView } from '../game/encargos'
 import { haptic, sfx } from '../game/sound'
 import { actions, getState, todayKey, useGame } from '../game/store'
-
-const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)]
+import { say } from '../game/voice'
 
 /** Herraduras from what was cobrado (a card, or «¡Cobrar todo!») to the counter on top. */
 function flyToCounter(from: HTMLElement, n: number) {
@@ -53,13 +52,11 @@ function renewsIn(dayOffset: number) {
   return h >= 1 ? `Se renuevan en ${h} h` : 'Se renuevan en un rato'
 }
 
-/** What Paucho says over his libreta when you open the tab. */
-function greeting(toCobrar: number, allPaid: boolean, player: string) {
-  const you = player ? `, ${player}` : ''
-  if (toCobrar > 1) return pick([`¡Tenés ${toCobrar} para cobrar!`, `¡Hay ${toCobrar} encargos cumplidos${you}!`, `¡Mirá, ${toCobrar} listos para cobrar!`])
-  if (toCobrar === 1) return pick(['¡Tenés uno para cobrar!', `¡Uno cumplido${you}! Cobralo.`, '¡Ese ya está! Pasá a cobrar.'])
-  if (allPaid) return pick([`¡Todo lo de hoy${you}! Mañana te anoto más.`, '¡Libreta del día completa!', '¡Qué día! Mañana anoto otros.'])
-  return pick(['Hoy anoté cuatro cositas.', `Mirá lo que anoté para hoy${you}.`, '¿Arrancamos por el primero?'])
+/** What Paucho says over his libreta when you open the tab (picked once, when it opens). */
+function greeting(toCobrar: number, allPaid: boolean) {
+  if (toCobrar > 1) return say('libreta_varios', { n: toCobrar })
+  if (toCobrar === 1) return say('libreta_uno')
+  return say(allPaid ? 'libreta_completa' : 'libreta_hoy')
 }
 
 /**
@@ -76,7 +73,7 @@ export function Encargos() {
   const [line, setLine] = useState(() => {
     const kept = getState().encargos?.kept ?? 0
     if (kept) return `Te guardé ${kept} herraduras de encargos que no cobraste. ¡Ya están en tu bolsa!`
-    return greeting(waiting, daily.length > 0 && daily.every((d) => d.paid), s.playerName)
+    return greeting(waiting, daily.length > 0 && daily.every((d) => d.paid))
   })
   const [talking, setTalking] = useState(true)
   const [reaction, setReaction] = useState<{ key: number; pose: Reaction } | null>(null)
@@ -95,7 +92,7 @@ export function Encargos() {
     haptic('success')
     setReaction((r) => ({ key: (r?.key ?? 0) + 1, pose: 'contento' }))
     window.setTimeout(() => setBump((b) => b + 1), 750)
-    setLine(pick([`¡${coins} herraduras para vos!`, '¡Cobrado!', '¡Eso, a la bolsa!']))
+    setLine(say('cobrado', { coins }))
   }
 
   // cobrados go to the end of their list

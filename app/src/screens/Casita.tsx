@@ -8,6 +8,7 @@ import { AREA_COINS, EXTRA_HABIT_COINS, TRIP, TRIP_JOB } from '../game/journey'
 import { FIRST_BED, friendDays, optionArt, priceOf, roomOption, ROOM_SLOTS, ROOM_TABS, type RoomOption, type RoomTab } from '../game/room'
 import { CLOTHES, type Clothes } from '../game/shop'
 import { feel, sfx } from '../game/sound'
+import { say as voiceSay } from '../game/voice'
 import { actions, roomLock, southOpen, TERMO_PRICE, TERMOS_MAX, useGame, type GameState } from '../game/store'
 
 type Tab = RoomTab | 'paucho'
@@ -21,17 +22,8 @@ function ClothesIcon({ c }: { c: Clothes }) {
 /** What Paucho says from the room: a bubble over his head. `then` is what he says once this one is done. */
 type Say = { text: string; pose?: PauchoRoomPose; ttl?: number; action?: { label: string; onClick: () => void }; then?: Say | null }
 
-/** Three ways to say it, so it doesn't sound like a machine. */
-let turn = 0
-const pick = (xs: string[]) => xs[turn++ % xs.length]
-
 /** Where herraduras come from, as he tells it. */
-const earnTip = () =>
-  pick([
-    `Con la barra llena, cada hábito de más suma +${EXTRA_HABIT_COINS}. Y al terminar una obra, ¡más!`,
-    `Seguí con tus hábitos: pasada la barra llena, cada uno da +${EXTRA_HABIT_COINS}. Una obra terminada trae ${AREA_COINS}.`,
-    `Con la barra llena, cada hábito de más da +${EXTRA_HABIT_COINS}. ¡Y cuando terminemos una obra, llegan más!`,
-  ])
+const earnTip = () => voiceSay('casita_tip', { extra: EXTRA_HABIT_COINS, area_coins: AREA_COINS })
 
 /** Why a locked thing isn't his yet, and how far away it is. */
 function lockSay(s: GameState, o: RoomOption, why: 'premium' | 'south' | 'friend' | 'dog'): string {
@@ -198,7 +190,7 @@ export function Casita() {
       sfx('unlock', 0, 300)
       return speak({ text: `¡Gracias${you}! Esta noche duermo como un rey. Tocá cualquier cosa del cuarto para cambiarla.`, ttl: 7000 })
     }
-    speak({ text: pick([`¡Qué lindo quedó${you}!`, `¡Mirá eso${you}! Me encanta.`, `¡Gracias${you}! Ahora sí parece mi casa.`]), ttl: 3200 })
+    speak({ text: voiceSay('casita'), ttl: 3200 })
   }
   // a termo keeps a missed day in the streak; he holds up to TERMOS_MAX
   const buyTermo = () => {
@@ -219,7 +211,7 @@ export function Casita() {
     if (!actions.buyClothes(c.id)) return
     feel('buy', 'success')
     celebrate()
-    speak({ text: pick([`¡Qué facha${you}!`, '¡Me queda bárbaro!', `¡Mirá cómo me queda${you}!`]), ttl: 3200 })
+    speak({ text: voiceSay('ropa'), ttl: 3200 })
   }
 
   // a thing tapped in the room: its place opens in the shop

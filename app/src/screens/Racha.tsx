@@ -5,6 +5,7 @@ import { Button, CoinPill } from '../components/ui'
 import { art } from '../game/content'
 import { haptic, sfx } from '../game/sound'
 import { actions, goalCoins, nextGoal, RESCUE_HABITS, useGame } from '../game/store'
+import { speak } from '../game/voice'
 
 /** What each goal is called on its big day. */
 const GOAL_NAMES: Record<number, string> = {
@@ -117,14 +118,11 @@ export function Rescue({ days, preview, onDone }: { days: number; preview?: bool
  */
 export function WelcomeBack({ days, onDone }: { days: number; onDone: () => void }) {
   const s = useGame((g) => g)
-  const you = s.playerName.trim()
-  const [line] = useState(() => {
-    const hi = days >= 14 ? `¡${you || 'Hola'}! ¡Qué alegría verte! Te extrañé un montón.` : `¡${you ? `${you}, volviste` : 'Volviste'}! Te estaba esperando con el agua calentita.`
-    return `${hi} Arrancamos de a poco: con un hábito hoy ya estamos.`
-  })
+  // his «vuelta» line already ends by asking for one habit today
+  const [line] = useState(() => speak('vuelta', { dias: days }))
   return (
     <div className="screen racha racha--gold">
-      <PauchoTalk pose="b1_saluda" text={line}>
+      <PauchoTalk pose={line?.pose ?? 'b1_saluda'} text={line?.text ?? ''}>
         <Button
           variant="gold"
           onClick={() => {

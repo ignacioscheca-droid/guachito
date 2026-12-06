@@ -6,9 +6,8 @@ import { jobInfo, TRIP, WORK_MS } from '../game/journey'
 import { haptic, sfx } from '../game/sound'
 import { scheduleDonePush } from '../game/push'
 import { actions, getState, nextJob, useGame } from '../game/store'
+import { speak, type Spoken } from '../game/voice'
 import { returnTime } from './TripRun'
-
-const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)]
 
 /** Herraduras from Paucho's hand (his mate hand, on the right) to the counter on top. */
 function flyFromHand(n: number) {
@@ -49,17 +48,14 @@ export function FullTalk({ start, onCoinsLanded, onDone }: { start: 'thanks' | '
   const [step, setStep] = useState(start)
   // read once: after "¡Dale!" the store moves on
   const [job] = useState(() => nextJob(s))
-  const you = s.playerName.trim()
+  // chosen once: the thanks and the gift only if he thanks you here
   const [lines] = useState(() => ({
-    thanks: pick([
-      `¡Ahora sí que tengo energía! ¡Gracias${you ? `, ${you}` : ''}!`,
-      `¡Qué pila de energía! ¡Gracias${you ? `, ${you}` : ''}!`,
-      '¡Con esto levanto cualquier cosa! Gracias por cuidarte.',
-    ]),
-    gift: pick(['Y tomá, te junté unas herraduras para la casita 🧉', 'Y esto es para vos: herraduras para la casita.', '¡Mirá lo que encontré! Para la casita.']),
-    work: (the: string, at: string) =>
-      pick([`Me pongo a trabajar en ${the}. ¡Para las ${at} está listo!`, `¡A trabajar! A las ${at} te muestro ${the}.`, `Voy con ${the}. Vos seguí con lo tuyo, que yo te aviso.`]),
+    thanks: start === 'thanks' ? speak('gracias_barra') : null,
+    gift: start === 'thanks' ? speak('regalo_barra') : null,
   }))
+  // …and what he'll build when we get there (a trip has its own words)
+  const pickWork = () => (job && job.kind === 'build' ? speak('sale_trabajar', { obra: jobInfo(job).the, hora: returnTime(WORK_MS) }) : null)
+  const [workLine, setWorkLine] = useState<Spoken | null>(() => (start === 'work' ? pickWork() : null))
   const landed = useRef(false)
 
   // he hands over the herraduras while he thanks you
@@ -92,18 +88,23 @@ export function FullTalk({ start, onCoinsLanded, onDone }: { start: 'thanks' | '
   if (step === 'thanks') {
     // a finished obra still waits to be seen: first that, then he'll start the next one
     const waiting = s.work.status === 'done'
+    const thanks = `${lines.thanks?.text ?? ''} ${lines.gift?.text ?? ''}`.trim()
     return (
       <PauchoTalk
-        pose="b4_contento"
-        text={waiting ? `${lines.thanks} ${lines.gift} ¡Y mirá, ya terminé ${jobInfo(job).the}!` : `${lines.thanks} ${lines.gift}`}
-        onNext={() => (waiting ? onDone(false) : setStep('work'))}
+        pose={lines.thanks?.pose ?? 'b4_contento'}
+        text={waiting ? `${thanks} ¡Y mirá, ya terminé ${jobInfo(job).the}!` : thanks}
+        onNext={() => {
+          if (waiting) return onDone(false)
+          setWorkLine(pickWork())
+          setStep('work')
+        }}
       />
     )
   }
   return (
     <PauchoTalk
-      pose="b2_habla"
-      text={trip ? `Me voy de viaje al sur a buscar ${TRIP.brings}. ¡Vuelvo a las ${at}!` : lines.work(jobInfo(job).the, at)}
+      pose={workLine?.pose ?? 'b2_habla'}
+      text={trip ? `Me voy de viaje al sur a buscar ${TRIP.brings}. ¡Vuelvo a las ${at}!` : (workLine?.text ?? '')}
     >
       <Button
         variant="gold"

@@ -7,6 +7,7 @@ import { art } from '../game/content'
 import { AREA_COINS, AREAS, areaName, areaView, JOURNEY, TRIP, TRIP_JOB } from '../game/journey'
 import { haptic, sfx } from '../game/sound'
 import { actions, useGame } from '../game/store'
+import { speak } from '../game/voice'
 
 /**
  * The morning after: the obra Paucho finished, turning from unpainted to its colours; if
@@ -83,8 +84,6 @@ export function Reveal({ onDone, startAt = 'obra' }: { onDone: () => void; start
   )
 }
 
-const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)]
-
 /** What comes after an area: the trip, the next area, or nothing yet. */
 function afterArea(area: number): number | 'trip' | null {
   const last = JOURNEY.findLastIndex((j) => j.kind === 'build' && j.area === area)
@@ -108,12 +107,10 @@ export function AreaDone({ area, onDone }: { area: number; onDone: () => void })
   const guy = useRef<HTMLImageElement>(null)
   const coins = useRef<HTMLDivElement>(null)
   const a = AREAS[area]
-  const you = s.playerName.trim()
   const [line] = useState(() => {
-    const the = areaName(area, s.name, true)
-    const done = pick([`¡Terminamos ${the}! Gracias a vos.`, `¡Listo, terminamos ${the}! Lo hicimos juntos.`, `¡Mirá lo lindo que nos quedó todo! Gracias${you ? `, ${you}` : ''}.`])
+    const done = speak('area_lista', { area: area === 0 ? 'el rancho' : areaName(area, s.name, true) })
     const then = next === 'trip' ? `${TRIP.reason} Cuando llenes la energía, salgo.` : next != null ? AREAS[next].intro : 'Por ahora no hay más para construir… ¡pero pronto, sí!'
-    return `${done} ${then}`
+    return { text: `${done?.text ?? ''} ${then}`.trim(), pose: done?.pose }
   })
 
   const skipped = useRef(false)
@@ -189,7 +186,7 @@ export function AreaDone({ area, onDone }: { area: number; onDone: () => void })
       )}
       {beat === 3 && landed < FLIERS && <div className="adone__plus">+{AREA_COINS}</div>}
       {beat >= 4 && (
-        <PauchoTalk pose="b4_contento" text={line}>
+        <PauchoTalk pose={line.pose ?? 'b4_contento'} text={line.text}>
           <Button variant="gold" onClick={onDone}>
             {next === 'trip' ? '¡Vamos al sur! 🏔️' : next != null ? '¡Arranquemos!' : `¡Gracias, ${s.name}!`}
           </Button>

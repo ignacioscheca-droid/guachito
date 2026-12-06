@@ -31,6 +31,7 @@ import { haptic, sfx } from '../game/sound'
 import { AddHabit } from '../components/AddHabit'
 import { PauchoFace } from '../components/Paucho'
 import { PauchoTalk } from '../components/PauchoTalk'
+import { say, speak, type Spoken } from '../game/voice'
 import { formatClock } from './TripRun'
 
 type Props = {
@@ -307,7 +308,7 @@ export function Home(p: Props) {
     const left = habitsToday(after).filter((h) => !finished(after, h) && !skippedToday(after).includes(h))
     const target = chargeTarget(after)
     const short = target && after.energy + left.reduce((n, h) => n + (planOf(after, h).times - timesDone(after, h)) * ENERGY_PER_HABIT, 0) < target.goal
-    const line = short ? 'Hoy juntamos lo que se pueda, y mañana seguimos. ¡Tranqui!' : pick(['¡Tranqui! Mañana le damos.', 'No pasa nada, hoy hacemos lo que se pueda.', 'Dale, ese queda para otro día.'])
+    const line = say(short ? 'dia_corto' : 'hoy_no')
     setHomeSay(line)
     window.setTimeout(() => setHomeSay((l) => (l === line ? null : l)), 4500)
   }
@@ -365,7 +366,8 @@ export function Home(p: Props) {
     if (phase === 'held' && !held) inviteNext()
   }, [phase, held])
   if (phase === 'reveal' || phase === 'tell') look = { mode: 'reveal' }
-  const greet = doneObra ? `¡Volviste${s.playerName ? `, ${s.playerName}` : ''}! Terminé ${doneObra.the}. ¿La vemos? 🧉` : ''
+  // chosen once per finished obra (Home remounts when you come back to it)
+  const greet = doneObra && job?.kind === 'build' ? obraGreeting(`${job.area}-${job.obra}`, doneObra.the) : null
   const fieldSay = p.say ?? (phase === 'next' ? nextSay : homeSay)
   const pose = p.hidePaucho || phase === 'tell' || waiting ? null : phase === 'reveal' ? 'celebrate' : status === 'working' ? 'build' : status === 'done' ? 'wave' : 'idle'
   const dots = area.obras.map((_, i) => i < view.built + (phase === 'tell' ? 1 : 0))
@@ -412,7 +414,7 @@ export function Home(p: Props) {
         </div>
       )}
       {waiting && (
-        <PauchoTalk pose="b1_saluda" text={greet}>
+        <PauchoTalk pose={greet?.pose ?? 'b1_saluda'} text={greet?.text ?? ''}>
           <Button variant="gold" onClick={openObra}>
             ¡A ver! ✨
           </Button>
@@ -501,7 +503,13 @@ export function Home(p: Props) {
 /** A tab's welcome or the dog's name still to come. */
 const welcomesWaiting = (s: GameState) => s.unlockQueue.length > 0 || (s.dog.arrived && !s.dog.name)
 
-const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)]
+/** His «obra lista» line per finished obra: picked the first time, the same until it's seen. */
+const obraGreetings = new Map<string, Spoken | null>()
+function obraGreeting(key: string, obra: string) {
+  if (!obraGreetings.has(key)) obraGreetings.set(key, speak('obra_lista', { obra }))
+  return obraGreetings.get(key) ?? null
+}
+
 const WEEK_LETTERS = ['D', 'L', 'M', 'M', 'J', 'V', 'S']
 
 /** How far a card slides to show «Hoy no puedo». */

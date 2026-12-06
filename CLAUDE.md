@@ -85,6 +85,16 @@ and only "¡Sí, avisame!" opens the phone's dialog. Its design is the owner's, 
   - **The bar fills** (`FullTalk`): Home counts to the top while he says "¡Yujuuu!" in the field. Then he comes up close to thank you, and the day's herraduras fly from his hand to the counter. Next he tells you what he'll build and until when; "¡Dale, Paucho!" sets him off and he says "¡Toc, toc! Te aviso cuando esté". Each line has three variants.
   - **Back with an obra finished,** all in Home: Paucho greets you up close ("¿La vemos?", the obra still under its pile behind him). "¡A ver!" builds it in place; a dot fills on the area's progress (●●○), and he shows it to you up close. Then the next obra's materials glow and he invites you to it. Its icon is at the end of the bar. The last obra of an area goes on to `Reveal`'s area celebration.
   - **The area celebration (`AreaDone` in Reveal.tsx),** told in beats, never as one poster: the camera opens on the whole area, the title and the area's chip drop, Paucho jumps in big with confetti, `AREA_COINS` (50) fly from his hand to the counter (granted in `completeJob`), then he comes up close (`PauchoTalk`, Claude Design board "6b · Paucho invita a seguir") to say what's next. A tap skips to him; the test menu plays it without saving. Mockup: `design/mockups/area_completada/`.
+- **Paucho's voice (doc 06 «Memoria y voz», since 2026-12-06):** everything he says by chance goes through
+  `game/voice.ts` (`say`, `speak`, `greeting`, `tapLine`, `praise`); no loose `pick([...])` of text. Lines are in
+  `game/lines/{core,day,ui}.ts` by situation (`Situacion` in lines.ts), ~470 of them, with `{nombre}`, `{habito}`,
+  `{perro}`, `{meta}` (from `aboutYou.areas`, `META`)… A line never comes back within 7 days while 70 % of its bag
+  is unused; `{nombre}` at most 1 line in 4; `needs` hides lines about things not built yet (hens, aljibe).
+  He greets once per session on Home, answers every tap, and some days is sleepy, cold or tired from the obra
+  (`moodNow`: never days 1–3 or a day back, 1 a day, 2 days a week; it lifts with the first habit). The test menu
+  forces each mood. What he said is kept in `gauchito.v2.voice`. `voice.test.ts` checks every line (length, one «¡»,
+  voseo, banned words, no guilt) and the selector. Left out on purpose: the diary notes and the day's mate levels
+  (doc 05 doesn't exist yet), the five new poses and their sounds (no new art), and tying `{meta}` to the habit's area.
 - **Paucho at work (every area, while an obra is under way):** he stands at a caballete and hammers (`PauchoTrabaja` in AreaScene.tsx): 2–4 blows with a puff of sawdust on each, then a blink or a pause (wipes his brow, sips mate, checks the plank); tapped, he looks at you. Eight pixel-aligned poses from ChatGPT in `escena_trabajando/` (local only), imported by `design/tools/import_trabajando.py`, which prints `WORK_BOX`. Brief: Claude Doc "Gauchito — Paucho trabajando en la obra". Shop neckerchiefs have no overlay for these poses yet.
 - **Área 1:** ChatGPT's art in `arte_build/` (area1_etapa0..3 and area1_assets/), imported by `design/tools/import_area1.py`.
   - **One scene per stage:** each obra not built yet shows as a pile of its materials.

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { logNote } from '../game/errorLog'
 import { nextJob, actions, todayKey, useGame } from '../game/store'
 import { jobInfo } from '../game/journey'
+import { forceMood, resetVoice, type Mood } from '../game/voice'
 
 /** Playtest helpers. Open by tapping the Home greeting 5 times, or with ?test in the URL. */
 export function TestMenu({
@@ -11,6 +12,7 @@ export function TestMenu({
   onStreak,
   onArea,
   onRescue,
+  onGreet,
 }: {
   onClose: () => void
   onOnboarding: () => void
@@ -18,6 +20,8 @@ export function TestMenu({
   onStreak: () => void
   onArea: () => void
   onRescue: () => void
+  /** Close the menu and have Paucho greet again (in the mood just forced). */
+  onGreet: () => void
 }) {
   const s = useGame((g) => g)
   const job = nextJob(s)
@@ -26,6 +30,11 @@ export function TestMenu({
   const run = (fn: () => void) => () => {
     fn()
     onClose()
+  }
+  // his low moods, whatever the clock says: he greets right after
+  const mood = (m: Mood | null) => () => {
+    forceMood(m)
+    onGreet()
   }
   return (
     <div className="overlay" onClick={onClose}>
@@ -49,6 +58,10 @@ export function TestMenu({
         <button onClick={run(onArea)}>Ver «¡Área completada!» (no suma nada)</button>
         <button onClick={run(onRescue)}>Ver «Se nos enfrió el mate» (no cambia nada)</button>
         <button onClick={run(onAskPush)}>Ver el «¿Te aviso?» de Paucho</button>
+        <button onClick={mood('sueno')}>Paucho con sueño</button>
+        <button onClick={mood('frio')}>Paucho con frío</button>
+        <button onClick={mood('cansado')}>Paucho cansado</button>
+        <button onClick={mood(null)}>Paucho sin estado</button>
         <div className="testmenu__note">
           <input
             value={note}
@@ -75,7 +88,10 @@ export function TestMenu({
         <button
           className="testmenu__danger"
           onClick={run(() => {
-            if (confirm('¿Borrar todo y empezar de cero?')) actions.debugReset()
+            if (confirm('¿Borrar todo y empezar de cero?')) {
+              actions.debugReset()
+              resetVoice()
+            }
           })}
         >
           Empezar de cero

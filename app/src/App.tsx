@@ -3,7 +3,9 @@ import { PauchoFace, preloadPaucho } from './components/Paucho'
 import { BottomNav } from './components/ui'
 import { actions, canBuySomething, encargosToCobrar, finished, getState, habitsToday, keptDays, skippedToday, mateDue, navOpen, nextJob, todayKey, useGame, workRemainingMs, type TabId, type Unlock } from './game/store'
 import { streak } from './game/friendship'
-import { areaView } from './game/journey'
+import { areaView, WORK_MS } from './game/journey'
+import { now } from './game/clock'
+import * as voice from './game/voice'
 import { FIRST_BED } from './game/room'
 import { feel, sfx } from './game/sound'
 import { Casita } from './screens/Casita'
@@ -26,11 +28,6 @@ import { shouldAskPush } from './game/push'
 
 type View = 'tabs' | 'reveal' | 'story' | 'trip'
 
-/** What Paucho says in the field after a habit. */
-const PRAISE = ['¡Sos un genio!', '¡Bien ahí!', '¡Qué crack!', '¡Increíble!', '¡Bravo!', '¡Así se hace!']
-/** …and when that habit also cumplió an encargo. */
-const ENCARGO_SAY = ['¡Encargo cumplido! Pasá a cobrar', '¡Uno menos en la libreta!', '¡Eso estaba anotado! Pasá a cobrar']
-
 /** Ticks while Paucho works and marks the job finished when the eight hours are up. */
 function useWorkClock() {
   const working = useGame((s) => s.work.status === 'working')
@@ -42,6 +39,9 @@ function useWorkClock() {
       const ms = workRemainingMs()
       setRemaining(ms)
       if (ms <= 0) {
+        // the moment the obra was ready, for his «cansado de la obra» mood
+        const g = getState()
+        if (g.work.startedAt != null) voice.noteObraDone(g.work.startedAt + WORK_MS - g.workSkipMs)
         actions.finishWork()
         sfx('ready')
       }
@@ -89,6 +89,23 @@ export default function App() {
   const [fullPending, setFullPending] = useState(false)
   const remaining = useWorkClock()
   const testMode = new URLSearchParams(location.search).has('test')
+  // the session's greeting: said once; a session that lasts after an hour away starts again
+  const greeted = useRef(false)
+  const [greetTick, setGreetTick] = useState(0)
+  useEffect(() => {
+    let hiddenAt: number | null = null
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') hiddenAt = now()
+      else if (hiddenAt != null && now() - hiddenAt >= 60 * 60 * 1000) {
+        hiddenAt = null
+        voice.startSession()
+        greeted.current = false
+        setGreetTick((n) => n + 1)
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [])
   const morning = mateDue(s) && view === 'tabs' && !replayOnboarding
   // a streak goal reached this morning: its celebration comes after the mate
   const [goalDone, setGoalDone] = useState<number | null>(null)
@@ -153,7 +170,7 @@ export default function App() {
     laterSay.current = null
     if (warm) say(warm, 6000)
     if (!started) return
-    if (!warm && nextJob(getState())?.kind !== 'trip') say('¡Toc, toc! Te aviso cuando esté 🔨')
+    if (!warm && nextJob(getState())?.kind !== 'trip') say(voice.say('sale_campo'))
     // he just set off for eight hours: the moment to offer to let you know
     if (shouldAskPush(getState())) window.setTimeout(() => setAskPush(true), 5200)
   }
@@ -165,23 +182,27 @@ export default function App() {
     // (not when this habit closed the day: Paucho is already saying so up close, the badge is enough)
     const g = getState()
     const dayDone = habitsToday(g).every((h) => finished(g, h) || skippedToday(g).includes(h))
-    const encargo = encargosToCobrar(g) > before && !dayDone ? ENCARGO_SAY[Math.floor(Math.random() * ENCARGO_SAY.length)] : null
+    const encargo = encargosToCobrar(g) > before && !dayDone ? voice.say('encargo_cumplido') : null
     setCelebrateKey((k) => k + 1)
-    const warm = r.recalentado ? `¡Recalentamos el mate! Volvimos a ${r.recalentado} días de racha 🔥` : null
+    const warm = r.recalentado ? voice.say('recalentado', { dias: r.recalentado }) : null
     if (r.full) {
+      voice.endMood()
       laterSay.current = warm ?? encargo
       // Home counts the bar up to the top (the herraduras held back), Paucho cheers in the
       // field, then he comes up close to thank you and hand them over
       setFullPending(true)
-      say('¡Yujuuu! ⚡', 1300)
+      say(voice.say('barra_llena'), 1300)
       window.setTimeout(() => setTalk('thanks'), 1400)
       return
     }
-    if (warm) return say(warm, 6000)
-    if (encargo) return say(encargo, 3000)
+    if (warm) {
+      voice.endMood()
+      return say(warm, 6000)
+    }
+    // his low mood lifts with the first habit: that line comes before the encargo's
+    if (encargo && !voice.sessionMood()) return say(encargo, 3000)
     // Paucho cheers in the field (the energy or herraduras already flew to where they add up)
-    const praise = PRAISE[Math.floor(Math.random() * PRAISE.length)]
-    say(r.firstTime ? `${praise} ¡Primera vez que lo hacés!` : praise, 2200)
+    say(voice.praise(id, r.firstTime), 2200)
   }
 
   const backHome = () => {
@@ -265,6 +286,7 @@ export default function App() {
               onTapPaucho={() => {
                 sfx('cheer')
                 setCelebrateKey((k) => k + 1)
+                say(voice.tapLine(), 3000)
               }}
               onSettings={() => setSettings(true)}
             />
@@ -305,6 +327,19 @@ export default function App() {
   }
 
   const welcome = view === 'tabs' && s.onboarded && !replayOnboarding && !replayStreak && !replayArea && !replayRescue && !morning
+
+  // Paucho greets you once per session, in the field, when you land on Home with nothing else
+  // going on (a finished obra has its own up-close greeting, so that session skips this one).
+  const welcomeShowing = (s.dog.arrived && !s.dog.name) || s.unlockQueue.length > 0 || askPush
+  const homeFree = welcome && tab === 'inicio' && !talk && !welcomeShowing && !lockedTap && !settings && !testMenu && !arriving && goalDone == null
+  useEffect(() => {
+    if (!homeFree || greeted.current) return
+    greeted.current = true
+    if (s.work.status === 'done') return
+    const g = voice.greeting()
+    if (g?.text) say(g.text, 5000)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [homeFree, greetTick])
   return (
     <div className="app">
       {content}
@@ -323,7 +358,23 @@ export default function App() {
           }}
         />
       )}
-      {testMenu && <TestMenu onClose={() => setTestMenu(false)} onOnboarding={() => setReplayOnboarding(true)} onAskPush={() => setAskPush(true)} onStreak={() => setReplayStreak(true)} onArea={() => setReplayArea(true)} onRescue={() => setReplayRescue(true)} />}
+      {testMenu && (
+        <TestMenu
+          onClose={() => setTestMenu(false)}
+          onOnboarding={() => setReplayOnboarding(true)}
+          onAskPush={() => setAskPush(true)}
+          onStreak={() => setReplayStreak(true)}
+          onArea={() => setReplayArea(true)}
+          onRescue={() => setReplayRescue(true)}
+          onGreet={() => {
+            // the menu closes and Paucho greets again, in the mood just forced
+            setTestMenu(false)
+            setTab('inicio')
+            greeted.current = false
+            setGreetTick((n) => n + 1)
+          }}
+        />
+      )}
       {testMode && s.onboarded && !testMenu && !replayOnboarding && !replayStreak && !replayArea && !replayRescue && view === 'tabs' && (
         <button className="testfab" onClick={() => setTestMenu(true)} aria-label="Menú de prueba">
           🛠
