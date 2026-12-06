@@ -1322,6 +1322,13 @@ img {
   flex-direction: column;
   gap: 8px;
   text-align: left;
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.testmenu > * {
+  flex-shrink: 0;
 }
 .testmenu h2 {
   font-size: 22px;
