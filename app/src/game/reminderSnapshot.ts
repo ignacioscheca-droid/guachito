@@ -63,13 +63,16 @@ function openDb(): Promise<IDBDatabase> {
   })
 }
 
-export async function saveReminderSnapshot() {
+export const saveReminderSnapshot = () => saveKv('reminder', build(getState()))
+
+/** Keeps a value in the "gauchito-v2" database, where the service worker can read it. */
+export async function saveKv(key: string, value: unknown) {
   if (!('indexedDB' in window)) return
   try {
     const db = await openDb()
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction('kv', 'readwrite')
-      tx.objectStore('kv').put(build(getState()), 'reminder')
+      tx.objectStore('kv').put(value, key)
       tx.oncomplete = () => resolve()
       tx.onerror = () => reject(tx.error)
     })

@@ -3,6 +3,7 @@ import { logNote } from '../game/errorLog'
 import { nextJob, actions, todayKey, useGame } from '../game/store'
 import { jobInfo } from '../game/journey'
 import { forceMood, resetVoice, type Mood } from '../game/voice'
+import { demoAcceptMine, demoFriendMate, demoIncomingInvite, setDemo, useDuo } from '../game/duo'
 
 /** Playtest helpers. Open by tapping the Home greeting 5 times, or with ?test in the URL. */
 export function TestMenu({
@@ -27,6 +28,7 @@ export function TestMenu({
   const job = nextJob(s)
   const [note, setNote] = useState('')
   const [noted, setNoted] = useState(false)
+  const demo = useDuo((d) => d.demo)
   const run = (fn: () => void) => () => {
     fn()
     onClose()
@@ -58,6 +60,14 @@ export function TestMenu({
         <button onClick={run(onArea)}>Ver «¡Área completada!» (no suma nada)</button>
         <button onClick={run(onRescue)}>Ver «Se nos enfrió el mate» (no cambia nada)</button>
         <button onClick={run(onAskPush)}>Ver el «¿Te aviso?» de Paucho</button>
+        <button onClick={run(() => void setDemo(!demo))}>Rachas de a dos de prueba: {demo ? 'sí (sacarlas)' : 'no (con 4 amigos inventados)'}</button>
+        {demo && (
+          <>
+            <button onClick={run(() => void demoFriendMate())}>De a dos: que ceba un amigo</button>
+            <button onClick={run(demoIncomingInvite)}>De a dos: me llega una invitación de Ana</button>
+            <button onClick={run(() => void demoAcceptMine())}>De a dos: aceptan mi invitación</button>
+          </>
+        )}
         <button onClick={mood('sueno')}>Paucho con sueño</button>
         <button onClick={mood('frio')}>Paucho con frío</button>
         <button onClick={mood('cansado')}>Paucho cansado</button>

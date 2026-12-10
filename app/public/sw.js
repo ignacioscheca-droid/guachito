@@ -10,7 +10,9 @@ self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim(
 
 // ---- reading the snapshot ----------------------------------------------
 
-function readSnapshot() {
+const readSnapshot = () => readKv('reminder')
+
+function readKv(key) {
   return new Promise((resolve) => {
     try {
       const req = indexedDB.open('gauchito-v2', 1)
@@ -19,7 +21,7 @@ function readSnapshot() {
       req.onsuccess = () => {
         const db = req.result
         try {
-          const get = db.transaction('kv').objectStore('kv').get('reminder')
+          const get = db.transaction('kv').objectStore('kv').get(key)
           get.onsuccess = () => resolve(get.result || null)
           get.onerror = () => resolve(null)
         } catch {
@@ -189,8 +191,37 @@ self.addEventListener('push', (event) => {
     /* plain-text payload: ignore */
   }
   const { kind, title, body } = payload
-  event.waitUntil(showReminder(kind, title && body ? { title, body } : {}))
+  // an empty push may be news from a racha de a dos: the text waits on the server
+  event.waitUntil(
+    (kind ? Promise.resolve(false) : showDuoNews()).then((shown) => shown || showReminder(kind, title && body ? { title, body } : {})),
+  )
 })
+
+// ---- rachas de a dos ------------------------------------------------------
+// The app keeps where the server is and who you are under "duo" (src/game/duo.ts); the
+// server keeps what happened (accepted, «Avisale», your friend cebó, recalentada) until
+// asked. Shows them and says whether there was any.
+async function showDuoNews() {
+  try {
+    const me = await readKv('duo')
+    if (!me || !me.url) return false
+    const res = await fetch(`${me.url}/f/inbox`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: me.id, key: me.key }),
+    })
+    const { inbox } = await res.json()
+    if (!inbox || !inbox.length) return false
+    await Promise.all(
+      inbox.slice(-3).map((n, i) =>
+        self.registration.showNotification(n.title, { body: n.body, icon: 'icon-192.png', badge: 'icon-192.png', tag: `gauchito2-duo-${Date.now()}-${i}` }),
+      ),
+    )
+    return true
+  } catch {
+    return false
+  }
+}
 
 // "Ver mensajes" in Ajustes asks for one of today's messages right away.
 self.addEventListener('message', (event) => {

@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gauchito · Racha de a dos · primer update (v2)</title>
+    <!-- Mockups only (not app code): the app's own CSS and art, plus mk-* styles for what is new.
+         Doc: docs/diseno/09-racha-de-a-dos.md (branch claude/optimistic-gauss-gtlfwe). ?s=N shows one screen.
+         First update only: invite by link + Duolingo's Friend Streak (up to 5, accept, Personal/De a dos tabs, nudge). Names: Lu is the player, Caro the friend. -->
+    <link rel="stylesheet" href="../app.css" />
+    <style>
+      body { margin: 0; background: var(--backdrop); font-family: Nunito, system-ui, sans-serif; }
+      .mk-screen {
+        position: relative; width: 390px; height: 844px; overflow: hidden; background: var(--paper);
+        --safe-top: 47px; --safe-bottom: 34px; color: var(--ink);
+      }
+      .mk-screen .screen, .mk-screen .racha { min-height: 0; height: 844px; }
+      .mk-screen .nav { position: absolute; }
+      .mk-screen .ptalk { position: absolute; }
+      .mk-all { display: flex; flex-wrap: wrap; gap: 28px; padding: 28px; }
+      .mk-cell h3 { margin: 0 0 4px; font-size: 15px; font-weight: 900; color: var(--earth); }
+      .mk-cell p.mk-d { margin: 0 0 10px; width: 390px; font-size: 13px; color: var(--muted); font-weight: 700; min-height: 54px; }
+      .mk-tag {
+        position: absolute; z-index: 200; padding: 3px 8px; border-radius: 8px;
+        background: rgba(214, 69, 61, 0.92); color: #fff; font-size: 10.5px; font-weight: 900; letter-spacing: 0.02em;
+      }
+
+      /* two mates side by side: full and steaming / empty and cold */
+      .mk-pair { display: flex; align-items: flex-end; gap: 6px; }
+      .mk-m { position: relative; width: 44px; height: 50px; display: grid; place-items: end center; }
+      .mk-m img { position: absolute; bottom: 0; left: 50%; translate: -50% 0; width: 40px; }
+      .mk-m--empty img { filter: grayscale(1) brightness(1.15); opacity: 0.5; }
+      .mk-m--steam::before, .mk-m--steam::after {
+        content: ''; position: absolute; top: -10px; width: 7px; height: 18px; border-radius: 6px;
+        border-left: 3px solid rgba(160, 140, 120, 0.75);
+      }
+      .mk-m--steam::before { left: 15px; rotate: -10deg; }
+      .mk-m--steam::after { left: 24px; top: -14px; rotate: 12deg; }
+      .mk-m--big { width: 70px; height: 80px; }
+      .mk-m--big img { width: 64px; }
+      .mk-m--big.mk-m--steam::before { left: 26px; top: -18px; height: 26px; }
+      .mk-m--big.mk-m--steam::after { left: 38px; top: -24px; height: 26px; }
+
+      /* «Con Caro» row in the morning mate */
+      .mk-duo {
+        position: relative; z-index: 6; align-self: stretch; box-sizing: border-box; width: auto !important; max-width: none !important; margin: 12px -6px 0; padding: 8px 12px; border-radius: 20px;
+        display: flex; align-items: center; gap: 10px; background: rgba(255, 253, 248, 0.94); box-shadow: var(--shadow);
+      }
+      .mk-duo__who { flex: 1; min-width: 0; text-align: left; }
+      .mk-duo .mk-pair { gap: 2px; }
+      .mk-duo .mk-names { gap: 2px; }
+      .mk-duo__who b { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 900; color: var(--earth); }
+      .mk-duo__who small { font-size: 12px; font-weight: 800; color: var(--muted); }
+      .mk-duo__num { font-size: 20px; font-weight: 900; color: var(--energy); line-height: 1; text-align: center; filter: drop-shadow(0 2px 0 var(--energy-bottom)); }
+      .mk-duo__num small { display: none; font-size: 10px; color: var(--muted); filter: none; letter-spacing: 0.02em; }
+      .mk-duo .btn { flex: none; width: auto; min-height: 44px; padding: 0 14px; font-size: 14px; }
+      .mk-screen .sk-count { min-height: 0; }
+      .mk-names { display: flex; gap: 6px; justify-content: center; font-size: 10px; font-weight: 900; color: var(--muted); }
+      .mk-names span { width: 44px; text-align: center; }
+
+      /* small button variant used in rows (still ≥ 44 pt tall) */
+      .mk-btn-s { min-height: 44px; padding: 0 16px; font-size: 14px; }
+      .btn.mk-wa { background: linear-gradient(#6fbf5a, var(--tick)); box-shadow: 0 4px 0 var(--tick-deep); color: #fff; }
+
+      /* Paucho tab cards */
+      .mk-tab { position: absolute; inset: 0; overflow: hidden; background: var(--paper); }
+      .mk-tab .prof { padding-top: 57px; }
+      .mk-invite {
+        position: relative; display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: var(--radius);
+        background: linear-gradient(var(--sand-soft), var(--card)); box-shadow: inset 0 0 0 2px var(--gold), var(--shadow);
+      }
+      .mk-invite img.mk-face { width: 64px; height: 64px; object-fit: cover; object-position: 50% 18%; border-radius: 50%; background: var(--icon-well); }
+      .mk-invite b { display: block; font-size: 16px; font-weight: 900; color: var(--earth); }
+      .mk-invite small { display: block; font-size: 12.5px; font-weight: 800; color: var(--muted); line-height: 1.3; }
+      .mk-new {
+        position: absolute; top: -9px; right: 14px; padding: 1px 8px; border-radius: 9px;
+        background: var(--red); color: #fff; font-size: 10px; font-weight: 900; letter-spacing: 0.04em;
+      }
+      .mk-dcard { padding: 12px 14px; border-radius: 18px; background: var(--icon-well); margin-top: 10px; }
+      .mk-dcard__top { display: flex; align-items: center; gap: 10px; }
+      .mk-dcard__top b { flex: 1; font-size: 15px; font-weight: 900; color: var(--earth); }
+      .mk-dcard__top b small { display: block; font-size: 12px; font-weight: 800; color: var(--muted); }
+      .mk-dcard__nums { display: flex; gap: 8px; margin-top: 10px; }
+      .mk-dcard__nums > div { flex: 1; padding: 6px 8px; border-radius: 12px; background: var(--card); font-size: 11px; font-weight: 800; color: var(--muted); }
+      .mk-dcard__nums b { display: block; font-size: 17px; font-weight: 900; color: var(--earth); }
+      .mk-dcard__nums .hot b { color: var(--energy); }
+      .mk-dcard__act { display: flex; gap: 8px; margin-top: 10px; }
+      .mk-dcard__act .btn { flex: 1; }
+      .mk-dcard--wait { background: var(--card); box-shadow: inset 0 0 0 2px dashed var(--line); border: 2px dashed var(--line); }
+      .mk-dcard--cold { background: #eef3f7; }
+      .mk-dots { display: inline-flex; gap: 3px; margin-left: 4px; }
+      .mk-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); opacity: 0.5; }
+      .mk-code { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+      .mk-code span { flex: 1; font-size: 13px; font-weight: 800; color: var(--muted); }
+      .mk-link { border: 0; background: none; font: inherit; font-size: 13.5px; font-weight: 900; color: var(--brown); text-decoration: underline; min-height: 44px; }
+      .mk-limit { font-size: 12px; font-weight: 800; color: var(--muted); text-align: right; }
+
+      /* the sheet */
+      .mk-dim { position: absolute; z-index: 50; inset: 0; background: rgba(58, 36, 23, 0.38); }
+      .mk-sheet {
+        position: absolute; z-index: 60; left: 0; right: 0; bottom: 0; padding: 14px 18px 40px; border-radius: 26px 26px 0 0; background: var(--card);
+        box-shadow: 0 -8px 30px rgba(91, 58, 36, 0.18);
+      }
+      .mk-sheet__grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 6px; }
+      .mk-sheet .btn { width: 100%; }
+      .mk-sheet__small { margin: 10px 0 0; text-align: center; font-size: 12px; font-weight: 800; color: var(--muted); }
+      .mk-offer { position: relative; height: 236px; margin: 0 -18px; overflow: hidden; }
+      .mk-offer img.mk-guy { position: absolute; left: 50%; bottom: -30px; height: 196px; translate: -50% 0; }
+      .mk-offer .mk-bub { z-index: 2; }
+      .mk-offer .mi-bubble, .mk-bub {
+        position: absolute; left: 18px; right: 18px; top: 4px; padding: 12px 16px; border-radius: 18px; background: var(--bubble);
+        box-shadow: var(--shadow); font-size: 16px; font-weight: 800; line-height: 1.35; color: var(--ink); text-align: center;
+      }
+      .mk-msgs { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 14px; }
+      .mk-msg {
+        display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--icon-well);
+        font-size: 13.5px; font-weight: 800; color: var(--ink); line-height: 1.3; min-height: 44px; box-sizing: border-box;
+      }
+      .mk-msg i { flex: none; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--line); background: var(--card); }
+      .mk-msg.on { background: var(--sand-soft); box-shadow: inset 0 0 0 2px var(--gold); }
+      .mk-msg.on i { background: var(--gold); box-shadow: inset 0 0 0 4px var(--card), 0 0 0 2px var(--gold); }
+      .mk-msgs__h { font-size: 12px; font-weight: 900; color: var(--muted); letter-spacing: 0.03em; }
+
+      /* the link preview (1200×630 card, scaled) */
+      .mk-og { border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18); }
+      .mk-og__img { position: relative; height: 150px; background: linear-gradient(#ffd98a, #f6b960 50%, #d9894b); overflow: hidden; }
+      .mk-og__img img.g { position: absolute; right: -14px; bottom: -34px; height: 172px; }
+      .mk-og__img .t {
+        position: absolute; left: 14px; top: 18px; width: 150px; font-size: 19px; font-weight: 900; color: var(--earth); line-height: 1.12;
+      }
+      .mk-og__img .t small { display: block; margin-top: 6px; font-size: 12px; color: var(--brown); }
+      .mk-og__meta { padding: 8px 10px; font-family: -apple-system, system-ui, sans-serif; }
+      .mk-og__meta b { display: block; font-size: 13.5px; color: #111; }
+      .mk-og__meta span { font-size: 12px; color: #777; }
+
+      /* phone system surfaces (share sheet, chat, lock screen, browser) */
+      .mk-sys { position: absolute; inset: 0; font-family: -apple-system, system-ui, sans-serif; }
+      .mk-share {
+        position: absolute; z-index: 60; left: 0; right: 0; bottom: 0; padding: 14px 16px 40px; border-radius: 14px 14px 0 0;
+        background: #f2f2f5; color: #111;
+      }
+      .mk-share__apps { display: flex; gap: 18px; margin: 16px 4px 12px; }
+      .mk-share__apps div { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11px; color: #333; }
+      .mk-share__apps i { width: 58px; height: 58px; border-radius: 14px; display: grid; place-items: center; font-style: normal; font-size: 26px; color: #fff; }
+      .mk-share__row { background: #fff; border-radius: 12px; padding: 13px 14px; font-size: 15px; margin-top: 8px; display: flex; justify-content: space-between; }
+      .mk-chat { position: absolute; inset: 0; background: #ece5dc; }
+      .mk-chat__bar {
+        position: absolute; left: 0; right: 0; top: 0; height: 100px; background: #f6f6f6; border-bottom: 1px solid #ddd;
+        display: flex; align-items: flex-end; gap: 10px; padding: 0 14px 10px; box-sizing: border-box; font-size: 16px; font-weight: 600;
+      }
+      .mk-chat__bar i { width: 36px; height: 36px; border-radius: 50%; background: #c9b8a6; }
+      .mk-chat__bar small { display: block; font-size: 12px; font-weight: 400; color: #777; }
+      .mk-bubble-in {
+        position: absolute; left: 12px; width: 286px; padding: 5px; border-radius: 12px; background: #fff;
+        box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
+      }
+      .mk-bubble-in p { margin: 6px 6px 2px; font-size: 15px; line-height: 1.35; color: #111; }
+      .mk-bubble-in p a { color: #1f6fd1; }
+      .mk-bubble-in time { display: block; text-align: right; font-size: 11px; color: #888; margin: 0 6px 2px; }
+      .mk-lock { position: absolute; inset: 0; background: linear-gradient(170deg, #f0b76e, #d98b5b 40%, #7d4f63 80%, #3d3153); color: #fff; }
+      .mk-lock__date { position: absolute; top: 74px; width: 100%; text-align: center; font-size: 19px; font-weight: 600; opacity: 0.9; }
+      .mk-lock__time { position: absolute; top: 96px; width: 100%; text-align: center; font-size: 92px; font-weight: 700; letter-spacing: -2px; }
+      .mk-notif {
+        position: absolute; left: 10px; right: 10px; padding: 12px 14px; border-radius: 22px; display: flex; gap: 11px;
+        background: rgba(245, 240, 235, 0.8); color: #111; backdrop-filter: blur(20px);
+      }
+      .mk-notif__icon { flex: none; width: 38px; height: 38px; border-radius: 9px; overflow: hidden; background: var(--sand-soft); }
+      .mk-notif__icon img { width: 100%; height: 100%; object-fit: cover; }
+      .mk-notif__head { display: flex; justify-content: space-between; font-size: 14.5px; font-weight: 700; }
+      .mk-notif__head span { font-weight: 400; color: #555; font-size: 13px; }
+      .mk-notif p { margin: 2px 0 0; font-size: 14.5px; line-height: 1.3; }
+      .mk-lock__label {
+        position: absolute; left: 14px; padding: 3px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.22);
+        font-family: Nunito, sans-serif; font-size: 12px; font-weight: 900;
+      }
+      .mk-lock__rules {
+        position: absolute; left: 14px; right: 14px; bottom: 54px; padding: 12px 14px; border-radius: 16px; background: rgba(0, 0, 0, 0.32);
+        font-family: Nunito, sans-serif; font-size: 12.5px; font-weight: 700; line-height: 1.45;
+      }
+      .mk-lock__rules b { color: var(--gold-light); }
+
+      /* the light web page for who has no app */
+      .mk-web { position: absolute; inset: 0; background: var(--paper); }
+      .mk-web__url {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: #f6f6f6; border-top: 1px solid #ddd;
+        font-family: -apple-system, system-ui, sans-serif; font-size: 14px; color: #333; display: flex; justify-content: center; padding-top: 12px; box-sizing: border-box;
+      }
+      .mk-web__url span { padding: 8px 18px; border-radius: 12px; background: #e6e6e9; height: 20px; }
+      .mk-web__hero { position: absolute; left: 0; right: 0; top: 47px; height: 370px; background: linear-gradient(#ffe3a8, #f6c47a 55%, var(--paper)); overflow: hidden; }
+      .mk-web__hero img { position: absolute; left: 50%; bottom: -40px; height: 330px; translate: -50% 0; }
+      .mk-web__body { position: absolute; left: 22px; right: 22px; top: 440px; text-align: center; }
+      .mk-web__body h1 { margin: 0; font-size: 26px; font-weight: 900; color: var(--earth); line-height: 1.15; }
+      .mk-web__body p { margin: 8px 0 16px; font-size: 15px; font-weight: 700; color: var(--muted); line-height: 1.35; }
+      .mk-web__body .btn { width: 100%; }
+      .mk-web__code {
+        margin: 14px auto 6px; display: inline-flex; gap: 5px;
+      }
+      .mk-web__code b {
+        width: 36px; height: 44px; border-radius: 10px; display: grid; place-items: center; background: var(--card);
+        box-shadow: inset 0 0 0 2px var(--line); font-size: 22px; font-weight: 900; color: var(--earth); letter-spacing: 0;
+      }
+      .mk-web__small { font-size: 12.5px; font-weight: 800; color: var(--muted); }
+
+      /* the mate flying across (motion frame) */
+      .mk-trail { position: absolute; height: 3px; border-top: 3px dotted rgba(255, 255, 255, 0.9); rotate: -14deg; }
+      .mk-cold { position: absolute; inset: 0; background: linear-gradient(#cfe3ee, #eaf2f5 50%, var(--paper)); }
+      .mk-thanks { display: flex; gap: 8px; }
+      .mk-row-days { display: flex; gap: 6px; justify-content: center; margin-top: 10px; }
+      .mk-row-days > div { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 900; color: var(--muted); }
+      .mk-row-days i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-style: normal; color: #fff; font-size: 14px;
+        background: var(--tick); box-shadow: inset 0 -3px 0 var(--tick-deep); }
+      .mk-row-days .f i { background: var(--frost); box-shadow: inset 0 -3px 0 var(--frost-deep); }
+      .mk-row-days .x i { background: var(--tick-off); box-shadow: inset 0 -3px 0 var(--tick-off-ledge); color: var(--muted); }
+      .mk-row-days .t i { background: var(--card); box-shadow: inset 0 0 0 2.5px var(--energy); }
+      .mk-toast-in {
+        position: absolute; left: 16px; right: 16px; padding: 12px 14px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow);
+        font-size: 14px; font-weight: 800; color: var(--ink); line-height: 1.35;
+      }
+      .mk-toast-in b { color: var(--earth); }
+
+      /* --- primer update --- */
+      .mk-home { position: absolute; inset: 0; background: var(--paper); }
+      .mk-home__bg { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 470px; object-fit: cover; object-position: 50% 60%; }
+      .mk-home .coins { position: absolute; left: 14px; top: 57px; }
+      .mk-home__bar { position: absolute; left: 14px; right: 14px; top: 104px; height: 30px; border-radius: 16px; background: var(--wood);
+        box-shadow: inset 0 3px 0 var(--wood-deep); color: #fff6e2; font-size: 13px; font-weight: 900; display: grid; place-items: center; overflow: hidden; }
+      .mk-home__bar::before { content: ''; position: absolute; left: 18px; top: 108px; }
+      .mk-home__chips { position: absolute; left: 14px; right: 14px; top: 420px; display: flex; gap: 8px; }
+      .mk-home__chips .hchip { border: 0; font-family: inherit; }
+      .mk-home__chips .hchip--on { box-shadow: 0 0 0 3px var(--gold), 0 3px 8px rgba(60, 35, 15, 0.2); }
+      .mk-hand { position: absolute; font-size: 30px; rotate: -20deg; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+      .mk-cards { position: absolute; left: 14px; right: 14px; top: 468px; display: flex; flex-direction: column; gap: 10px; }
+      .mk-card { height: 74px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px; padding: 0 14px; font-size: 15px; font-weight: 900; }
+      .mk-card img { width: 44px; }
+      .mk-card i { margin-left: auto; width: 36px; height: 36px; border-radius: 50%; background: var(--tick-off); box-shadow: inset 0 -3px 0 var(--tick-off-ledge); }
+
+      /* the streak sheet: Tuya / De a dos */
+      .mk-rsheet { position: absolute; z-index: 60; left: 0; right: 0; bottom: 0; top: 96px; padding: 12px 16px 40px; border-radius: 26px 26px 0 0;
+        background: var(--paper); box-shadow: 0 -8px 30px rgba(91, 58, 36, 0.22); overflow: hidden; }
+      .mk-rsheet h2 { margin: 4px 0 12px; text-align: center; font-size: 19px; font-weight: 900; color: var(--earth); }
+      .mk-tabs { display: flex; padding: 4px; border-radius: 16px; background: var(--icon-well); margin-bottom: 14px; }
+      .mk-tabs button { flex: 1; min-height: 44px; border: 0; border-radius: 12px; background: none; font: inherit; font-size: 14px; font-weight: 900;
+        color: var(--muted); letter-spacing: 0.04em; position: relative; }
+      .mk-tabs button.on { background: var(--card); color: var(--earth); box-shadow: 0 2px 6px rgba(91, 58, 36, 0.14); }
+      .mk-tabs b { position: absolute; top: 6px; right: 22px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--red); color: #fff; font-size: 11px; display: grid; place-items: center; }
+      .mk-own { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
+      .mk-own img { width: 70px; }
+      .mk-own strong { display: block; font-size: 34px; font-weight: 900; color: var(--energy); line-height: 1; filter: drop-shadow(0 2px 0 var(--energy-bottom)); }
+      .mk-own span { font-size: 14px; font-weight: 900; color: var(--earth); }
+      .mk-own small { display: block; font-size: 12.5px; font-weight: 800; color: var(--muted); margin-top: 2px; }
+      .mk-weekbox { margin-top: 12px; padding: 14px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
+      .mk-sub { margin: 16px 2px 8px; font-size: 12px; font-weight: 900; color: var(--muted); letter-spacing: 0.05em; display: flex; justify-content: space-between; }
+      .mk-sub span { letter-spacing: 0; }
+      .mk-fr { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); margin-bottom: 8px; min-height: 64px; box-sizing: border-box; }
+      .mk-av { position: relative; flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; font-weight: 900; color: #fff; }
+      .mk-av i { position: absolute; right: -6px; bottom: -6px; }
+      .mk-av i .mk-m { width: 26px; height: 30px; }
+      .mk-av i .mk-m img { width: 24px; }
+      .mk-av i .mk-m--steam::before { left: 9px; top: -6px; height: 10px; border-left-width: 2px; }
+      .mk-av i .mk-m--steam::after { left: 14px; top: -8px; height: 10px; border-left-width: 2px; }
+      .mk-fr__who { flex: 1; min-width: 0; }
+      .mk-fr__who b { display: block; font-size: 15px; font-weight: 900; color: var(--earth); }
+      .mk-fr__who small { font-size: 12.5px; font-weight: 800; color: var(--muted); }
+      .mk-fr__n { font-size: 20px; font-weight: 900; color: var(--energy); white-space: nowrap; }
+      .mk-fr .btn { flex: none; width: auto; min-height: 44px; padding: 0 14px; font-size: 14px; }
+      .mk-fr--empty { background: none; box-shadow: inset 0 0 0 2px var(--line); border: 0; }
+      .mk-fr--empty .mk-av { background: var(--icon-well); color: var(--muted); font-size: 24px; box-shadow: inset 0 0 0 2px dashed var(--line); }
+      .mk-fr--empty b { color: var(--brown); }
+      .mk-fr--req { box-shadow: inset 0 0 0 2.5px var(--gold), var(--shadow); background: var(--sand-soft); }
+      .mk-fr--pend { opacity: 0.85; }
+      .mk-foot-note { margin: 6px 4px 0; font-size: 12px; font-weight: 800; color: var(--muted); text-align: center; }
+
+      .mk-group { padding: 10px; border-radius: 20px; margin-bottom: 10px; background: var(--icon-well); }
+      .mk-group--hot { background: linear-gradient(var(--sand-soft), #ffe6b0); box-shadow: inset 0 0 0 2px var(--gold); }
+      .mk-group__h { margin: 2px 4px 8px; font-size: 12px; font-weight: 900; color: var(--muted); letter-spacing: 0.05em; }
+      .mk-group--hot .mk-group__h { color: var(--gold-deep); }
+      .mk-group .mk-fr:last-child { margin-bottom: 0; }
+      .mk-fr--glow { background: linear-gradient(100deg, #fff4d6, var(--card) 70%); box-shadow: inset 0 0 0 2px var(--gold), var(--shadow); }
+      .mk-okbadge { flex: none; padding: 6px 10px; border-radius: 12px; background: var(--gold); color: var(--earth); font-size: 13px; font-weight: 900; }
+      .mk-fr--cold { background: #eef4f8; box-shadow: inset 0 0 0 2px var(--frost), var(--shadow); }
+      .mk-ronda { padding: 12px 14px 14px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); margin-bottom: 10px; }
+      .mk-ronda__h { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; font-weight: 900; color: var(--earth); }
+      .mk-ronda__h small { font-size: 12.5px; color: var(--muted); }
+      .mk-ronda__ring { display: flex; justify-content: space-around; margin: 14px 0 10px; }
+      .mk-seat { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+      .mk-seat .mk-av { width: 50px; height: 50px; font-size: 20px; }
+      .mk-seat--ok .mk-av { box-shadow: 0 0 0 3px var(--gold), 0 0 14px rgba(242, 179, 61, 0.6); }
+      .mk-seat em { font-style: normal; font-size: 18px; line-height: 20px; }
+      .mk-seat em.wait { font-size: 16px; font-weight: 900; color: var(--muted); letter-spacing: 2px; }
+      .mk-seat__steam { position: absolute; top: -12px; width: 8px; height: 12px; border-left: 3px solid rgba(160, 140, 120, 0.7); border-radius: 6px; }
+      .mk-ronda__bar { height: 12px; border-radius: 6px; background: var(--tick-off); box-shadow: inset 0 -2px 0 var(--tick-off-ledge); overflow: hidden; }
+      .mk-ronda__bar i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(var(--energy-top), var(--energy-bottom)); }
+      .mk-said { margin: -2px 0 10px 56px; padding: 8px 12px; border-radius: 4px 14px 14px 14px; background: var(--bubble); box-shadow: var(--shadow);
+        font-size: 13.5px; font-weight: 800; display: inline-block; }
+      .mk-pill { padding: 3px 10px; border-radius: 10px; background: rgba(255, 253, 248, 0.88); font-size: 12.5px; font-weight: 900; color: var(--earth); }
+
+      /* ---- Opción B, estilo Duolingo: rows with a 3D ledge ---- */
+      .mk-me { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: var(--sand-soft); box-shadow: 0 0 0 3px var(--card); }
+      .mk-me img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+      .mk-pairav { position: relative; flex: none; display: flex; }
+      .mk-pairav .mk-av { width: 40px; height: 40px; margin-left: -12px; box-shadow: 0 0 0 3px var(--card); font-size: 17px; }
+      .mk-pairav--big .mk-me, .mk-pairav--big .mk-av { width: 54px; height: 54px; font-size: 22px; }
+      .mk-pairav--big .mk-av { margin-left: -16px; }
+      .mk-maten { flex: none; display: flex; flex-direction: column; align-items: center; width: 46px; }
+      .mk-maten b { margin-top: -2px; font-size: 18px; font-weight: 900; color: var(--brown); line-height: 1; }
+      .mk-maten.on b { color: var(--earth); }
+      .mk-maten .mk-m--empty img { filter: none; opacity: 0.4; }
+      .mk-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 10px; border-radius: 18px; background: var(--card);
+        border: 2px solid var(--line); border-bottom-width: 5px; }
+      .mk-row--on { background: linear-gradient(var(--gold-light), var(--gold-top)); border-color: var(--gold-deep); }
+      .mk-row--on .mk-me, .mk-row--on .mk-pairav .mk-av { box-shadow: 0 0 0 3px var(--gold-light); }
+      .mk-row__who { flex: 1; min-width: 0; }
+      .mk-row__who b { display: block; font-size: 16px; font-weight: 900; color: var(--earth); }
+      .mk-row__who small { white-space: nowrap; font-size: 12.5px; font-weight: 800; color: var(--muted); }
+      .mk-row--on .mk-row__who small { color: var(--brown); }
+      .mk-row--inv { border-style: dashed; border-bottom-width: 2px; background: none; }
+      .mk-plus { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; font-weight: 900; color: var(--brown);
+        background: var(--icon-well); border: 2px solid var(--line); }
+      .mk-plus--big { width: 60px; height: 60px; font-size: 32px; }
+      .mk-chunk { flex: none; min-height: 40px; padding: 0 12px; border-radius: 14px; font: inherit; font-size: 13.5px; font-weight: 900; color: var(--brown);
+        background: var(--card); border: 2px solid var(--line); border-bottom-width: 4px; }
+      .mk-hero2 { display: flex; align-items: center; gap: 12px; padding: 0 14px; height: 96px; margin-bottom: 4px; border-radius: 20px; overflow: hidden;
+        background: linear-gradient(120deg, #ffe3a8, #f6c47a); }
+      .mk-hero2 img { width: 104px; height: 128px; object-fit: cover; object-position: 50% 0; align-self: flex-end; margin-bottom: -32px; }
+      .mk-hero2 b { display: block; font-size: 18px; font-weight: 900; color: var(--earth); }
+      .mk-hero2 small { font-size: 13px; font-weight: 800; color: var(--brown); }
+      .mk-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .mk-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px 12px; border-radius: 20px; background: var(--card);
+        border: 2px solid var(--line); border-bottom-width: 5px; text-align: center; }
+      .mk-tile--on { background: radial-gradient(circle at 50% 30%, #fff3c4, var(--gold-top) 70%); border-color: var(--gold-deep); }
+      .mk-tile .mk-maten { flex-direction: row; gap: 4px; width: auto; }
+      .mk-tile .mk-maten b { font-size: 24px; margin: 0; }
+      .mk-tile__name { font-size: 15px; font-weight: 900; color: var(--earth); }
+      .mk-tile__ok { min-height: 40px; display: grid; place-items: center; padding: 0 12px; border-radius: 14px; background: var(--card); color: var(--gold-deep); font-size: 13.5px; font-weight: 900; }
+      .mk-tile--inv { border-style: dashed; border-bottom-width: 2px; background: none; justify-content: center; }
+      .mk-tile--inv small { font-size: 12px; font-weight: 800; color: var(--muted); }
+      .mk-spark { position: absolute; font-style: normal; color: #fff; font-size: 16px; text-shadow: 0 0 6px var(--gold); }
+      .mk-row--wk { display: block; }
+      .mk-row__top { display: flex; align-items: center; gap: 12px; }
+      .mk-wk { display: flex; justify-content: space-between; margin-top: 10px; padding: 8px 10px; border-radius: 14px; background: rgba(255, 253, 248, 0.7); }
+      .mk-wd { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 30px; }
+      .mk-wd::before { content: ''; width: 24px; height: 24px; border-radius: 50%; background: var(--tick-off); }
+      .mk-wd.k::before { display: none; }
+      .mk-wd img { width: 26px; height: 24px; object-fit: contain; }
+      .mk-wd.t.k img { filter: drop-shadow(0 0 5px var(--gold)); }
+      .mk-wd.w::before { background: none; border: 2px dashed var(--brown); opacity: 0.55; width: 20px; height: 20px; }
+      .mk-wd em { font-style: normal; font-size: 10.5px; font-weight: 900; color: var(--muted); }
+      .mk-wd.t em { color: var(--energy); }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      const A = (n) => `../../../../app/public/a/${n}.webp`
+      const tag = (txt, css) => `<span class="mk-tag" style="${css}">${txt}</span>`
+      const check = `<svg class="sk-day__check" viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg>`
+      const coins = (n) => `<div class="coins"><img alt="" src="${A('ui_herradura')}"><span>${n}</span></div>`
+      const mate = (full, big) =>
+        full
+          ? `<span class="mk-m mk-m--steam${big ? ' mk-m--big' : ''}"><img alt="" src="${A('habit_mate')}"></span>`
+          : `<span class="mk-m mk-m--empty${big ? ' mk-m--big' : ''}"><img alt="" src="${A('mate_empty')}"></span>`
+      const pair = (me, them, big) => `<div class="mk-pair">${mate(me, big)}${mate(them, big)}</div>`
+
+      // --- the morning mate (StreakDay), static; `lit` = after the swipe ---
+      function streakDay({ lit, days, bubble, week, extra, hint }) {
+        const W = week.map(
+          (d) =>
+            `<div class="sk-day${d.t ? ' sk-day--today' : ''}${d.k ? ' sk-day--kept' : ''}"><span>${d.l}</span><i>${d.k ? check : ''}</i></div>`,
+        )
+        return `<div class="screen sk${lit ? ' sk--lit' : ''}">
+          <div class="sk-sky sk-sky--dawn"></div>
+          <div class="sk-sky sk-sky--night"><span class="sk-moon"></span></div>
+          <div class="sk-land"><div class="sk-sun"></div>
+            <i class="sk-cloud" style="left:8%;top:14%;width:120px"></i><i class="sk-cloud" style="left:62%;top:8%;width:150px"></i>
+            <div class="sk-strip"><img alt="" src="${A('ride_bg_mountains')}"><img alt="" src="${A('ride_bg_fields')}"></div><div class="sk-shade"></div></div>
+          <div class="sk-group">
+            <p class="sk-bubble"><span>${bubble || ''}</span><span class="sk-bubble__rest"></span></p>
+            <div class="sk-hero">
+              <div class="sk-slot">
+                <p class="sk-hint"><span class="sk-hint__arrows"><i></i><i></i></span>${hint || 'Deslizá para arriba para cebar el mate de hoy'}</p>
+                <button class="sk-mate"${lit ? ' disabled' : ''}><span class="sk-mate__glow"></span><span class="sk-mate__body">
+                  <img alt="" src="${A('mate_empty')}"><img alt="" src="${A('mate_bombilla')}">
+                  <img class="sk-mate__full" alt="" src="${A('habit_mate')}"></span></button>
+              </div>
+              <div class="sk-guy"><div class="sk-guy__body">
+                <img class="sk-guy__pose sk-guy__pose--sip" src="${A('mate_a3_sorbo')}" alt="">
+                <img class="sk-guy__pose sk-guy__pose--ahh" src="${A('mate_a4_ahh')}" alt="">
+                <img class="sk-guy__pose sk-guy__pose--look" src="${A('mate_a1_base')}" alt="">
+              </div></div>
+            </div>
+            <div class="sk-count"><p class="sk-num"><span class="sk-num__roll"><span class="sk-num__one">${days}</span><span class="sk-num__zero">${days - 1}</span></span></p>
+              <p class="sk-label">días de racha</p></div>
+          </div>
+          <div class="sk-week">${W.join('')}</div>
+          ${extra || ''}
+          <div class="sk-foot">${lit ? '<button class="btn btn--gold">¡Dale!</button>' : ''}</div>
+        </div>`
+      }
+      const WEEK = (kept, today) =>
+        ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((l, i) => ({ l, k: i < kept || i === today, t: i === today }))
+
+      // --- Paucho up close (PauchoTalk), static ---
+      function talk({ pose, text, actions, above, cls, top }) {
+        return `<div class="screen racha ${cls || ''}">
+          ${top ? `<div class="racha__top">${top}</div>` : ''}
+          <div class="ptalk">
+            ${above ? `<div class="ptalk__above">${above}</div>` : ''}
+            <div class="ptalk__guy mi-medio"><img src="${A(`mate_${pose}_cerrada`)}" alt=""></div>
+            <div class="ptalk__bubble mi-bubble">${text}</div>
+            <div class="ptalk__actions ptalk__actions--on">${actions}</div>
+          </div>
+        </div>`
+      }
+
+      // --- tab bar (Paucho tab on) ---
+      const nav = (on) => {
+        const tabs = [
+          `<img alt="" src="${A('nav_aventura')}">`,
+          `<img alt="" src="${A('room_top_libreta')}">`,
+          `<img alt="" src="${A('habit_mate')}">`,
+          `<span class="pface nav5__face"><img alt="" src="${A('g_avatar')}"></span>`,
+          `<img alt="" src="${A('nav_inicio')}">`,
+        ]
+        const names = ['Mapa', 'Encargos', 'Inicio', 'Paucho', 'Casita']
+        return `<nav class="nav nav5">${tabs
+          .map((t, i) => `<button class="nav__tab${i === on ? ' nav__tab--on' : ''}"><span class="nav__icon">${t}</span>${i === on ? `<b class="nav5__label">${names[i]}</b>` : ''}</button>`)
+          .join('')}</nav>`
+      }
+
+      // --- Paucho tab: the top of the real screen, then the new «De a dos» block ---
+      const profTop = `<section class="prof__card"><div class="prof__head">
+          <span class="pface prof__face"><img alt="" src="${A('g_avatar')}"></span>
+          <div><h1>Paucho</h1><p>23 días juntos</p></div></div>
+          <dl class="prof__facts"><dt>Amistad</dt><dd>Compañeros<span class="prof__hearts"><i class="on">♥</i><i class="on">♥</i><i>♥</i><i>♥</i></span></dd>
+          <dt>Su humano</dt><dd>Lu</dd></dl></section>
+        <section class="prof__streak"><span class="prof__sun">🔥</span><div><strong>12 días de racha</strong><small>¡Tu mejor racha! · Tu meta: 14</small></div></section>`
+      const pauchoTab = (block) =>
+        `<div class="mk-tab"><div class="prof">${profTop}<section class="prof__block"><h2>Mates de a dos</h2>${block}</section></div>${nav(3)}</div>`
+      const inviteCard = (isNew) => `<div class="mk-invite">${isNew ? '<b class="mk-new">NUEVO</b>' : ''}
+          <img class="mk-face" alt="" src="${A('mate_b5_ofrece_cerrada')}">
+          <div style="flex:1"><b>Cebale un mate a alguien</b><small>Si lo toma, arrancan una racha de a dos.</small></div></div>`
+      const duoCard = ({ name, me, them, n, best, together, act, cls, sub }) => `<div class="mk-dcard ${cls || ''}">
+          <div class="mk-dcard__top">${pair(me, them)}<b>Con ${name}<small>${sub}</small></b></div>
+          ${n != null ? `<div class="mk-dcard__nums"><div class="hot"><b>🧉 ${n}</b>de a dos</div><div><b>${best}</b>récord</div><div><b>${together}</b>días juntos</div></div>` : ''}
+          ${act ? `<div class="mk-dcard__act">${act}</div>` : ''}</div>`
+      const codeRow = `<div class="mk-code"><span>¿Te invitaron?</span><button class="mk-link">Poné el código</button></div>`
+
+      // --- lock screen ---
+      const lock = (time, notifs, rules) => `<div class="mk-sys mk-lock">
+          <div class="mk-lock__date">miércoles, 9 de diciembre</div><div class="mk-lock__time">${time}</div>
+          ${notifs
+            .map(
+              (n) => `${n.label ? `<span class="mk-lock__label" style="top:${n.top - 28}px">${n.label}</span>` : ''}
+            <div class="mk-notif" style="top:${n.top}px"><div class="mk-notif__icon"><img alt="" src="${A('g_avatar')}"></div>
+            <div style="flex:1"><div class="mk-notif__head">Gauchito<span>${n.when || 'ahora'}</span></div><p>${n.text}</p></div></div>`,
+            )
+            .join('')}
+          ${rules ? `<div class="mk-lock__rules">${rules}</div>` : ''}
+        </div>`
+
+      const og = `<div class="mk-og"><div class="mk-og__img"><div class="t">Los hábitos salen mejor de a dos<small>Lu te invita a hacerlos juntos</small></div>
+          <img class="g" alt="" src="${A('mate_b5_ofrece_cerrada')}"></div>
+          <div class="mk-og__meta"><b>Lu te invita a Gauchito 🧉</b><span>gauchito.app</span></div></div>`
+      const SHARE_TXT = 'Los hábitos se trabajan mejor de a dos. ¿Lo hacemos juntos? 🧉'
+
+      // --- helpers ---
+      const av = (l, c, st) => `<span class="mk-av" style="background:var(${c})">${l}${st == null ? '' : `<i>${mate(st)}</i>`}</span>`
+      const fr = ({ l, c, name, sub, n, st, act, cls, right }) => `<div class="mk-fr ${cls || ''}">${av(l, c, st)}
+          <div class="mk-fr__who"><b>${name}</b><small>${sub}</small></div>${n != null ? `<span class="mk-fr__n">🧉 ${n}</span>` : ''}${right || ''}${act || ''}</div>`
+      const invite = () => `<div class="mk-fr mk-fr--empty"><span class="mk-av">+</span><div class="mk-fr__who"><b>Invitar a alguien</b><small>Con un enlace</small></div></div>`
+      const pTalkSmall = (txt) => `<div style="display:flex;gap:10px;align-items:flex-end;margin:2px 0 10px">
+          <img alt="" src="${A('mate_b2_habla_cerrada')}" style="width:64px;height:64px;object-fit:cover;object-position:50% 12%;border-radius:50%;background:var(--sand-soft)">
+          <div style="flex:1;padding:10px 12px;border-radius:16px 16px 16px 4px;background:var(--bubble);box-shadow:var(--shadow);font-size:13.5px;font-weight:800;line-height:1.35">${txt}</div></div>`
+      // the Paucho tab; `scroll` moves it up as if scrolled to the «De a dos» section
+      const tabP = (block, scroll) =>
+        `<div class="mk-tab"><div class="prof" style="margin-top:${-(scroll || 0)}px">${profTop}<section class="prof__block"><h2>De a dos</h2>${block}</section></div>${nav(3)}</div>`
+      const F = {
+        caro: { l: 'C', c: '--brown', name: 'Caro', n: 6 },
+        mati: { l: 'M', c: '--green', name: 'Mati', n: 21 },
+        pau: { l: 'P', c: '--red', name: 'Pau', n: 3 },
+        juli: { l: 'J', c: '--sky', name: 'Juli', n: 12 },
+      }
+      const done = (f) => fr({ ...f, st: true, sub: '¡Ya cebó hoy!' })
+      const todo = (f, act) => fr({ ...f, st: false, sub: 'Todavía no', act: act ?? '<button class="btn btn--light">Avisale</button>' })
+
+      // --- the three options for «ya cebó hoy» vs «todavía no» ---
+      const optA = () =>
+        `<div class="mk-group mk-group--hot"><div class="mk-group__h">🧉 YA CEBARON HOY · 2</div>${done(F.caro)}${done(F.juli)}</div>
+         <div class="mk-group"><div class="mk-group__h">TODAVÍA NO · 2</div>${todo(F.mati)}${todo(F.pau)}</div>${invite()}`
+      const rowB = (f, ok) =>
+        ok
+          ? fr({ ...f, st: true, cls: 'mk-fr--glow', sub: 'Los dos cebaron', right: '<span class="mk-okbadge">✓ Hoy</span>' })
+          : fr({ ...f, st: false, sub: 'Falta su mate', act: '<button class="btn btn--light">Avisale</button>' })
+      const optB = () => rowB(F.caro, true) + rowB(F.mati, false) + rowB(F.juli, true) + rowB(F.pau, false) + invite()
+      const ronda = `<div class="mk-ronda"><div class="mk-ronda__h">La ronda de hoy<small>2 de 4 ya cebaron</small></div>
+          <div class="mk-ronda__ring">
+            ${[['C', '--brown', 1], ['J', '--sky', 1], ['M', '--green', 0], ['P', '--red', 0]]
+              .map(([l, c, ok]) => `<div class="mk-seat${ok ? ' mk-seat--ok' : ''}">${ok ? '<span class="mk-seat__steam"></span>' : ''}<span class="mk-av" style="background:var(${c})">${l}</span>${ok ? '<em>🧉</em>' : '<em class="wait">…</em>'}</div>`)
+              .join('')}
+          </div><div class="mk-ronda__bar"><i style="width:50%"></i></div></div>`
+      const optC = () => ronda + fr({ ...F.caro, st: true, sub: '¡Ya cebó hoy!' }) + fr({ ...F.juli, st: true, sub: '¡Ya cebó hoy!' }) + todo(F.mati) + todo(F.pau) + invite()
+
+      // --- Opción B helpers ---
+      const me = `<span class="mk-me"><img alt="" src="${A('g_avatar')}"></span>`
+      const pairAv = (f, big) => `<span class="mk-pairav${big ? ' mk-pairav--big' : ''}">${me}<span class="mk-av" style="background:var(${f.c})">${f.l}</span></span>`
+      const mateN = (n, ok) => `<span class="mk-maten${ok ? ' on' : ''}">${mate(ok)}<b>${n}</b></span>`
+      const duoHero = () => `<div class="mk-hero2"><img alt="" src="${A('mate_b5_ofrece_cerrada')}"><div><b>De a dos sale mejor</b><small>2 de 4 ya cebaron hoy</small></div></div>`
+      const b1 = (f, ok) => `<div class="mk-row${ok ? ' mk-row--on' : ''}">${pairAv(f)}
+          <div class="mk-row__who"><b>${f.name}</b><small>${ok ? '¡Cebaron los dos hoy!' : 'Falta su mate'}</small></div>
+          ${ok ? '' : '<button class="mk-chunk">Avisale</button>'}${mateN(f.n, ok)}</div>`
+      const b1inv = () => `<div class="mk-row mk-row--inv"><span class="mk-plus">+</span><div class="mk-row__who"><b>Invitar a alguien</b><small>Con un enlace</small></div></div>`
+      const b2 = (f, ok) => `<div class="mk-tile${ok ? ' mk-tile--on' : ''}">${ok ? '<i class="mk-spark" style="left:14px;top:12px">✦</i><i class="mk-spark" style="right:16px;top:30px">✦</i>' : ''}
+          ${pairAv(f, true)}${mateN(f.n, ok)}<b class="mk-tile__name">${f.name}</b>
+          ${ok ? '<span class="mk-tile__ok">✓ Hoy</span>' : '<button class="mk-chunk">Avisale</button>'}</div>`
+      const b2inv = () => `<div class="mk-tile mk-tile--inv"><span class="mk-plus mk-plus--big">+</span><b class="mk-tile__name">Invitar a alguien</b><small>Con un enlace</small></div>`
+      const b3 = (f, ok, kept) => {
+        const days = ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((l, i) => {
+          const today = i === 4, past = i < 4
+          const cls = past ? (kept < 4 && i < 4 - kept + (ok ? 0 : 1) - 1 ? '' : 'k') : today ? (ok ? 'k t' : 'w t') : 'f'
+          return `<span class="mk-wd ${cls}">${cls.includes('k') ? `<img alt="" src="${A('habit_mate')}">` : ''}<em>${l}</em></span>`
+        }).join('')
+        return `<div class="mk-row mk-row--wk${ok ? ' mk-row--on' : ''}"><div class="mk-row__top">${pairAv(f)}
+          <div class="mk-row__who"><b>${f.name}</b><small>${ok ? '¡Cebaron los dos hoy!' : 'Falta su mate'}</small></div>
+          ${ok ? '' : '<button class="mk-chunk">Avisale</button>'}${mateN(f.n, ok)}</div><div class="mk-wk">${days}</div></div>`
+      }
+
+      const SCREENS = [
+        {
+          t: '1 · Pestaña Paucho: «De a dos»',
+          d: 'La sección vive en la pestaña Paucho, debajo de la racha. Sin límite de amigos: siempre queda un recuadro para invitar al final.',
+          h: () => tabP(pTalkSmall('Los hábitos se trabajan mejor de a dos. ¿Invitamos a alguien?') + invite()),
+        },
+        {
+          t: '2 · Invitar',
+          d: 'Paucho ofrece el mate y explica para qué sirve. Un solo botón: «Compartir enlace».',
+          h: () => `${tabP(invite())}<div class="mk-dim"></div>
+            <div class="mk-sheet"><div class="mk-sheet__grab"></div>
+              <div class="mk-offer" style="height:290px"><div class="mk-bub">Los hábitos se trabajan mejor de a dos. ¿Lo hacemos con alguien? Cada uno hace lo suyo y la racha es de los dos.</div>
+                <img class="mk-guy" alt="" src="${A('mate_b5_ofrece_abierta')}" style="height:210px;bottom:-30px"></div>
+              <button class="btn btn--gold">Compartir enlace</button>
+              <p class="mk-sheet__small">Tu amigo solo va a ver tu nombre y tu racha juntos. Nunca tus hábitos.</p>
+            </div>` + tag('pose «alcanza el mate» pendiente', 'left:22px;top:620px'),
+        },
+        {
+          t: '3 · Hoja de compartir del teléfono',
+          d: 'La del sistema. El texto va armado, y la vista previa muestra a Paucho con el mate.',
+          h: () => `${tabP(invite())}<div class="mk-dim" style="background:rgba(0,0,0,.35)"></div>
+            <div class="mk-sys" style="z-index:60"><div class="mk-share">
+              ${og}
+              <p style="margin:12px 4px 0;font-size:14px;color:#333;line-height:1.35">${SHARE_TXT} <span style="color:#1f6fd1">gauchito.app/m/K7P2QX</span></p>
+              <div class="mk-share__apps">
+                <div><i style="background:#3fb55a">💬</i>WhatsApp</div><div><i style="background:#34a3f5">✉️</i>Mensajes</div>
+                <div><i style="background:#8a7563">📋</i>Copiar</div><div><i style="background:#c9c9ce">⋯</i>Más</div>
+              </div>
+              <div class="mk-share__row">Copiar enlace<span>🔗</span></div>
+            </div></div>` + tag('vista previa provisoria · dominio a definir', 'left:12px;top:60px'),
+        },
+        {
+          t: '4 · Lo que le llega a Caro',
+          d: 'Si Caro no tiene Gauchito, el enlace abre la app web: hace su primera sesión y al final ve la pantalla 5.',
+          h: () => `<div class="mk-sys mk-chat"><div class="mk-chat__bar"><i></i><div>Lu<small>en línea</small></div></div>
+              <div class="mk-bubble-in" style="top:124px">${og}
+                <p>${SHARE_TXT} <a>gauchito.app/m/K7P2QX</a></p><time>9:14</time></div>
+            </div>` + tag('chat ilustrativo', 'right:14px;top:60px'),
+        },
+        {
+          t: '5 · Caro acepta',
+          d: 'Mismo mensaje, dicho por Paucho, y el mate como detalle. «Ahora no» deja la invitación en su pestaña Paucho.',
+          h: () =>
+            talk({
+              pose: 'b5_ofrece', cls: 'racha--gold',
+              above: `<div style="display:flex;gap:18px;align-items:center">${av('L', '--green')}<span style="font-size:22px">🤝</span>${av('C', '--brown')}</div>`,
+              text: 'Lu te invitó: los hábitos se trabajan mejor de a dos. ¿Lo hacemos juntos? Arrancamos tomando un mate.',
+              actions: '<button class="btn btn--gold">¡Dale!</button><button class="btn btn--light">Ahora no</button>',
+            }),
+        },
+        {
+          t: '6 · Invitaciones que esperan',
+          d: 'Arriba, las que te mandaron, con «Aceptar». Las que mandaste figuran como «Esperando…» hasta que el otro acepte.',
+          h: () =>
+            tabP(
+              `<div class="mk-sub">TE INVITARON</div>` +
+                fr({ l: 'L', c: '--green', name: 'Lu', sub: 'Te invitó ayer', cls: 'mk-fr--req', act: '<button class="btn btn--gold">Aceptar</button>' }) +
+                `<div class="mk-sub">TUS RACHAS DE A DOS</div>` +
+                fr({ ...F.juli, n: null, sub: 'Esperando a que acepte…', cls: 'mk-fr--pend', act: '<button class="btn btn--light">Cancelar</button>' }) +
+                invite(),
+              190,
+            ),
+        },
+        {
+          t: '7 · Opción A: dos grupos',
+          d: 'Arriba «Ya cebaron hoy», en una caja cálida con mates humeando. Abajo «Todavía no», en blanco común y sin rojo. Avisale queda solo donde sirve.',
+          h: () => tabP(optA(), 250),
+        },
+        {
+          t: '8 · Opción B: la fila se enciende',
+          d: 'Mismo orden de siempre. Cuando cebaron los dos, la fila se pone dorada y aparece «✓ Hoy». Las otras se ven como siempre, nada apagado.',
+          h: () => tabP(optB(), 250),
+        },
+        {
+          t: '9 · Opción C: la ronda de mates',
+          d: 'Arriba, una ronda con todos: el mate pasa por los que ya cebaron (humea), y los otros esperan su turno con «…». Una barra de la ronda del día.',
+          h: () => tabP(optC(), 250),
+        },
+        {
+          t: '10 · «Avisale»: sale directo',
+          d: 'Un toque y la notificación sale, sin hoja ni elegir. Paucho lo confirma en una línea y el botón pasa a «Avisado ✓» hasta mañana.',
+          h: () =>
+            tabP(
+              rowB(F.caro, true) +
+                fr({ ...F.mati, st: false, sub: 'Falta su mate', act: '<button class="btn btn--light" disabled style="opacity:.6">Avisado ✓</button>' }) +
+                `<div class="mk-said">¡Listo! Le avisé a Mati 🧉</div>` +
+                rowB(F.pau, false) + invite(),
+              250,
+            ),
+        },
+        {
+          t: '11 · El aviso que le llega a Mati',
+          d: 'Se manda uno de 5 mensajes fijos, el que toque (sin repetir el último). Va con el nombre de quien avisa.',
+          h: () =>
+            lock(
+              '17:05',
+              [{ top: 262, label: 'A Mati, cuando Lu le avisa', text: 'Lu: La pava ya está caliente, falta tu mate 🧉' }],
+              `<b>Los 5 mensajes</b><br>1. Te espero con el mate 🧉<br>2. La pava ya está caliente, falta tu mate 🧉<br>3. ¿Un hábito y seguimos de a dos?<br>4. Yo ya cebé, ¡te toca!<br>5. Sin vos el mate no sabe igual<br><br><b>No se manda</b> si ya cebó, ni más de uno por día por amigo.`,
+            ),
+        },
+        {
+          t: '12 · Se rompió: la fila lo muestra',
+          d: 'Si un día alguno no cebó, la racha queda «fría» hasta mañana a la noche. Cualquiera de los dos la puede recalentar; si nadie lo hace, vuelve a 0.',
+          h: () =>
+            tabP(
+              rowB(F.caro, true) +
+                fr({ ...F.mati, n: null, st: false, cls: 'mk-fr--cold', sub: 'Se enfrió la racha de 21 días', act: '<button class="btn btn--gold">Recalentar</button>' }) +
+                rowB(F.pau, false) + invite(),
+              250,
+            ),
+        },
+        {
+          t: '13 · Recalentar: la primera, gratis',
+          d: 'Paucho lo propone. La primera vez no cuesta nada; la racha vuelve para los dos y a Mati le llega «Lu recalentó su racha de a dos».',
+          h: () =>
+            talk({
+              pose: 'b4_contento', cls: 'racha--cold', top: coins(245),
+              above: `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${pair(false, false, true)}<span class="mk-pill">Mati y vos · 21 días</span></div>`,
+              text: 'Se nos enfrió el mate con Mati. Esta primera vez te lo recaliento yo, de regalo.',
+              actions: '<button class="btn btn--gold">¡Recalentar gratis!</button><button class="btn btn--light">Empezar de nuevo</button>',
+            }),
+        },
+        {
+          t: '14 · Recalentar: después, con herraduras',
+          d: 'Desde la segunda vez cuesta herraduras (50, a ajustar en doc 04). Si no te alcanzan, el botón dice cuántas faltan y queda «Empezar de nuevo».',
+          h: () =>
+            talk({
+              pose: 'b2_habla', cls: 'racha--cold', top: coins(245),
+              above: `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${pair(false, false, true)}<span class="mk-pill">Mati y vos · 21 días</span></div>`,
+              text: 'Se nos enfrió el mate con Mati. ¿Lo recalentamos? Así siguen los 21 días.',
+              actions: `<button class="btn btn--gold">Recalentar · <img alt="" src="${A('ui_herradura')}" style="width:22px;vertical-align:-5px"> 50</button><button class="btn btn--light">Empezar de nuevo</button>`,
+            }),
+        },
+        // ---------- Opción B, tres versiones al estilo Duolingo ----------
+        {
+          t: '15 · B1 · Filas gruesas con la pareja',
+          d: 'Como la lista de Duolingo: arriba una ilustración de los dos, abajo una fila gruesa por amigo, con borde inferior en relieve. Tu cara y la de tu amigo juntas; a la derecha, el mate con el número, como su llama. Cuando cebaron los dos, la fila se pone dorada y el mate humea. Si falta, la fila queda blanca y el mate espera, sin gris.',
+          h: () => tabP(duoHero() + `<div class="mk-sub">RACHAS DE A DOS</div>` + b1(F.caro, 1) + b1(F.mati, 0) + b1(F.juli, 1) + b1(F.pau, 0) + b1inv(), 250),
+        },
+        {
+          t: '16 · B2 · Mosaico de tarjetas',
+          d: 'Dos columnas de tarjetas grandes, cada una con la pareja, el mate y el número bien grande. Las que ya cebaron hoy brillan doradas con destellos. Las que no, quedan blancas con «Avisale» abajo. La última tarjeta siempre es la de invitar.',
+          h: () => tabP(`<div class="mk-tiles">${b2(F.caro, 1)}${b2(F.mati, 0)}${b2(F.juli, 1)}${b2(F.pau, 0)}${b2inv()}</div>`, 250),
+        },
+        {
+          t: '17 · B3 · Filas con la semana de a dos',
+          d: 'Cada fila suma la semana compartida: siete mates chiquitos, llenos los días que cebaron los dos. El de hoy se enciende cuando los dos cebaron. Si falta, queda punteado y esperando, nunca tachado.',
+          h: () => tabP(b3(F.caro, 1, 5) + b3(F.mati, 0, 4) + b3(F.juli, 1, 7) + b3(F.pau, 0, 3) + b1inv(), 250),
+        },
+      ]
+
+      const root = document.getElementById('root')
+      const s = Number(new URLSearchParams(location.search).get('s'))
+      const wrap = (html) => `<section class="mk-screen">${html}</section>`
+      if (s) root.innerHTML = wrap(SCREENS[s - 1].h())
+      else {
+        root.className = 'mk-all'
+        root.innerHTML = SCREENS.map((x) => `<div class="mk-cell"><h3>${x.t}</h3><p class="mk-d">${x.d}</p>${wrap(x.h())}</div>`).join('')
+      }
+    </script>
+  </body>
+</html>

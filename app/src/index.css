@@ -7858,3 +7858,272 @@ img.apiece[style*='bottom'] {
   height: 24px;
   margin-left: 6px;
 }
+
+/* ---- Rachas de a dos (screens/Duo.tsx; mockup B1 in design/mockups/racha_de_a_dos/update1) ---- */
+.duo h2 {
+  margin-bottom: 12px;
+}
+.duo-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 96px;
+  padding: 0 14px 0 0;
+  margin-bottom: 14px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: linear-gradient(120deg, var(--sand-soft), var(--gold-top));
+}
+.duo-hero img {
+  align-self: flex-end;
+  width: 104px;
+  height: 104px;
+  object-fit: cover;
+  object-position: top;
+  margin-bottom: -8px;
+}
+.duo-hero b {
+  display: block;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--earth);
+}
+.duo-hero small {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--bar-label);
+}
+.duo-sub {
+  margin: 4px 2px 8px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.duo-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-bottom-width: 5px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+.duo-row--on {
+  background: linear-gradient(var(--gold-light), var(--gold-top));
+  border-color: var(--gold-deep);
+}
+.duo-row--cold {
+  background: linear-gradient(var(--cream), var(--frost));
+  border-color: var(--frost-deep);
+}
+.duo-row--req {
+  border-color: var(--gold);
+}
+.duo-row--inv,
+.duo-row--wait {
+  border-style: dashed;
+  border-bottom-width: 2px;
+  background: transparent;
+}
+.duo-row__who {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.duo-row__who b {
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.duo-row__who small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--muted);
+}
+.duo-row--on .duo-row__who small {
+  color: var(--bar-label);
+}
+.duo-pair {
+  display: flex;
+  flex: none;
+}
+.duo-pair > * + * {
+  margin-left: -10px;
+}
+.duo-me,
+.duo-av {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--card);
+  background: var(--sand-soft);
+  object-fit: cover;
+}
+.duo-av {
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--surface);
+}
+.duo-plus {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--icon-well);
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--brown);
+}
+.duo-chunk {
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--brown);
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-bottom-width: 4px;
+}
+.duo-chunk:disabled {
+  opacity: 0.6;
+}
+.duo-row:not(.duo-row--req) .duo-row__who small {
+  white-space: nowrap;
+}
+.duo-chunk--gold {
+  color: var(--earth);
+  background: linear-gradient(var(--gold-light), var(--gold-bottom));
+  border-color: var(--gold-deep);
+}
+.duo-mate {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 40px;
+}
+.duo-mate img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  opacity: 0.45;
+}
+.duo-mate--on img {
+  opacity: 1;
+}
+.duo-mate b {
+  margin-top: -2px;
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--brown);
+}
+.duo-said {
+  margin: -4px 6px 10px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--bubble);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--earth);
+}
+.duo-offer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.duo-offer img {
+  width: 128px;
+  height: 128px;
+  object-fit: cover;
+  object-position: top;
+}
+.duo-offer__bubble {
+  flex: 1;
+  padding: 12px 14px;
+  border-radius: 18px 18px 4px 18px;
+  background: var(--bubble);
+  border: 2px solid var(--line);
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.duo-offer__small {
+  margin-top: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--muted);
+}
+.duo-full {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+}
+.duo-meet,
+.duo-cold {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.duo-meet {
+  flex-direction: row;
+  font-size: 28px;
+}
+.duo-meet .duo-me,
+.duo-meet .duo-av {
+  width: 64px;
+  height: 64px;
+  font-size: 28px;
+}
+.duo-cold .duo-pair img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+.duo-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--card);
+  font-weight: 900;
+  color: var(--earth);
+}
+.duo-coin {
+  width: 20px;
+  height: 20px;
+  vertical-align: -4px;
+}
+
+/* a mate gone cold: the empty gourd, greyed (stand-in until the cold-mate art arrives) */
+.duo-cold img[src*='mate_empty'],
+.duo-meet img[src*='mate_empty'],
+.duo-mate:not(.duo-mate--on) img {
+  filter: grayscale(0.85) brightness(1.08);
+}
+.duo-meet img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}

@@ -23,6 +23,9 @@ import { TestMenu } from './screens/TestMenu'
 import { TripRun } from './screens/TripRun'
 import { TripStory } from './screens/TripStory'
 import { DogArrival, LockedTab, NotifAsk, UnlockWelcome } from './screens/Welcomes'
+import { AcceptInvite, ReheatTalk } from './screens/Duo'
+import { duoMate, refreshDuo, useDuo } from './game/duo'
+import type { DuoView } from './game/duoHub'
 import { setErrorScreen } from './game/errorLog'
 import { shouldAskPush } from './game/push'
 
@@ -84,6 +87,9 @@ export default function App() {
   const [replayRescue, setReplayRescue] = useState(false)
   const [arriving, setArriving] = useState(false)
   const [lockedTap, setLockedTap] = useState<TabId | null>(null)
+  // rachas de a dos: an invite from a link, and a racha gone cold being recalentada
+  const pendingInvite = useDuo((d) => d.pending)
+  const [reheating, setReheating] = useState<DuoView | null>(null)
   const today = todayKey(s)
   const [askPush, setAskPush] = useState(false)
   const [fullPending, setFullPending] = useState(false)
@@ -115,6 +121,17 @@ export default function App() {
   }, [morning])
 
   useEffect(preloadPaucho, [])
+
+  // today's mate counts for every racha de a dos; coming back to the app gets the list again
+  const mateToday = s.mates.includes(today)
+  useEffect(() => {
+    if (mateToday) duoMate()
+  }, [mateToday, today])
+  useEffect(() => {
+    const onVisible = () => document.visibilityState === 'visible' && void refreshDuo()
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [])
 
   // from day 1, each day brings its encargos (and Mondays, the week's)
   useEffect(() => {
@@ -292,7 +309,7 @@ export default function App() {
             />
           )}
           {tab === 'casita' && <Casita />}
-          {tab === 'paucho' && <PauchoTab onShop={() => setTab('casita')} />}
+          {tab === 'paucho' && <PauchoTab onShop={() => setTab('casita')} onReheat={setReheating} />}
           {tab === 'encargos' && <Encargos />}
           {tab === 'mapa' && (
             <MapaTab
@@ -348,6 +365,16 @@ export default function App() {
       {welcome && s.dog.arrived && !s.dog.name && <DogArrival />}
       {welcome && !(s.dog.arrived && !s.dog.name) && s.unlockQueue.length > 0 && <UnlockWelcome tab={s.unlockQueue[0]} onGo={goTo} />}
       {welcome && askPush && !(s.dog.arrived && !s.dog.name) && s.unlockQueue.length === 0 && <NotifAsk onClose={() => setAskPush(false)} />}
+      {welcome && pendingInvite && !talk && <AcceptInvite code={pendingInvite} onDone={(ok) => ok && setTab('paucho')} />}
+      {reheating && (
+        <ReheatTalk
+          duo={reheating}
+          onDone={() => {
+            setReheating(null)
+            void refreshDuo()
+          }}
+        />
+      )}
       {lockedTap && <LockedTab tab={lockedTap} onClose={() => setLockedTap(null)} />}
       {settings && (
         <Settings

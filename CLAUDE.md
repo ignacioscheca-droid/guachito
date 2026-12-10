@@ -67,6 +67,20 @@ and only "¡Sí, avisame!" opens the phone's dialog. Its design is the owner's, 
     Its cold mate sits in `PauchoTalk`'s `above` slot, the free space over his head, so his hat never covers it;
     the test menu replays it («Ver "Se nos enfrió el mate"», no cambia nada).
   - **Back after longer:** `WelcomeBack` (Racha.tsx): Paucho is glad to see you, no streak talk, asks for one habit.
+- **Rachas de a dos (since 2026-12-10, doc 09's first update; mockups `design/mockups/racha_de_a_dos/update1`,
+  option B1):** Duolingo's Friend Streak with mate, a «De a dos» section in the Paucho tab (`DuoSection` in
+  screens/Duo.tsx): a hero card («N de M ya cebaron hoy»), «Te invitaron», one row per friend (gold when both
+  cebaron today, «Avisale» when only you did, cold blue with «Recalentar»), and always an «Invitar a alguien» row;
+  no limit on friends. A day counts when both cebaron their morning mate. The rules are `game/duoHub.ts` (tests in
+  duoHub.test.ts), compiled into main's `push-worker/src/duoHub.js` (a `Hub` Durable Object; `/f`, `/f/inbox`).
+  - **Invite by link** `?m=CODE` (6 letters, single use, 7 days), kept across the onboarding; `AcceptInvite` is Paucho
+    up close («…Arrancamos tomando un mate»), and accepting opens the Paucho tab.
+  - **«Avisale»** sends one of `NUDGES` (5, never the same twice in a row), once a day per friend, only after your
+    mate and before theirs. Pushes are empty; the service worker reads the text from the hub's inbox.
+  - **A missed day goes cold:** either one can recalentar it until the next day ends (`ReheatTalk`), the first time
+    free, then `REHEAT_PRICE` (50); otherwise it is back to 0.
+  - Works only with `PUSH_WORKER_URL` set; until then the test menu's «Rachas de a dos de prueba» runs the same hub
+    in the phone with 4 made-up friends (`gauchito.v2.duo`, `gauchito.v2.duoDemo`).
 - **Each habit has a plan** (`habitPlans`, `HabitPlan` in store.ts; the ✏️ sheet `PlanSheet` in
   components/HabitSheets.tsx): times a day (up to `MAX_TIMES`, 10: each time is a whole habit, 10 energy or
   +5 herraduras, the owner's call; the card shows drops and a gold "+1"), every day / some days / N times a

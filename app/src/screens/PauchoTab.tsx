@@ -3,9 +3,11 @@ import { areaName, areasDone, TRIP, TRIP_JOB } from '../game/journey'
 import { bestStreak, daysTogether, friendship, LEVELS } from '../game/friendship'
 import { CLOTHES, SLOTS } from '../game/shop'
 import { actions, keptDays, streakNow, useGame } from '../game/store'
+import type { DuoView } from '../game/duoHub'
+import { DuoSection } from './Duo'
 
 /** Paucho's page (Finch's bird profile): your friendship, your streak, his clothes, your memories. */
-export function PauchoTab({ onShop }: { onShop: () => void }) {
+export function PauchoTab({ onShop, onReheat }: { onShop: () => void; onReheat: (d: DuoView) => void }) {
   const s = useGame((g) => g)
   const days = daysTogether(s.completions)
   const f = friendship(days)
@@ -64,6 +66,8 @@ export function PauchoTab({ onShop }: { onShop: () => void }) {
           </small>
         </div>
       </section>
+
+      <DuoSection onReheat={onReheat} />
 
       <section className="prof__block">
         <h2>Su ropa</h2>

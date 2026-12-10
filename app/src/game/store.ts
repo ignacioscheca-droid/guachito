@@ -531,6 +531,18 @@ export const actions = {
     return true
   },
 
+  /** Herraduras out (a recalentada de a dos); a negative amount gives them back. False when short. */
+  spendCoins(n: number) {
+    if (n > state.coins) return false
+    set({ ...state, coins: state.coins - n })
+    return true
+  },
+
+  /** A racha de a dos accepted: Paucho's tab, where they live, opens (with no welcome). */
+  openPauchoTab() {
+    if (!state.unlocked.includes('paucho')) set({ ...state, unlocked: [...state.unlocked, 'paucho'] })
+  },
+
   /** Today's mate, from the streak screen: today counts for the streak. */
   cebarMate() {
     const day = todayKey()
