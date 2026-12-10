@@ -12,3 +12,12 @@ class_name = "Timer"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Timer"]
+
+# Rachas de a dos: one hub with every player, invite and racha (Gauchito 2, doc 09).
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "Hub"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Hub"]
