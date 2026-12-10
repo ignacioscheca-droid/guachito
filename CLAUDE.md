@@ -10,7 +10,7 @@ This branch is a separate build, published at `/guachito/areas/` (installs as "G
 It keeps its own save (`gauchito.v2` in localStorage), so the owner's app on main is
 untouched. Since 2026-10-23 it takes the daily notifications: its own `sw.js` (reads the
 "gauchito-v2" IndexedDB snapshot, talks about the obras), and `PUSH_SUBSCRIPTION` holds
-this build's subscription. When a job starts, the app asks `push-worker/` (on main, a Cloudflare Worker with a Durable Object alarm) for a push when it ends: `PUSH_WORKER_URL` in push.ts, empty until deployed. Paucho asks first with his own pop-up (`NotifAsk` in
+this build's subscription. When a job starts, the app asks `push-worker/` (on main, a Cloudflare Worker with a Durable Object alarm) for a push when it ends: `PUSH_WORKER_URL` in push.ts (https://gauchito-push.ignacioscheca.workers.dev, live since 2026-12-10). Paucho asks first with his own pop-up (`NotifAsk` in
 Welcomes.tsx, after a job starts; `shouldAskPush` in push.ts: up to 3 times, 2 days apart),
 and only "¡Sí, avisame!" opens the phone's dialog. Its design is the owner's, from his Royal Match references:
 - **Day loop:** each habit gives 10 energy. The bar asks 30, and one more habit at each of
@@ -79,7 +79,7 @@ and only "¡Sí, avisame!" opens the phone's dialog. Its design is the owner's, 
     mate and before theirs. Pushes are empty; the service worker reads the text from the hub's inbox.
   - **A missed day goes cold:** either one can recalentar it until the next day ends (`ReheatTalk`), the first time
     free, then `REHEAT_PRICE` (50); otherwise it is back to 0.
-  - Works only with `PUSH_WORKER_URL` set; until then the test menu's «Rachas de a dos de prueba» runs the same hub
+  - Live since 2026-12-10 through the worker; the test menu's «Rachas de a dos de prueba» runs the same hub
     in the phone with 4 made-up friends (`gauchito.v2.duo`, `gauchito.v2.duoDemo`).
 - **Each habit has a plan** (`habitPlans`, `HabitPlan` in store.ts; the ✏️ sheet `PlanSheet` in
   components/HabitSheets.tsx): times a day (up to `MAX_TIMES`, 10: each time is a whole habit, 10 energy or

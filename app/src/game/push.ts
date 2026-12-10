@@ -71,9 +71,9 @@ export function shouldAskPush(s: GameState) {
 
 /**
  * The worker that sends "the obra is done" when Paucho's job ends (push-worker/ on main,
- * deployed to Cloudflare). Empty until it is deployed: then nothing is scheduled.
+ * deployed to Cloudflare by the «Push worker» workflow since 2026-12-10). Empty = nothing is scheduled.
  */
-export const PUSH_WORKER_URL = ''
+export const PUSH_WORKER_URL = 'https://gauchito-push.ignacioscheca.workers.dev'
 
 /** Asks for the "done" notification at `at` (ms), if notifications are on in this phone. */
 export function scheduleDonePush(subscription: string | null, at: number) {
