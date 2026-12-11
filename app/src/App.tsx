@@ -310,7 +310,7 @@ export default function App() {
           )}
           {tab === 'casita' && <Casita />}
           {tab === 'paucho' && <PauchoTab onShop={() => setTab('casita')} onReheat={setReheating} />}
-          {tab === 'encargos' && <Encargos />}
+          {tab === 'encargos' && <Encargos onGoHome={() => setTab('inicio')} />}
           {tab === 'mapa' && (
             <MapaTab
               view={mapaView}

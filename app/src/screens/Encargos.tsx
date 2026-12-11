@@ -63,7 +63,7 @@ function greeting(toCobrar: number, allPaid: boolean) {
  * The Encargos tab (Claude Doc "Gauchito — Encargos"): Paucho with his libreta on top, today's
  * four in a line like Finch's daily quests, and the week's lines below, each on its step.
  */
-export function Encargos() {
+export function Encargos({ onGoHome }: { onGoHome?: () => void }) {
   const s = useGame((g) => g)
   const today = todayKey(s)
   const daily = dailyView(s)
@@ -158,6 +158,8 @@ export function Encargos() {
               coins={l.coins}
               state={l.finished ? 'paid' : l.done ? 'done' : 'going'}
               steps={{ at: l.line.step, of: l.line.steps.length }}
+              hint={l.hint}
+              onGo={onGoHome}
               onCobrar={(card) => cobrado(actions.cobrarLine(l.line.id), card)}
             />
           ))}

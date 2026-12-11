@@ -32,17 +32,19 @@ import { addDays, DAY0, newGame, timeOf } from '../test/helpers'
 // Pacing ranges (soft assertions) for a steady player: all habits, twice a day, 60 days.
 // Tune these when the economy changes: they are the numbers the owner is happy with today.
 const PACING = {
-  /** Day index (0 = onboarding day) on which the area is finished and seen. One obra a day, so
-   * Área 1 (3 obras) closes on day 2-3 and Área 2 (3 obras) on day 5-6. */
+  /** Day index (0 = onboarding day) on which the area is finished and seen. No daily limit since
+   * 2026-12-11 (the owner's call): a player twice a day sees up to two obras a day, a once-a-day
+   * player one, so Área 1 (3 obras) closes on day 2-3 and Área 2 (3 obras) on day 3-6. */
   area1Day: [2, 3],
-  area2Day: [5, 6],
-  /** Whole journey (3 + 3 obras, the trip, 3 obras = 10 jobs): one job a day. */
-  journeyEndDay: [9, 11],
+  area2Day: [3, 6],
+  /** Whole journey (3 + 3 obras, the trip, 3 obras = 10 jobs): one or two jobs a day. */
+  journeyEndDay: [6, 11],
   /** Herraduras earned in the first week: 7 days × (30 for the bar + 4 habits × 5) = 350, plus the
    * prizes it meets (2 areas × 50, the trip 50, the 7-day goal 50) = 550. */
   firstWeekEarned: [450, 650],
-  /** A normal day, prizes aside: 7 habits = 30 + 4×5 = 50 while a job is ahead, 7×5 = 35 after the last. */
-  dayWhileJourney: [45, 55],
+  /** A normal day, prizes aside: 7 habits = 30 + 4×5 = 50 while a job is ahead (up to two bars when
+   * a job is seen mid-day), 7×5 = 35 after the last. */
+  dayWhileJourney: [45, 100],
   dayAfterJourney: [30, 40],
   /** Days with nothing new (no job seen, no tab, no goal) among days 1-13: the journey is one new thing a day. */
   quietDaysFirst14: [1, 5],
@@ -175,7 +177,6 @@ function play(profile: Profile, seed: number, days = DAYS): Run {
   let fills = 0
   let events = 0
   const ticksLog: Record<string, { id: string; coins: number; energy: number }[]> = {}
-  const fullsByDay: Record<string, number> = {}
   const fail = (msg: string) => {
     throw new Error(`[${profile.name} seed ${seed} day ${todayKey()}] ${msg}`)
   }
@@ -223,11 +224,7 @@ function play(profile: Profile, seed: number, days = DAYS): Run {
     if (r.energy !== wantEnergy || r.coins !== wantCoins || r.full !== full) fail(`tick ${id}: got ${JSON.stringify(r)}, wanted energy ${wantEnergy} coins ${wantCoins} full ${full}`)
     if (r.recalentado) reached.recalentado++
     ledger += wantCoins
-    if (full) {
-      fills++
-      fullsByDay[day] = (fullsByDay[day] ?? 0) + 1
-      if (fullsByDay[day] > 1) fail('two full bars in a day')
-    }
+    if (full) fills++
     ;(ticksLog[day] ??= []).push({ id, coins: wantCoins, energy: wantEnergy })
     if (s().energy !== before.energy + wantEnergy) fail(`energy ${before.energy} + ${wantEnergy} ≠ ${s().energy}`)
     check(`tick ${id}`)
@@ -246,10 +243,7 @@ function play(profile: Profile, seed: number, days = DAYS): Run {
     ledger = Math.max(0, ledger - mine.coins)
     if (before.coins - mine.coins < 0 && s().coins !== 0) fail('undo went below zero')
     // the bar was unfilled: it can be filled again today
-    if (mine.coins === 30 && s().lastFullDay !== day) {
-      fullsByDay[day]--
-      fills--
-    }
+    if (mine.coins === 30 && s().lastFullDay !== day) fills--
     check(`undo ${mine.id}`)
   }
 

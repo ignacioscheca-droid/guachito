@@ -5223,14 +5223,6 @@ img.apiece[style*='bottom'] {
   display: flex;
   gap: 8px;
 }
-.hchip--streak img {
-  width: 20px;
-  margin-right: 4px;
-}
-.hchip.hchip--streak {
-  display: flex;
-  align-items: center;
-}
 .hchip {
   height: 36px;
   min-width: 36px;
@@ -7717,6 +7709,16 @@ img.apiece[style*='bottom'] {
   font-weight: 900;
   line-height: 1.2;
   color: var(--ink);
+}
+.ecard__body .ecard__hint {
+  margin-top: -3px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--muted);
+}
+.ecard--go {
+  cursor: pointer;
 }
 .ecard__bar {
   position: relative;

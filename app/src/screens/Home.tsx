@@ -18,9 +18,7 @@ import {
   nextJob,
   planOf,
   RESCUE_HABITS,
-  restingToday,
   skippedToday,
-  streakNow,
   timesDone,
   todayKey,
   useGame,
@@ -188,9 +186,6 @@ function ProgressBar({ p, barRef }: { p: Props; barRef: RefObject<HTMLButtonElem
     action = p.onReveal
     go = true
     full = true
-  } else if (restingToday(s)) {
-    label = 'Sigue mañana'
-    start = '🌙'
   } else {
     fill = s.energy / goal
     label = `${energy} / ${goal}`
@@ -253,7 +248,6 @@ export function Home(p: Props) {
   const doneIds = today.filter((h) => finished(s, h))
   // Finch's groups: by the moment of the day, shown only when there's more than one
   const groups = MOMENTS.map(([m, label]) => ({ label, ids: open.filter((id) => planOf(s, id).moment === m) })).filter((g) => g.ids.length)
-  const streakDays = streakNow(s)
   // the streak gone cold, which today's habits can recalentar
   const rescue = s.dayStart?.day === todayKey(s) && s.dayStart.rescue?.offered ? s.dayStart.rescue : null
   const job = nextJob(s)
@@ -352,7 +346,7 @@ export function Home(p: Props) {
     }
     actions.completeJob()
     const next = area.obras[job.obra + 1]
-    setNextSay(restingToday(getState()) ? `Mañana arrancamos ${next.the}, ¿me ayudás?` : `¡Ahora vamos con ${next.the}! ¿Me ayudás con tus hábitos?`)
+    setNextSay(`¡Ahora vamos con ${next.the}! ¿Me ayudás con tus hábitos?`)
     // what the obra opened (a tab, the dog) is shown first; the next obra's invite comes after
     if (welcomesWaiting(getState())) setPhase('held')
     else inviteNext()
@@ -426,12 +420,6 @@ export function Home(p: Props) {
         {rescue && (
           <span className="hchip hchip--rescue" aria-label={`${RESCUE_HABITS - done.length} hábitos para recalentar el mate`}>
             🔥 {done.length} / {RESCUE_HABITS}
-          </span>
-        )}
-        {!rescue && streakDays > 0 && (
-          <span className="hchip hchip--streak" aria-label={`${streakDays} días de racha`}>
-            <img src={art('habit_mate')} alt="" />
-            {streakDays}
           </span>
         )}
         {doneIds.length > 0 && (

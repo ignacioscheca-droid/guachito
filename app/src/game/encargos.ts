@@ -77,8 +77,8 @@ function leftAfterBar(s: GameState, day: string) {
   return times - needed
 }
 
-/** The bar can still fill today: a job is next (or comes after the one under way) and it wasn't filled. */
-const barToday = (s: GameState, day: string) => s.lastFullDay !== day && (nextJob(s) != null && (s.work.status !== 'working' || JOURNEY[s.jobsDone + 1] != null))
+/** The bar can still fill today: a job is next (or comes after the one under way). */
+const barToday = (s: GameState, day: string) => s.lastFullDay !== day && nextJob(s) != null && (s.work.status !== 'working' || JOURNEY[s.jobsDone + 1] != null)
 
 /** Paucho is building something that will be finished (and can be seen) today. */
 function obraToday(s: GameState) {
@@ -124,7 +124,7 @@ export const DAILY: Record<string, DailyDef> = {
     text: (s, p) => {
       const job = JOURNEY[p.base ?? 0]
       if (job?.kind === 'build' && areaEnd(p.base ?? 0) === p.base) return `Terminemos ${areaName(job.area, s.name, true)}`
-      return `Mirá ${job ? jobInfo(job).the : 'la obra'} terminada`
+      return `Mirá cómo quedó ${job ? jobInfo(job).the : 'la obra'}`
     },
     count: (s, _d, p) => (s.jobsDone > (p.base ?? 0) ? 1 : 0),
     ok: (s) => obraToday(s),
@@ -223,14 +223,18 @@ type LineDef = {
   text: (s: GameState, n: number, line: Line) => string
   count: (s: GameState, days: string[], line: Line) => number
   ok?: (s: GameState) => boolean
+  /** How to do it, under the text, while it isn't done; the card then takes you to Inicio. */
+  hint?: (s: GameState) => string | null
 }
 const sum = (f: (s: GameState, d: string) => number) => (s: GameState, days: string[]) => days.reduce((n, d) => n + f(s, d), 0)
+/** The cucha (Área 2's first obra) brings the dog. */
+const CUCHA_JOB = JOURNEY.findIndex((j) => j.kind === 'build' && j.area === 1 && j.obra === 0)
 const obrasLeft = (s: GameState) => JOURNEY.slice(s.jobsDone).some((j) => j.kind === 'build')
 
 export const LINES: Record<string, LineDef> = {
   habitos: { id: 'habitos', icon: '📋', steps: [5, 12, 20, 30], coins: [10, 15, 20, 25], text: (_s, n) => `Hacé ${n} hábitos`, count: sum(ticks) },
-  mates: { id: 'mates', icon: 'habit_mate', steps: [2, 4, 6], coins: [10, 15, 20], days: true, text: (_s, n) => `Cebá ${n} mates conmigo`, count: sum((s, d) => (s.mates.includes(d) ? 1 : 0)) },
-  barras: { id: 'barras', icon: 'ui_energia', steps: [2, 4, 6], coins: [10, 15, 25], days: true, text: (_s, n) => `Llená la barra ${n} veces`, count: sum(filled), ok: (s) => nextJob(s) != null },
+  mates: { id: 'mates', icon: 'habit_mate', steps: [2, 4, 6], coins: [10, 15, 20], days: true, text: (_s, n) => (n === 1 ? 'Cebá un mate conmigo' : `Cebá ${n} mates conmigo`), count: sum((s, d) => (s.mates.includes(d) ? 1 : 0)) },
+  barras: { id: 'barras', icon: 'ui_energia', steps: [2, 4, 6], coins: [10, 15, 25], days: true, text: (_s, n) => (n === 1 ? 'Llená la barra una vez' : `Llená la barra ${n} veces`), count: sum(filled), ok: (s) => nextJob(s) != null },
   trabajando: { id: 'trabajando', icon: '🔨', steps: [2, 5, 10], coins: [10, 15, 20], text: (_s, n) => `Hacé ${n} hábitos mientras trabajo`, count: sum(afterBar) },
   todo: { id: 'todo', icon: '⭐', steps: [1, 3, 5], coins: [10, 15, 25], days: true, text: (_s, n) => (n === 1 ? 'Hacé todos los hábitos de un día' : `Hacé todos los hábitos ${n} días`), count: sum(wholePlan) },
   noche: {
@@ -275,9 +279,18 @@ export const LINES: Record<string, LineDef> = {
     steps: [1],
     coins: [25],
     special: true,
-    text: () => 'Conocé a tu perro',
+    text: (s) => (s.jobsDone > CUCHA_JOB ? 'Ponele nombre a tu perro' : 'Construí la cucha: ahí llega tu perro'),
     count: (s) => (s.dog.name ? 1 : 0),
-    ok: (s) => !s.dog.name && s.jobsDone <= 3,
+    ok: (s) => !s.dog.name && s.jobsDone <= CUCHA_JOB,
+    hint: (s) => {
+      if (s.dog.name) return null
+      if (s.jobsDone > CUCHA_JOB) return 'Te espera en Inicio'
+      const left = CUCHA_JOB - s.jobsDone
+      if (left > 0) return `${left === 1 ? 'Falta 1 obra' : `Faltan ${left} obras`} antes: llená la barra en Inicio`
+      if (s.work.status === 'working') return `${s.name} la está construyendo`
+      if (s.work.status === 'done') return '¡Está lista! Mirala en Inicio'
+      return `Llená la barra en Inicio y ${s.name} la construye`
+    },
   },
   area: {
     id: 'area',
@@ -336,7 +349,7 @@ function pickWeek(s: GameState, start: string, end: string, no: number): Line[] 
 
 export type DailyView = { i: number; pick: DailyPick; def: DailyDef; text: string; level: Level; coins: number; count: number; done: boolean; paid: boolean }
 /** `count` is clamped to the step; `total` is the week's whole count. */
-export type LineView = { line: Line; def: LineDef; text: string; count: number; total: number; target: number; coins: number; done: boolean; finished: boolean }
+export type LineView = { line: Line; def: LineDef; text: string; hint: string | null; count: number; total: number; target: number; coins: number; done: boolean; finished: boolean }
 
 export function dailyView(s: GameState): DailyView[] {
   const e = s.encargos
@@ -369,6 +382,7 @@ export function lineView(s: GameState, today: string): LineView[] {
       def,
       total,
       text: def.text(s, target, line),
+      hint: finishedAll || count >= target ? null : (def.hint?.(s) ?? null),
       count,
       target,
       coins: coinsOf(line.coins[Math.min(line.step, line.coins.length - 1)]),

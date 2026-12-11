@@ -127,10 +127,13 @@ function tone(c: AudioContext, out: AudioNode, { f, to, at = 0, dur, type = 'sin
   o.stop(t + dur + 0.02)
 }
 
-/** A struck bell or marimba: a sine with a quieter overtone. */
+/**
+ * A soft kalimba / wooden-chime note: a sine with a gentle attack and a faint octave, no
+ * metallic overtone (the owner found the old bells too "casino", 2026-12-11).
+ */
 function bell(c: AudioContext, out: AudioNode, f: number, at: number, dur = 0.5, gain = 0.22) {
-  tone(c, out, { f, at, dur, gain })
-  tone(c, out, { f: f * 2.76, at, dur: dur * 0.4, gain: gain * 0.25 })
+  tone(c, out, { f, at, dur: dur * 1.3, gain: gain * 0.6, attack: 0.012 })
+  tone(c, out, { f: f * 2, at, dur: dur * 0.5, gain: gain * 0.08, attack: 0.012 })
 }
 
 let noiseBuffer: AudioBuffer | null = null
@@ -179,92 +182,89 @@ export type Sfx =
   | 'unlock'
   | 'cheer'
 
+// Relaxed on purpose: low and warm, soft attacks, nothing bright or "ka-ching". Melodies sit
+// around C4–C6 in a pentatonic, the way the music does.
 const SOUNDS: Record<Sfx, (c: AudioContext, o: AudioNode, p: number) => void> = {
-  // a soft wooden tick for any touch
+  // any touch: a muted wooden "toc", barely there
   tap: (c, o) => {
-    tone(c, o, { f: 900, to: 520, dur: 0.06, type: 'triangle', gain: 0.12 })
-    noise(c, o, { dur: 0.02, freq: 3500, q: 2, gain: 0.05 })
+    tone(c, o, { f: 320, to: 240, dur: 0.07, gain: 0.05, attack: 0.004 })
+    noise(c, o, { dur: 0.03, freq: 900, q: 1.5, gain: 0.015, type: 'lowpass' })
   },
-  // a habit done: two bright marimba notes going up
+  // a habit done: two soft kalimba notes going up
   check: (c, o) => {
-    bell(c, o, NOTE(84), 0, 0.35, 0.2)
-    bell(c, o, NOTE(91), 0.09, 0.6, 0.22)
+    bell(c, o, NOTE(72), 0, 0.4, 0.16)
+    bell(c, o, NOTE(79), 0.11, 0.7, 0.16)
   },
   uncheck: (c, o) => {
-    bell(c, o, NOTE(79), 0, 0.25, 0.12)
-    bell(c, o, NOTE(74), 0.08, 0.35, 0.1)
+    bell(c, o, NOTE(76), 0, 0.3, 0.09)
+    bell(c, o, NOTE(72), 0.1, 0.4, 0.08)
   },
-  // one step of the bar filling; p (0..1) is how full it is, and the pitch climbs with it
-  tick: (c, o, p) => tone(c, o, { f: 520 + p * 900, dur: 0.05, type: 'triangle', gain: 0.1 }),
-  // the bar is full: a quick major arpeggio and a shimmer
+  // one step of the bar filling; p (0..1) is how full it is, and the pitch climbs a little with it
+  tick: (c, o, p) => tone(c, o, { f: 392 + p * 200, dur: 0.06, gain: 0.03, attack: 0.006 }),
+  // the bar is full: a slow, open arpeggio
   full: (c, o) => {
-    ;[72, 76, 79, 84, 88].forEach((n, i) => bell(c, o, NOTE(n), i * 0.07, 0.6, 0.18))
-    noise(c, o, { at: 0.3, dur: 0.9, freq: 7000, q: 0.8, gain: 0.05, type: 'highpass' })
+    ;[60, 64, 67, 72, 76].forEach((n, i) => bell(c, o, NOTE(n), i * 0.12, 0.9, 0.13))
   },
-  // a herradura lands on the counter
+  // a herradura lands on the counter: a little wooden plink
   coin: (c, o) => {
-    const f = NOTE(88 + Math.round(Math.random() * 2))
-    tone(c, o, { f, dur: 0.18, gain: 0.12 })
-    tone(c, o, { f: f * 1.5, at: 0.05, dur: 0.3, gain: 0.1 })
+    const f = NOTE([76, 79, 81][Math.floor(Math.random() * 3)])
+    bell(c, o, f, 0, 0.25, 0.08)
   },
-  // off to work: a whoosh and a thump
+  // off to work: a soft breath and a low thud
   start: (c, o) => {
-    noise(c, o, { dur: 0.45, freq: 400, to: 3000, q: 1.2, gain: 0.18 })
-    tone(c, o, { f: 140, to: 60, at: 0.3, dur: 0.3, gain: 0.35 })
+    noise(c, o, { dur: 0.5, freq: 300, to: 1200, q: 0.8, gain: 0.06, type: 'lowpass' })
+    tone(c, o, { f: 110, to: 70, at: 0.3, dur: 0.3, gain: 0.18 })
   },
   // the pile shakes
   rumble: (c, o) => {
-    noise(c, o, { dur: 0.75, freq: 180, q: 0.7, gain: 0.3, type: 'lowpass' })
-    tone(c, o, { f: 70, to: 55, dur: 0.75, gain: 0.15 })
+    noise(c, o, { dur: 0.75, freq: 160, q: 0.7, gain: 0.16, type: 'lowpass' })
+    tone(c, o, { f: 65, to: 55, dur: 0.75, gain: 0.08 })
   },
-  // the obra pops up: a thump, then sparkles
+  // the obra pops up: a warm thump, then a few chimes
   build: (c, o) => {
-    tone(c, o, { f: 160, to: 55, dur: 0.35, gain: 0.45 })
-    noise(c, o, { dur: 0.3, freq: 600, q: 0.6, gain: 0.15, type: 'lowpass' })
-    ;[84, 88, 91, 96].forEach((n, i) => bell(c, o, NOTE(n), 0.12 + i * 0.06, 0.5, 0.12))
+    tone(c, o, { f: 130, to: 60, dur: 0.35, gain: 0.25 })
+    noise(c, o, { dur: 0.3, freq: 400, q: 0.6, gain: 0.08, type: 'lowpass' })
+    ;[72, 76, 79, 84].forEach((n, i) => bell(c, o, NOTE(n), 0.15 + i * 0.1, 0.7, 0.1))
   },
-  // an area restored: a little fanfare
+  // an area restored: soft swelling chords, then a few chimes
   area: (c, o) => {
     const chords = [
-      [60, 64, 67],
-      [65, 69, 72],
-      [67, 71, 74],
-      [72, 76, 79, 84],
+      [48, 55, 64],
+      [53, 60, 69],
+      [55, 62, 71],
+      [48, 60, 67, 76],
     ]
-    chords.forEach((ch, i) => ch.forEach((n) => tone(c, o, { f: NOTE(n), at: i * 0.18, dur: i === 3 ? 1.4 : 0.3, type: 'triangle', gain: 0.09, attack: 0.02 })))
-    ;[96, 91, 100, 103].forEach((n, i) => bell(c, o, NOTE(n), 0.6 + i * 0.09, 0.6, 0.08))
-    noise(c, o, { at: 0.55, dur: 1.2, freq: 8000, q: 0.8, gain: 0.05, type: 'highpass' })
+    chords.forEach((ch, i) => ch.forEach((n) => tone(c, o, { f: NOTE(n), at: i * 0.32, dur: i === 3 ? 2 : 0.6, gain: 0.06, attack: 0.1 })))
+    ;[84, 79, 88, 91].forEach((n, i) => bell(c, o, NOTE(n), 1 + i * 0.14, 0.8, 0.07))
   },
   // the job is finished and waits to be seen
   ready: (c, o) => {
-    bell(c, o, NOTE(79), 0, 0.5, 0.16)
-    bell(c, o, NOTE(84), 0.12, 0.8, 0.18)
+    bell(c, o, NOTE(67), 0, 0.6, 0.12)
+    bell(c, o, NOTE(72), 0.16, 0.9, 0.13)
   },
-  // bought: ka-ching
+  // bought: two gentle notes, no cash register
   buy: (c, o) => {
-    noise(c, o, { dur: 0.08, freq: 5000, q: 1, gain: 0.08 })
-    bell(c, o, NOTE(88), 0.04, 0.3, 0.14)
-    bell(c, o, NOTE(93), 0.12, 0.6, 0.16)
+    bell(c, o, NOTE(74), 0, 0.4, 0.12)
+    bell(c, o, NOTE(79), 0.13, 0.7, 0.12)
   },
   place: (c, o) => {
-    tone(c, o, { f: 220, to: 120, dur: 0.12, type: 'triangle', gain: 0.25 })
-    noise(c, o, { dur: 0.06, freq: 900, q: 1, gain: 0.08 })
+    tone(c, o, { f: 180, to: 110, dur: 0.14, gain: 0.14, attack: 0.006 })
+    noise(c, o, { dur: 0.06, freq: 600, q: 1, gain: 0.03, type: 'lowpass' })
   },
-  unplace: (c, o) => tone(c, o, { f: 260, to: 420, dur: 0.12, type: 'triangle', gain: 0.15 }),
+  unplace: (c, o) => tone(c, o, { f: 220, to: 330, dur: 0.14, gain: 0.08, attack: 0.006 }),
   // not yet: a soft low "bonk"
   locked: (c, o) => {
-    tone(c, o, { f: 196, dur: 0.12, type: 'triangle', gain: 0.2 })
-    tone(c, o, { f: 165, at: 0.1, dur: 0.2, type: 'triangle', gain: 0.18 })
+    tone(c, o, { f: 196, dur: 0.14, gain: 0.1, attack: 0.008 })
+    tone(c, o, { f: 165, at: 0.12, dur: 0.22, gain: 0.09, attack: 0.008 })
   },
-  // something opens: a magic pentatonic run
+  // something opens: an unhurried pentatonic run
   unlock: (c, o) => {
-    ;[72, 74, 76, 79, 81, 84, 86, 88].forEach((n, i) => bell(c, o, NOTE(n), i * 0.045, 0.5, 0.1))
-    noise(c, o, { at: 0.2, dur: 0.8, freq: 7500, q: 0.8, gain: 0.04, type: 'highpass' })
+    ;[67, 69, 72, 74, 76, 79].forEach((n, i) => bell(c, o, NOTE(n), i * 0.09, 0.7, 0.08))
   },
   // Paucho is happy
   cheer: (c, o) => {
-    tone(c, o, { f: NOTE(76), to: NOTE(83), dur: 0.15, type: 'triangle', gain: 0.12 })
-    bell(c, o, NOTE(88), 0.1, 0.4, 0.1)
+    bell(c, o, NOTE(72), 0, 0.3, 0.08)
+    bell(c, o, NOTE(76), 0.1, 0.5, 0.08)
   },
 }
 

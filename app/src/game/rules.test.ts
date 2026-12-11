@@ -28,7 +28,6 @@ import {
   mateDue,
   nextGoal,
   RESCUE_HABITS,
-  restingToday,
   skippedToday,
   STREAK_GOALS,
   streakNow,
@@ -92,7 +91,6 @@ describe('energy and the bar', () => {
     expect(full).toMatchObject({ full: true, coins: FULL_ENERGY_COINS })
     expect(s()).toMatchObject({ energy: 30, work: { status: 'ready' }, lastFullDay: todayKey() })
     expect(s().coins).toBe(before + FULL_ENERGY_COINS)
-    expect(restingToday(s())).toBe(false) // ready, not resting: resting is a charging bar already filled today
   })
   it('a bar of 40 (from the 8th job on) needs four habits', () => {
     patch({ jobsDone: 7, energy: 0, completions: {}, lastFullDay: null })
@@ -117,7 +115,15 @@ describe('energy and the bar', () => {
     expect(again).toMatchObject({ energy: 0, coins: 0 })
     expect(s().energy).toBe(30)
   })
-  it('the next day the bar fills again (one full bar a day)', () => {
+  it('no daily limit: once the job is seen, the bar fills again the same day', () => {
+    tick(2)
+    actions.startWork()
+    patch({ work: done() })
+    actions.completeJob()
+    expect(chargeTarget(s())).toEqual({ goal: energyGoal(s().jobsDone) })
+    expect(actions.completeHabit(HABIT_IDS[3]).energy).toBe(10)
+  })
+  it('the next day the bar fills again', () => {
     tick(2)
     actions.startWork()
     setTime(addDays(DAY0, 1), 9)

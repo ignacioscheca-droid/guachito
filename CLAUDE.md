@@ -14,8 +14,9 @@ this build's subscription. When a job starts, the app asks `push-worker/` (on ma
 Welcomes.tsx, after a job starts; `shouldAskPush` in push.ts: up to 3 times, 2 days apart),
 and only "¡Sí, avisame!" opens the phone's dialog. Its design is the owner's, from his Royal Match references:
 - **Day loop:** each habit gives 10 energy. The bar asks 30, and one more habit at each of
-  Finch's stages (`energyGoal` in `src/game/journey.ts`). One full bar a day starts the
-  next job for 8 hours; after that, habits give herraduras (the currency, +30 for filling the
+  Finch's stages (`energyGoal` in `src/game/journey.ts`). A full bar starts the
+  next job for 8 hours, and there is no daily limit (owner, 2026-12-11: no «Sigue mañana»; once the
+  job is seen the bar fills again the same day); while he works, habits give herraduras (the currency, +30 for filling the
   bar, +5 each). Seeing a finished job is what counts it (`actions.completeJob`). Paucho
   gathers energy whenever he isn't working (`chargeTarget`): also while a finished job waits
   to be seen, for the one after it.
@@ -49,12 +50,14 @@ and only "¡Sí, avisame!" opens the phone's dialog. Its design is the owner's, 
   - **Cobrar by hand,** like Finch: each card's light «Cobrar», one gold «¡Cobrar todo!»; the tab's badge
     counts them; Paucho says «¡Encargo cumplido!» in the field. Cumplidos not cobrados are paid when the
     tanda renews (`kept`, «Te guardé…»).
+  - **«Conocé a tu perro»** reads «Construí la cucha: ahí llega tu perro» (then «Ponele nombre…») with a hint
+    of how (`hint` in `LINES`); a card with a hint takes you to Inicio.
   - **Progress is never stored:** it comes from completions, mates, `coinGains` (30 = the bar filled, 5 = a
     habit after it) and `log` (per day: obra seen, buy, place, wear, plan, habit added, paucho tab visited).
 - **Racha:** each new day opens with the morning mate (`StreakDay` in DayOne.tsx, `mateDue`
   in store.ts): you swipe to cebar it, the number rolls from yesterday's streak, kept days
   show their check, and "¡Dale!" saves the day in `mates`. A day counts if its mate was
-  cebado, a habit was done, or it was saved (`savedDays`; `keptDays`, `streakNow`); Home shows it as a "🧉 N" chip.
+  cebado, a habit was done, or it was saved (`savedDays`; `keptDays`, `streakNow`); it lives in the Paucho tab, not on Home (owner, 2026-12-11).
   Duolingo's system with mate (owner-approved 2026-10-29), worked out each morning by `actions.openDay`:
   - **Goals:** ladder `STREAK_GOALS` 7 → 14 → 30 → 50 → 100 → 365; the morning mate shows a bar to the goal.
     Reaching it plays `GoalDone` (screens/Racha.tsx): `goalCoins` herraduras and a termo, then Paucho proposes
@@ -155,7 +158,8 @@ and only "¡Sí, avisame!" opens the phone's dialog. Its design is the owner's, 
     overlays per pose (`WEAR` in `src/game/shop.ts`).
 - **Sound and touch (`src/game/sound.ts`):**
   - **Music:** the owner's "At Peace With the Plains", with its silences trimmed, is `public/audio/musica.m4a`. It loops through a Web Audio gain, because iPhone ignores an audio element's volume. It starts with the first touch and stops while the app is hidden.
-  - **Effects:** synthesized, with no files: tap, a habit done or undone, the bar ticking up, the full bar, herraduras landing, leaving to work, the build (rumble, then the pop), the area fanfare, buy, place, locked and unlock.
+  - **Effects:** synthesized, with no files, and relaxed (owner, 2026-12-11: the old ones sounded like
+    a casino): soft kalimba notes, low and warm, no bright shimmer or «ka-ching»: tap, a habit done or undone, the bar ticking up, the full bar, herraduras landing, leaving to work, the build (rumble, then the pop), the area fanfare, buy, place, locked and unlock.
   - **Haptics:** Android uses `navigator.vibrate`. iPhone has no vibrate, so they click a hidden `<input switch>`; Safari 18 gives a tick each time.
   - **Every touch** on a button ticks with sound and haptic (`installTouchFeedback` in main.tsx).
   - **Ajustes → Sonido y vibración** turns each one on or off and sets the volumes. The settings are kept per device in `gauchito.sound`.

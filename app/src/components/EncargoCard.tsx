@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from 'react'
 import { art } from '../game/content'
 import { Button, Check } from './ui'
 
@@ -21,6 +22,8 @@ export function EncargoCard({
   coins,
   state,
   steps,
+  hint,
+  onGo,
   onCobrar,
 }: {
   icon: string
@@ -30,15 +33,23 @@ export function EncargoCard({
   coins: number
   state: 'going' | 'done' | 'paid'
   steps?: { at: number; of: number }
+  /** How to do it; with `onGo` the card is a button that takes you there. */
+  hint?: string | null
+  onGo?: () => void
   onCobrar: (card: HTMLElement) => void
 }) {
+  const go = state === 'going' && hint && onGo ? onGo : undefined
   return (
-    <div className={`ecard ecard--${state}`}>
+    <div
+      className={`ecard ecard--${state}${go ? ' ecard--go' : ''}`}
+      {...(go && { role: 'button', tabIndex: 0, onClick: go, onKeyDown: (e: KeyboardEvent) => e.key === 'Enter' && go() })}
+    >
       <span className="ecard__icon">
         <EncargoIcon icon={icon} />
       </span>
       <div className="ecard__body">
         <strong>{text}</strong>
+        {state === 'going' && hint && <small className="ecard__hint">{hint}{go && ' ›'}</small>}
         {state !== 'paid' && (
           <span className="ecard__bar" role="progressbar" aria-valuemin={0} aria-valuemax={target} aria-valuenow={count}>
             <i style={{ width: `${(count / target) * 100}%` }} />

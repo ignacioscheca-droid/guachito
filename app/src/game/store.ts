@@ -244,16 +244,14 @@ export const goalOf = (s: GameState) => energyGoal(s.jobsDone)
 
 /**
  * Paucho gathers energy whenever he isn't working: while charging, and also when a finished
- * job waits to be seen (the energy is then for the one after it). One full bar a day.
+ * job waits to be seen (the energy is then for the one after it). No daily limit (the owner's
+ * call, 2026-12-11): once a job is seen, the bar fills again the same day.
  */
-export function chargeTarget(s: GameState, day = todayKey(s)): { goal: number } | null {
-  if (s.lastFullDay === day) return null
+export function chargeTarget(s: GameState, _day = todayKey(s)): { goal: number } | null {
   if (s.work.status === 'charging' && nextJob(s)) return { goal: goalOf(s) }
   if (s.work.status === 'done' && JOURNEY[s.jobsDone + 1]) return { goal: energyGoal(s.jobsDone + 1) }
   return null
 }
-/** The bar was already filled today: the next job waits for tomorrow's energy. */
-export const restingToday = (s: GameState) => s.work.status === 'charging' && s.lastFullDay === todayKey(s)
 export const nextJob = (s: GameState) => JOURNEY[s.jobsDone] ?? null
 /** Clothes from the south are sold once Paucho is back from the trip. */
 export const southOpen = (s: GameState) => s.jobsDone > TRIP_JOB
