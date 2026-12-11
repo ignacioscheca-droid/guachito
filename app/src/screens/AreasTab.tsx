@@ -7,7 +7,7 @@ import { useGame } from '../game/store'
 
 /** The areas after the ones in the game, in the agreed order: locked tiles, so the road
  * keeps going up (Royal Match's grey rooms with a padlock). */
-const COMING = ['La cocina', 'La laguna', 'La estación']
+const COMING: string[] = []
 
 /** Set once the road has been panned down the first time (per device). */
 const PANNED_KEY = 'gauchito.areasPanned'

@@ -5642,6 +5642,63 @@ img.apiece[style*='bottom'] {
   }
 }
 
+.abote {
+  height: auto;
+  transform-origin: 50% 80%;
+  animation: bote-bob 3.6s ease-in-out infinite;
+}
+@keyframes bote-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(0.6cqw) rotate(1deg);
+  }
+}
+.apato {
+  animation: pato-paddle 26s ease-in-out infinite;
+}
+.apato img {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: 100%;
+  translate: -50% 0;
+  animation-duration: 4.4s;
+  animation-iteration-count: infinite;
+  animation-timing-function: steps(1);
+}
+@keyframes pato-paddle {
+  0%,
+  100% {
+    transform: translateX(0) scaleX(-1);
+  }
+  48% {
+    transform: translateX(180%) scaleX(-1);
+  }
+  50% {
+    transform: translateX(180%) scaleX(1);
+  }
+  98% {
+    transform: translateX(0) scaleX(1);
+  }
+}
+.atren {
+  height: auto;
+  transform-origin: 50% 100%;
+  animation: tren-chug 0.9s ease-in-out infinite;
+}
+@keyframes tren-chug {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-0.25cqw);
+  }
+}
+
 /* the obra while Paucho builds it, and its transition (4.2 s, once) */
 .sobra {
   position: absolute;

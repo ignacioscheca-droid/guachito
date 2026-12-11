@@ -191,6 +191,15 @@ function PauchoMaiz({ spot, onTap }: { spot: Spot; onTap?: () => void }) {
   )
 }
 
+/** Paucho's own pose in an area (paucho_pan, paucho_pesca, paucho_saluda), breathing. */
+function PauchoPose({ image, aspect, spot, onTap }: { image: string; aspect: number; spot: Spot; onTap?: () => void }) {
+  return (
+    <div className="pmaiz" style={{ ...place(spot), aspectRatio: aspect }} onClick={onTap}>
+      <img src={art(image)} alt="" draggable={false} />
+    </div>
+  )
+}
+
 /** Paucho at his caballete while he builds (trabaja_*.webp, from design/tools/import_trabajando.py). */
 const WORK_POSES = ['base', 'arriba', 'golpe', 'parpadeo', 'seca', 'mira', 'mate', 'mide'] as const
 type WorkPose = (typeof WORK_POSES)[number]
@@ -380,6 +389,55 @@ function GalponLife({ built }: { built: number }) {
   )
 }
 
+/** Área 4 alive: once the horno stands, its fire (three flame frames), its glow and smoke. */
+function CocinaLife({ built }: { built: number }) {
+  if (built < 1) return null
+  return (
+    <div className="alife">
+      <Glow x={31.8} y={37.5} r={8} fire />
+      <div className="alife__flame" style={{ left: '27.6%', top: '32.6%', width: '8.4%' }}>
+        {[1, 2, 3].map((k) => (
+          <img key={k} src={art(`area4_flame_${k}`)} alt="" />
+        ))}
+      </div>
+      <Puffs x={29.6} y={15.6} n={5} size={4.2} dx={3.5} dy={-14} seconds={4.2} />
+    </div>
+  )
+}
+
+/** Área 5 alive: a duck paddling (and dipping now and then), and once built, the bote bobbing. */
+function LagunaLife({ built }: { built: number }) {
+  return (
+    <div className="alife">
+      <div className="apato" style={{ left: '6%', top: '31.4%', width: '7.5%', height: '3%' }}>
+        <img className="ahen__stand" src={art('area5_pato_nada')} alt="" />
+        <img className="ahen__peck" src={art('area5_pato_pica')} alt="" />
+      </div>
+      {built >= 2 && <img className="abote" src={art('area5_bote')} style={{ left: '14.65%', top: '34.9%', width: '40.33%' }} alt="" />}
+    </div>
+  )
+}
+
+/** Área 6 alive: once the andén stands, its lanterns; once the tanque does, the train puffing at the platform. */
+function EstacionLife({ built }: { built: number }) {
+  return (
+    <div className="alife">
+      {built >= 2 && (
+        <>
+          <Glow x={48.8} y={35.6} r={3.6} />
+          <Glow x={72.9} y={35.6} r={3.6} delay={-1.2} />
+        </>
+      )}
+      {built >= 3 && (
+        <>
+          <img className="atren" src={art('area6_tren')} style={{ left: '78.91%', top: '35.29%', width: '21.09%' }} alt="" />
+          <Puffs x={91.5} y={37} n={4} size={3.6} dx={-4} dy={-10} seconds={3.2} />
+        </>
+      )}
+    </div>
+  )
+}
+
 /** The next obra's materials, marked in the field: glowing, and (ready) a chip you tap. */
 function ObraMark({ area: b, kind, heroX, onTap }: { area: { left: number; top: number; width: number; height: number }; kind: 'ready' | 'next'; heroX: number; onTap?: () => void }) {
   // the chip sits on the materials, on the side away from Paucho (he stands in front of them)
@@ -489,6 +547,9 @@ export function AreaScene({ area, built, current, pose = 'idle', outfit, celebra
         <Layers a={a} built={built} />
         {a.life === 'casa' && <CasaLife built={built} />}
         {a.life === 'galpon' && <GalponLife built={built} />}
+        {a.life === 'cocina' && <CocinaLife built={built} />}
+        {a.life === 'laguna' && <LagunaLife built={built} />}
+        {a.life === 'estacion' && <EstacionLife built={built} />}
         {!a.layers && a.obras.slice(0, built).map((o) => <PieceArt key={o.id} obra={o} />)}
         {cur && <PieceArt obra={a.obras[built]} look={cur} />}
         {dog && <GroundShadow x={a.dog.x} y={a.dog.y} w={a.dog.h * a.aspect * 1.15} />}
@@ -503,6 +564,7 @@ export function AreaScene({ area, built, current, pose = 'idle', outfit, celebra
         {pose && !acting && !(pose === 'build' && !cheering) && <GroundShadow x={hero.x} y={hero.y} w={hero.h * a.aspect * 0.72} />}
         {pose && acting && a.act?.kind === 'mate' && <PauchoMate spot={a.act.spot} onTap={onTapPaucho} />}
         {pose && acting && a.act?.kind === 'maiz' && <PauchoMaiz spot={a.act.spot} onTap={onTapPaucho} />}
+        {pose && acting && a.act?.kind === 'pose' && <PauchoPose image={a.act.image} aspect={a.act.aspect} spot={a.act.spot} onTap={onTapPaucho} />}
         {mark && a.obras[built] && (
           <ObraMark area={obraArea(a.obras[built], a.aspect)} kind={mark} heroX={hero.x} onTap={onTapObra} />
         )}

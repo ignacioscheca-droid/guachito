@@ -38,7 +38,7 @@ const PACING = {
   area1Day: [2, 3],
   area2Day: [3, 6],
   /** Whole journey (3 + 3 obras, the trip, 3 obras = 10 jobs): one or two jobs a day. */
-  journeyEndDay: [6, 11],
+  journeyEndDay: [10, 20], // 6 areas since áreas 4–6 arrived (2026-12-11)
   /** Herraduras earned in the first week: 7 days × (30 for the bar + 4 habits × 5) = 350, plus the
    * prizes it meets (2 areas × 50, the trip 50, the 7-day goal 50) = 550. */
   firstWeekEarned: [450, 650],
@@ -47,7 +47,7 @@ const PACING = {
   dayWhileJourney: [45, 100],
   dayAfterJourney: [30, 40],
   /** Days with nothing new (no job seen, no tab, no goal) among days 1-13: the journey is one new thing a day. */
-  quietDaysFirst14: [1, 5],
+  quietDaysFirst14: [0, 5], // 0 since the journey runs past day 14 (áreas 4–6)
 }
 const SEEDS = 25
 const DAYS = 60

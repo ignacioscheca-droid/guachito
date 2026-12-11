@@ -27,7 +27,16 @@ and only "¡Sí, avisame!" opens the phone's dialog. Its design is the owner's, 
   Área 2 "El galpón" (the cucha brings the dog, then galpón, gallinero), a trip to the south
   (`TRIP`, which brings lenga posts for the corrales), then Área 3 "Los corrales" (corral, molino,
   bebedero; still stand-ins until its art arrives: doc "Gauchito — Área 3: todo el arte"). Area
-  order agreed with the owner: casa, galpón, corrales, cocina, laguna, estación.
+  order agreed with the owner: casa, galpón, corrales, cocina, laguna, estación. Áreas 4–6 (since 2026-12-11):
+  Área 4 "La cocina" (horno, mesa, parra), Área 5 "La laguna" (muelle, bote, rincón de pesca), Área 6 "La estación"
+  (estación, andén, tanque de agua), right after Los corrales in `JOURNEY` (19 jobs in all). ChatGPT's art in
+  `arte_build/area{4,5,6}_assets/` (local only), imported by `design/tools/import_areas456.py` (one script, a config per
+  area): stages, clean plate, trees cut from the final art, the area's moving thing cut too (fuego, bote, tren).
+  What moves (`CocinaLife`, `LagunaLife`, `EstacionLife` in AreaScene.tsx): fire frames, glow and smoke in the horno; a
+  duck paddling and the bote bobbing; the andén's lanterns and the train puffing. Paucho's thing to do there is a single
+  pose (`act.kind: 'pose'`: paucho_pan, paucho_pesca, paucho_saluda). The bell sprite came but isn't used (the plate keeps
+  the bell). Art brief: doc "Gauchito — Áreas 4 a 6: todo el arte", https://claude.ai/artifact/M5wgmn96xQEmWfwn6DL6ho;
+  references in `kit_areas_nuevas.zip` (local only).
 - **Tab bar (since 2026-11-08):** Mapa · Encargos · Inicio · Paucho · Casita (`TabId`; what opens is
   `Unlock` in store.ts, `navOpen`). On day 0 only Inicio is open:
   - day 1 opens Encargos;
