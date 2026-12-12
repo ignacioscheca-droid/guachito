@@ -78,7 +78,11 @@ and the `guachito_assets/` folder. Everything people read says Gauchito.
   the campo — fire read as a wildfire next to him: it starts at night and swiping up pours yerba
   into an empty mate and brings the dawn → sun rises, 0 rolls to 1 → Gauchito pops out of steam sipping
   it (A poses sorbo/ahh/base). The mate is `habit_mate` split by `design/tools/make_mate_parts.py`
-  into mate_empty / mate_yerba / mate_bombilla, so the painted yerba rises in the mouth; test menu → "Ver la racha del día 1" replays it), and "¿Cuántos días seguidos…?" (2/5/7/14, saved as
+  into mate_empty / mate_yerba / mate_bombilla, so the painted yerba rises in the mouth (to be
+  replaced by real layers: brief in the Claude Doc "Gauchito — El mate en capas",
+  https://claude.ai/code/artifact/7c093d62-c22e-4395-be87-14e5ca39321b; files arrive as
+  `mate_capas/` mate_lleno / mate_vacio / mate_yerba / mate_bombilla, 1024² aligned, local only;
+  stack is vacío → yerba → bombilla, so the bombilla no longer lives inside mate_empty); test menu → "Ver la racha del día 1" replays it), and "¿Cuántos días seguidos…?" (2/5/7/14, saved as
   `streakGoal`). The app doesn't count streaks yet.
   Naming the dog comes later, not in onboarding. Art brief: Claude Doc "Gauchito — Escena del mate (onboarding)"
   (https://claude.ai/code/artifact/a95a438f-5c51-43af-8984-69abcb3ff50b, tab "Para pegar en
