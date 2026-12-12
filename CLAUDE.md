@@ -99,6 +99,17 @@ and the `guachito_assets/` folder. Everything people read says Gauchito.
   session you can use the existing webp files but cannot regenerate them.
 - The artist's full-body poses, items, icons and illustrations are good. Their modular
   rig parts don't rebuild the character, so the Rive file is pose-swap + eyelids.
+- **Art requests (owner's call, 2026-12-12): mockup first, then every element on its own.**
+  Cutting pieces out of a finished image cost us halos (A2·3 unusable), painted-over parts
+  (the mate's yerba rebuilt by mirroring) and misaligned crops. So every ChatGPT brief has
+  two stages: (1) the mockup, the whole scene, only to approve the look; (2) once he
+  approves it, in the same chat, one message per element: transparent PNG, a single element
+  per image, same style, light, scale and camera as in the mockup, nothing cut at the edge,
+  no shadow on the ground unless asked; plus the background alone, with those elements
+  taken out. Anything that animates comes as its own layers (e.g. mate empty / yerba /
+  bombilla, eyes open / closed), pixel-aligned on the same canvas. The brief lists the file
+  names to save. Import scripts only trim, resize and convert; if a piece needs masking or
+  repainting, ask ChatGPT for that piece again instead of cutting it.
 - Rive: `app/public/rive/guachito.riv`, built in the Rive desktop app ("Gauchito v1")
   through its local MCP server — only available on the owner's Mac. Free-plan exports
   drop view models, so the app plays the animations by name (`RiveGauchito.tsx`).

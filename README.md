@@ -60,6 +60,20 @@ scripts/send-reminder.mjs  the daily push, run by .github/workflows/reminder.yml
 python3 design/tools/import_assets.py
 ```
 
+### Asking for new art (ChatGPT briefs)
+
+Two stages, never cuts from a finished image:
+
+1. **Mockup** — the whole scene, only to approve the look.
+2. **Elements** — once the mockup is approved, in the same chat, one message per element:
+   transparent PNG, one element per image, same style, light, scale and camera as the
+   mockup, nothing cut at the edge; plus the background alone without those elements.
+   What animates comes as separate layers on the same canvas, pixel-aligned (e.g. mate
+   empty / yerba / bombilla, eyes open / closed). The brief names each file.
+
+Import scripts only trim, resize and convert. If a piece would need masking or repainting,
+ask for that piece again.
+
 ## Rive
 
 `app/public/rive/guachito.riv` is picked up automatically when present. Artboard
