@@ -145,6 +145,13 @@ and only "¡Sí, avisame!" opens the phone's dialog. Its design is the owner's, 
 - **Paucho's room (Casita):** 16 places with 3 options each (`ROOM_SLOTS` in `src/game/room.ts`):
   - **Option k** is cut from ChatGPT's `cuarto_k`, in `arte_build/cuarto/`. Doc: "Gauchito — El cuarto de Paucho: todo el arte".
   - **The importer:** `design/tools/import_room.py` compares each room with `cuarto_vacio` inside each place's region (`REGIONS`). It writes the cut-outs, the shop thumbnails and the loose sprites, plus their boxes in `src/game/roomArt.ts`. `design/tools/room_map.py` drew the map that was sent with the brief.
+  - **The cleaner:** `design/tools/clean_room_pieces.py` (2026-12-12, after QA + Juez found floor/wall
+    chunks, straight cuts, the trunk lids stuck to the beds and neighbours in the thumbnails) works on the
+    webp cut-outs, always from the importer's output in git (`ORIGIN`): smooth shades of the base become a
+    soft shadow or nothing, see-through parts are filled, the lids move to the trunks, per-piece erasures,
+    and the thumbnails are the clean piece on the empty room. Re-running import_room.py needs this after it.
+    Wall pieces have fixed layers (`WALL_Z` in RoomScene.tsx); the catre-side candle of ventana_bajo_1 is CSS
+    (`.rcandle`), because the cutter lost it.
   - **How you get each option:**
     - Most cost herraduras.
     - Three come with the trip to the south and three with friendship.

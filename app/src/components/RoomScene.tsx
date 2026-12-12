@@ -28,6 +28,10 @@ const PENDULUM = { x: 77.2, y: 13.4, h: 3.9 }
 /** The gramophone's horn (estante_3) and the candle's flame (ventana_bajo_1). */
 const HORN = { x: 23.5, y: 6 }
 const CANDLE = { x: 51, y: 31.6 }
+/** The candle under that flame (the cut-out lost it: it was the colour of the wall), in art px. */
+const CANDLE_STICK = { x: 522.5, bottom: 521, w: 11, h: 34 }
+/** Wall pieces: fixed layers, so the order they were bought in doesn't matter. */
+const WALL_Z: Record<string, number> = { cortinas: 4, estante: 5, pared: 5, reloj: 5, cuadro: 5, perchero: 5, alfeizar: 6 }
 
 function boxStyle([l, t, w, h]: Box, z: number): CSSProperties {
   return { left: `${l}%`, top: `${(t / 100) * (AH / AW) * 100}cqw`, width: `${w}%`, zIndex: z, aspectRatio: `${w * AW} / ${h * AH}` }
@@ -130,9 +134,9 @@ export function RoomScene({ placed, fresh, pose, dog, onTap, say, sayAction, onS
 
         {pieces.map(({ slot, id }) => {
           const b = ROOM_BOXES[id]
-          const wall = ['estante', 'pared', 'reloj', 'cuadro', 'perchero', 'cortinas', 'alfeizar'].includes(slot)
-          // rugs lie flat: everything stands on them
-          const z = slot === 'alfombra' ? 2 : wall ? 5 : zOf(b[1] + b[3])
+          // rugs lie flat: everything stands on them; on the wall the curtains go under what
+          // is on the sill, whatever was bought first
+          const z = slot === 'alfombra' ? 2 : (WALL_Z[slot] ?? zOf(b[1] + b[3]))
           return (
             <button
               key={slot}
@@ -178,7 +182,22 @@ export function RoomScene({ placed, fresh, pose, dog, onTap, say, sayAction, onS
             ))}
           </span>
         )}
-        {placed.ventana_bajo === 'ventana_bajo_1' && <i className="rflame" style={at(CANDLE.x, CANDLE.y)} aria-hidden />}
+        {placed.ventana_bajo === 'ventana_bajo_1' && (
+          <>
+            <i
+              className="rcandle"
+              style={{
+                left: `${((CANDLE_STICK.x - CANDLE_STICK.w / 2) / AW) * 100}%`,
+                top: `${((CANDLE_STICK.bottom - CANDLE_STICK.h) / AW) * 100}cqw`,
+                width: `${(CANDLE_STICK.w / AW) * 100}cqw`,
+                height: `${(CANDLE_STICK.h / AW) * 100}cqw`,
+                zIndex: zOf(ROOM_BOXES.ventana_bajo_1[1] + ROOM_BOXES.ventana_bajo_1[3]) + 1,
+              }}
+              aria-hidden
+            />
+            <i className="rflame" style={at(CANDLE.x, CANDLE.y)} aria-hidden />
+          </>
+        )}
 
         {michi &&
           (michiAsleep ? (
@@ -186,7 +205,7 @@ export function RoomScene({ placed, fresh, pose, dog, onTap, say, sayAction, onS
               className={`rmichi rmichi--asleep${fresh === 'alfeizar_3' ? ' rpiece--fresh' : ''}`}
               src={art('michi_duerme')}
               alt="Michi"
-              style={footStyle(MICHI_ASLEEP, aspectOf('michi_duerme'), 6)}
+              style={footStyle(MICHI_ASLEEP, aspectOf('michi_duerme'), 7)}
               onClick={() => {
                 setMichiAsleep(false)
                 tap('alfeizar')
@@ -196,7 +215,7 @@ export function RoomScene({ placed, fresh, pose, dog, onTap, say, sayAction, onS
             <Blinker
               name="michi_sentado"
               className={`rmichi${fresh === 'alfeizar_3' ? ' rpiece--fresh' : ''}${jump('alfeizar')}`}
-              style={footStyle(MICHI, aspectOf('michi_sentado'), 6)}
+              style={footStyle(MICHI, aspectOf('michi_sentado'), 7)}
               delay={1.3}
               onClick={() => tap('alfeizar')}
             />
