@@ -35,7 +35,7 @@ jobs:
           BASE_PATH: /${{ github.event.repository.name }}/
       - name: Build Gauchito 2 (branch areas) into /areas/
         run: |
-           if git ls-remote --exit-code --heads origin areas> /dev/null; then
+          if git ls-remote --exit-code --heads origin areas> /dev/null; then
             git fetch --depth 1 origin areas
             git worktree add ../areas FETCH_HEAD
             cd ../areas/app
