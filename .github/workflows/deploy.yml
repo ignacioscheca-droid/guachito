@@ -1,7 +1,6 @@
 # Builds the web app and publishes it to GitHub Pages on every push to main.
-# Two other branches are built too and published beside the app: the idle-tycoon
-# exploration at /<repo>/idle/ and Gauchito 2 (branch areas) at /<repo>/areas/. After
-# pushing either branch, run this workflow by hand.
+# Gauchito 2 (branch areas) is built too and published beside the app at
+# /<repo>/areas/. After pushing that branch, run this workflow by hand.
 name: Deploy
 
 on:
@@ -34,19 +33,9 @@ jobs:
         working-directory: app
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
-      - name: Build the idle-tycoon exploration into /idle/
+     - name: Build Gauchito 2 (branch areas) into /areas/
         run: |
-          if git ls-remote --exit-code --heads origin idle-tycoon > /dev/null; then
-            git fetch --depth 1 origin idle-tycoon
-            git worktree add ../idle FETCH_HEAD
-            cd ../idle/app
-            npm ci
-            BASE_PATH=/${{ github.event.repository.name }}/idle/ npm run build
-            cp -r dist "$GITHUB_WORKSPACE/app/dist/idle"
-          fi
-      - name: Build Gauchito 2 (branch areas) into /areas/
-        run: |
-          if git ls-remote --exit-code --heads origin areas > /dev/null; then
+         if git ls-remote --exit-code --heads origin areas > /dev/null; then
             git fetch --depth 1 origin areas
             git worktree add ../areas FETCH_HEAD
             cd ../areas/app
