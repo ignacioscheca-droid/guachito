@@ -39,3 +39,7 @@ kit_trabajando/
 escena_trabajando/
 kit_perro/
 escena_perro/
+
+# reference library: frames from other games, for internal study only (never published)
+referencias/
+escena_racha/

@@ -67,6 +67,13 @@ and only "¡Sí, avisame!" opens the phone's dialog. Its design is the owner's, 
   in store.ts): you swipe to cebar it, the number rolls from yesterday's streak, kept days
   show their check, and "¡Dale!" saves the day in `mates`. A day counts if its mate was
   cebado, a habit was done, or it was saved (`savedDays`; `keptDays`, `streakNow`); it lives in the Paucho tab, not on Home (owner, 2026-12-11).
+  The screen (since 2026-12-14) copies the start of Duolingo's «swipe to ignite»: at night the mate sleeps with an
+  ember; the swipe sends it up, it bursts into a sunrise, yerba swirls into the mouth, the gourd drops and squashes,
+  yerba and bombilla go in («clinc», 0 → N), Paucho pops out hugging it, the week's coin flips to a check. Timings are
+  `BEATS` in DayOne.tsx (CSS `--t-*`), a tap skips to the end. Art from Nano Banana 3 (brief: Claude Doc «Gauchito —
+  Racha diaria: brief para Nano Banana 3», https://claude.ai/artifact/Mo79f1ZwN1HuGtBXsAV7Ny) in `escena_racha/`
+  (local only), imported by `design/tools/import_racha.py` (`racha_*`: the P4 poses and the 3 mate layers share one
+  crop). The night mate is another drawing, hidden by the burst; the day-common short version (C-2) is still open.
   Duolingo's system with mate (owner-approved 2026-10-29), worked out each morning by `actions.openDay`:
   - **Goals:** ladder `STREAK_GOALS` 7 → 14 → 30 → 50 → 100 → 365; the morning mate shows a bar to the goal.
     Reaching it plays `GoalDone` (screens/Racha.tsx): `goalCoins` herraduras and a termo, then Paucho proposes

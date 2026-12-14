@@ -2,21 +2,53 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { Button } from '../components/ui'
 import { art } from '../game/content'
 import { dayKey } from '../game/friendship'
+import { haptic, sfx } from '../game/sound'
 import { RESCUE_HABITS, TERMOS_MAX } from '../game/store'
 import { say } from '../game/voice'
 
 // The streak's morning mate: the screen that opens each day, and the first one in the onboarding.
+// Its art (racha_*) comes from design/tools/import_racha.py; the brief is the Claude Doc
+// "Gauchito — Racha diaria: brief para Nano Banana 3", https://claude.ai/artifact/Mo79f1ZwN1HuGtBXsAV7Ny
 
 const DAY_INITIALS = ['D', 'L', 'M', 'M', 'J', 'V', 'S']
 
-/** Four-point sparkle, in a 24×24 box. */
-const SPARKLE = 'M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z'
-/** A yerba leaf, centred on 0,0. */
-const LEAF = 'M0-20C10-8 9 8 0 20C-9 8-10-8 0-20Z'
 /** A wisp of steam, rising from 0,0. */
 const WISP = 'M0 0C-9-10 9-18 0-28C-9-38 7-46 0-56'
 
-/** Seeded scatter, so every viewing throws the same leaves (and React renders stay pure). */
+/**
+ * The beats, in ms after the swipe. The CSS reads them as --t-* (set on the screen), so the
+ * sounds, the poses and the animations share one clock.
+ */
+const BEATS = {
+  ember: 0, // the ember shoots up out of the sleeping mate
+  burst: 260, // it bursts into the sunrise; leaves and sparks fly out, then swirl back in
+  land: 640, // the empty gourd drops and lands on its shadow
+  yerba: 920, // the yerba fills its mouth
+  clink: 1080, // the bombilla drops in…
+  num: 1220, // …and on that hit the 0 becomes a 1
+  steam: 1320,
+  guy: 1620, // a puff, and Paucho is there hugging the mate
+  rise: 2350, // everything moves up to make room for the week
+  bubble: 2800,
+  week: 3050,
+  coin: 3400, // today's coin pops in…
+  flip: 3720, // …and flips to its check
+  ready: 4150,
+}
+const TYPE_STEP = 26
+const IMPACT = 240 // ms from a drop's start to the moment it lands
+
+type Pose = 'abrazo' | 'mira' | 'habla' | 'parpadeo' | 'sorbo' | 'guino'
+const POSE_ART: Record<Pose, string> = {
+  abrazo: 'racha_p4_abrazo_cerrados',
+  mira: 'racha_p4_mira',
+  habla: 'racha_p4_mira_habla',
+  parpadeo: 'racha_p4_parpadeo',
+  sorbo: 'racha_p4_sorbo',
+  guino: 'racha_p4_guino',
+}
+
+/** Seeded scatter, so every viewing throws the same pieces (and React renders stay pure). */
 function scatter<T>(n: number, seed: number, make: (r: () => number, i: number) => T): T[] {
   let x = seed
   const r = () => {
@@ -27,36 +59,32 @@ function scatter<T>(n: number, seed: number, make: (r: () => number, i: number) 
 }
 const polar = (deg: number, dist: number) => [Math.cos((deg * Math.PI) / 180) * dist, Math.sin((deg * Math.PI) / 180) * dist]
 
-/** Yerba falling into the mate while you pour. */
-const POUR = scatter(14, 5, (r) => ({ x: r() * 26 - 13, size: 4 + r() * 4, delay: r() * -0.7, spin: r() * 360 }))
-/** The burst once it's ready: yerba leaves and sparkles thrown out of the mate. */
-const BURST = scatter(20, 7, (r, i) => {
-  const [x, y] = polar((360 / 20) * i + r() * 14, 80 + r() * 110)
-  return { x, y: y - 30, leaf: i % 3 !== 0, size: 10 + r() * 12, delay: r() * 100, spin: r() * 540 - 270 }
+const BITS = ['racha_hoja_0', 'racha_hoja_1', 'racha_hoja_2', 'racha_hoja_3', 'racha_palito_0', 'racha_palito_1', 'racha_estrella', 'racha_chispa']
+/** What the sunrise throws out and the mate gathers back: out on a ray, then round and in. */
+const SWIRL = scatter(18, 11, (r, i) => {
+  const a = (360 / 18) * i + r() * 12
+  const d = 120 + r() * 70
+  const [ox, oy] = polar(a, d)
+  const [sx, sy] = polar(a + 75, d * 0.5)
+  return { src: BITS[i % BITS.length], ox, oy, sx, sy, size: 22 + r() * 16, spin: r() * 360, delay: r() * 60 }
 })
-/** The puff of steam he appears from. */
+/** Sparks drifting up in the dark while the mate sleeps. */
+const EMBERS = scatter(12, 3, (r) => ({ x: r() * 100, size: 3 + r() * 4, secs: 4 + r() * 4, delay: r() * -8 }))
+/** The puff Paucho pops out of: x, y (% of the stage), diameter (px). */
 const PUFF = [
-  [0, 0, 70],
-  [-40, -30, 50],
-  [38, -34, 54],
-  [-48, 24, 48],
-  [46, 26, 50],
-  [0, -60, 46],
-  [4, 52, 46],
-  [-74, -4, 34],
-  [76, -2, 36],
+  [76, 50, 96],
+  [62, 36, 70],
+  [90, 34, 72],
+  [62, 66, 66],
+  [90, 64, 68],
+  [76, 18, 58],
+  [76, 84, 60],
 ]
-/** Soft clouds drifting over the morning sky: left, top, width, seconds. */
-const CLOUDS = [
-  [8, 14, 120, 70],
-  [62, 8, 150, 90],
-  [40, 26, 90, 60],
-]
-
-/** ms after the swipe; the CSS delays in the "sk" block follow the same beats. */
-const TYPE_AT = 2650
-const TYPE_STEP = 26
-const READY_AT = 4600
+/** Today's confetti when its coin turns into the check. */
+const CONFETTI = scatter(10, 5, (r, i) => {
+  const [x, y] = polar((360 / 10) * i + r() * 20, 26 + r() * 14)
+  return { x, y, spin: r() * 360, tone: i % 3 }
+})
 
 /** What Gauchito says over the mate: the first one, a new run, a termo, the goal, or one more day. */
 function streakLine(days: number, first: boolean, goal: number | null, termo: number, rescue: number) {
@@ -83,10 +111,12 @@ function weekDays(days: number, saved: Record<string, string>, today?: string) {
 }
 
 /**
- * "1 día de racha", Duolingo's streak screen as a morning on the campo: an empty mate
- * waits at dawn until you swipe it up and the yerba pours in; the bombilla drops, the sun
- * comes up, leaves fly, the grey 0 rolls to a 1, and Gauchito pops out of the steam with
- * the mate in his hand, sipping, while the week comes in and today gets its check.
+ * "1 día de racha", Duolingo's streak screen with a mate: at night the empty mate sleeps with an
+ * ember in its mouth. Swipe it up and the ember shoots off and bursts into a sunrise; leaves and
+ * sparks fly out and swirl back, the gourd drops on its shadow, the yerba fills it, the bombilla
+ * clinks in, and on that hit the 0 turns into a 1. Paucho pops out of a puff hugging the giant
+ * mate, says his line, and the week comes in with today's coin flipping to its check.
+ * A tap while it plays skips to the end (C-3).
  */
 export function StreakDay({
   days = 1,
@@ -123,39 +153,88 @@ export function StreakDay({
   const screen = useRef<HTMLDivElement>(null)
   const slot = useRef<HTMLDivElement>(null)
   const drag = useRef<{ y: number; pull: number } | null>(null)
+  const timers = useRef<number[]>([])
   const [lit, setLit] = useState(false)
+  const [skip, setSkip] = useState(false)
   const [typed, setTyped] = useState(0)
   const [ready, setReady] = useState(false)
+  const [pose, setPose] = useState<Pose>('abrazo')
 
-  // Until it's full, the mate waits in the middle of the screen; then the group and the
-  // campo behind it rise from there to their place (the CSS reads --drop).
+  // Until it's lit, the sleeping mate waits in the middle of the screen; then the group rises
+  // from there to its place (the CSS reads --drop).
   useLayoutEffect(() => {
     const sc = screen.current
     const f = slot.current
     if (!sc || !f) return
     const s = sc.getBoundingClientRect()
     const r = f.getBoundingClientRect()
-    sc.style.setProperty('--drop', `${s.top + s.height * 0.5 - (r.top + r.height / 2)}px`)
+    sc.style.setProperty('--drop', `${s.top + s.height * 0.48 - (r.top + r.height / 2)}px`)
   }, [])
 
+  const later = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms))
+  const clearAll = () => {
+    timers.current.forEach(clearTimeout)
+    timers.current = []
+  }
+  useEffect(() => clearAll, [])
+
+  // the show: sounds and haptics on each hit, Paucho's poses, the line typing out
   useEffect(() => {
-    if (!lit) return
+    if (!lit || skip) return
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    let tick = 0
-    const start = window.setTimeout(
-      () => {
-        if (calm) return setTyped(line.length)
-        tick = window.setInterval(() => setTyped((n) => (n >= line.length ? (clearInterval(tick), n) : n + 1)), TYPE_STEP)
-      },
-      calm ? 0 : TYPE_AT,
-    )
-    const done = window.setTimeout(() => setReady(true), calm ? 0 : READY_AT)
-    return () => {
-      clearTimeout(start)
-      clearTimeout(done)
-      clearInterval(tick)
+    if (calm) {
+      setTyped(line.length)
+      setPose('mira')
+      setReady(true)
+      return
     }
-  }, [lit])
+    sfx('start')
+    haptic('tap')
+    sfx('full', 0, BEATS.burst)
+    haptic('heavy', BEATS.burst)
+    sfx('place', 0, BEATS.land + IMPACT)
+    haptic('tap', BEATS.land + IMPACT)
+    sfx('check', 0, BEATS.num)
+    haptic('success', BEATS.num)
+    sfx('cheer', 0, BEATS.guy)
+    sfx('coin', 0, BEATS.flip)
+    haptic('tick', BEATS.flip)
+    later(BEATS.bubble - 150, () => setPose('mira'))
+    later(BEATS.bubble + 100, () => {
+      const tick = window.setInterval(() => {
+        setTyped((n) => {
+          if (n >= line.length) {
+            clearInterval(tick)
+            setPose('mira')
+            return n
+          }
+          // his mouth moves while the line types out
+          if (n % 3 === 0) setPose((p) => (p === 'habla' ? 'mira' : 'habla'))
+          return n + 1
+        })
+      }, TYPE_STEP)
+      timers.current.push(tick)
+    })
+    later(BEATS.ready, () => setReady(true))
+    return clearAll
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lit, skip])
+
+  // once it's all there, he lives: looks at you, blinks, now and then a sip or a wink
+  useEffect(() => {
+    if (!ready) return
+    const loop = ['parpadeo', 'mira', 'sorbo', 'mira', 'parpadeo', 'mira', 'guino', 'mira'] as const
+    const hold: Record<Pose, number> = { mira: 2200, parpadeo: 140, sorbo: 1500, guino: 1100, habla: 0, abrazo: 0 }
+    let k = 0
+    let t = 0
+    const next = () => {
+      const p = loop[k++ % loop.length]
+      setPose(p)
+      t = window.setTimeout(next, hold[p])
+    }
+    t = window.setTimeout(next, 1600)
+    return () => clearTimeout(t)
+  }, [ready])
 
   const setPull = (pull: number) => screen.current?.style.setProperty('--pull', pull.toFixed(3))
   const fill = () => {
@@ -164,13 +243,25 @@ export function StreakDay({
     setLit(true)
     onFill?.()
   }
+  /** C-3: a tap while it plays jumps to the end, nothing lost. */
+  const skipToEnd = () => {
+    if (!lit || ready || skip) return
+    clearAll()
+    setSkip(true)
+    setTyped(line.length)
+    setPose('mira')
+    setReady(true)
+  }
+
+  const beats = Object.fromEntries(Object.entries(BEATS).map(([k, v]) => [`--t-${k}`, `${v}ms`])) as CSSProperties
 
   return (
     <div
-      className={`screen sk${lit ? ' sk--lit' : ''}`}
+      className={`screen sk${lit ? ' sk--lit' : ''}${skip ? ' sk--skip' : ''}${ready ? ' sk--ready' : ''}`}
       ref={screen}
+      style={beats}
       onPointerDown={(e) => {
-        if (lit) return
+        if (lit) return skipToEnd()
         drag.current = { y: e.clientY, pull: 0 }
         screen.current?.classList.add('sk--held')
       }}
@@ -184,7 +275,7 @@ export function StreakDay({
         const d = drag.current
         if (!d) return
         // a swipe up past halfway, or a plain tap on the mate itself
-        if (d.pull > 0.45 || (d.pull < 0.03 && (e.target as Element).closest('.sk-mate'))) fill()
+        if (d.pull > 0.45 || (d.pull < 0.03 && (e.target as Element).closest('.sk-sleep'))) fill()
         else {
           drag.current = null
           screen.current?.classList.remove('sk--held')
@@ -197,26 +288,13 @@ export function StreakDay({
         setPull(0)
       }}
     >
-      {/* the sky: night, turning to dawn as the mate fills, and to morning when it's ready */}
-      <div className="sk-sky sk-sky--dawn" aria-hidden />
-      <div className="sk-sky sk-sky--night" aria-hidden>
-        <span className="sk-moon" />
-        {scatter(30, 9, (r, i) => (
-          <i key={i} style={{ left: `${r() * 100}%`, top: `${r() * 45}%`, animationDelay: `${r() * -3}s`, scale: `${0.5 + r()}` }} />
+      {/* the night, with sparks drifting up, over the morning; the sunrise wipes it away */}
+      <div className="sk-night" aria-hidden>
+        {EMBERS.map((m, i) => (
+          <i key={i} style={{ left: `${m.x}%`, width: m.size, height: m.size, animationDuration: `${m.secs}s`, animationDelay: `${m.delay}s` }} />
         ))}
       </div>
-      {/* the campo, which rises with the group */}
-      <div className="sk-land" aria-hidden>
-        <div className="sk-sun" />
-        {CLOUDS.map(([left, top, width, secs], i) => (
-          <i key={i} className="sk-cloud" style={{ left: `${left}%`, top: `${top}%`, width, animationDuration: `${secs}s` }} />
-        ))}
-        <div className="sk-strip">
-          <img src={art('ride_bg_mountains')} alt="" />
-          <img src={art('ride_bg_fields')} alt="" />
-        </div>
-        <div className="sk-shade" />
-      </div>
+      <div className="sk-bloom" aria-hidden />
 
       <div className="sk-group">
         <p className="sk-bubble" aria-live="polite">
@@ -224,75 +302,72 @@ export function StreakDay({
           <span className="sk-bubble__rest">{line.slice(typed)}</span>
         </p>
         <div className="sk-hero">
-          <div className="sk-slot" ref={slot}>
-            <p className="sk-hint">
-              <span className="sk-hint__arrows" aria-hidden>
-                <i />
-                <i />
-              </span>
-              {days === 1 && first ? hint : 'Deslizá para arriba para cebar el mate de hoy'}
-            </p>
+          <div className="sk-stage">
+            <span className="ashadow sk-shadow" aria-hidden />
+            <span className="ashadow sk-shadow sk-shadow--guy" aria-hidden />
 
-            <div className="sk-pour" aria-hidden>
-              {POUR.map((p, i) => (
-                <i key={i} style={{ left: p.x, width: p.size, height: p.size, '--spin': `${p.spin}deg`, animationDelay: `${p.delay}s` } as CSSProperties} />
-              ))}
+            {/* asleep: the night mate with its ember */}
+            <div className="sk-sleep" ref={slot}>
+              <button className="sk-sleep__btn" aria-label="Cebar el mate" disabled={lit}>
+                <span className="sk-sleep__glow" />
+                <img src={art('racha_noche')} alt="" />
+                <img className="sk-sleep__brasa" src={art('racha_brasa')} alt="" />
+              </button>
+              <img className="sk-ember" src={art('racha_chispa')} alt="" aria-hidden />
+              <img className="sk-sun" src={art('racha_sol')} alt="" aria-hidden />
             </div>
 
-            <span className="sk-flash" aria-hidden />
-            <button className="sk-mate" aria-label="Cebar el mate" disabled={lit}>
-              <span className="sk-mate__glow" />
-              <span className="sk-mate__body">
-                {/* the icon in parts (design/tools/make_mate_parts.py): the yerba rises in the
-                    dark mouth as you pour, then the icon itself takes over */}
-                <img src={art('mate_empty')} alt="" />
-                <svg viewBox="0 0 256 256">
-                  <defs>
-                    <clipPath id="sk-mouth">
-                      <ellipse cx="116.5" cy="112.5" rx="47.5" ry="16" />
-                    </clipPath>
-                  </defs>
-                  <g clipPath="url(#sk-mouth)">
-                    <image className="sk-mate__yerba" href={art('mate_yerba')} width="256" height="256" />
-                    <rect className="sk-mate__depth" x="60" y="90" width="120" height="40" />
-                  </g>
-                </svg>
-                <img src={art('mate_bombilla')} alt="" />
-                <img className="sk-mate__full" src={art('habit_mate')} alt="" />
-              </span>
-              <svg className="sk-steam" viewBox="-20 -60 60 64">
-                <path d={WISP} />
-                <path d={WISP} transform="translate(16 4)" />
-                <path d={WISP} transform="translate(-14 6)" />
-              </svg>
-            </button>
-
-            <div className="sk-fx" aria-hidden>
-              {BURST.map((b, i) => (
-                <svg
+            {/* the mate putting itself together, in the same frame as Paucho's poses */}
+            <div className="sk-build" aria-hidden>
+              <img className="sk-layer sk-layer--vacio" src={art('racha_mate_vacio')} alt="" />
+              <img className="sk-layer sk-layer--yerba" src={art('racha_mate_yerba')} alt="" />
+              <img className="sk-layer sk-layer--bombilla" src={art('racha_mate_bombilla')} alt="" />
+              <img className="sk-clink" src={art('racha_estrella')} alt="" />
+            </div>
+            <div className="sk-swirl" aria-hidden>
+              {SWIRL.map((s, i) => (
+                <img
                   key={i}
-                  className={`sk-spark${b.leaf ? ' sk-spark--leaf' : ''}`}
-                  viewBox={b.leaf ? '-22 -22 44 44' : '0 0 24 24'}
-                  style={{ '--x': `${b.x}px`, '--y': `${b.y}px`, '--s': b.size, '--spin': `${b.spin}deg`, animationDelay: `${980 + b.delay}ms` } as CSSProperties}
-                >
-                  <path d={b.leaf ? LEAF : SPARKLE} />
-                </svg>
+                  src={art(s.src)}
+                  alt=""
+                  style={
+                    {
+                      width: s.size,
+                      '--ox': `${s.ox}px`,
+                      '--oy': `${s.oy}px`,
+                      '--sx': `${s.sx}px`,
+                      '--sy': `${s.sy}px`,
+                      '--spin': `${s.spin}deg`,
+                      animationDelay: `calc(var(--t-burst) + ${s.delay}ms)`,
+                    } as CSSProperties
+                  }
+                />
               ))}
             </div>
-          </div>
+            <svg className="sk-steam" viewBox="-20 -60 60 64" aria-hidden>
+              <path d={WISP} />
+              <path d={WISP} transform="translate(16 4)" />
+              <path d={WISP} transform="translate(-14 6)" />
+            </svg>
 
-          <div className="sk-guy" aria-hidden>
-            <div className="sk-puff">
-              {PUFF.map(([x, y, d], i) => (
-                <i key={i} style={{ '--x': `${x}px`, '--y': `${y}px`, width: d, height: d, animationDelay: `${2300 + i * 25}ms` } as CSSProperties} />
+            <div className="sk-guy" aria-hidden>
+              {(Object.keys(POSE_ART) as Pose[]).map((p) => (
+                <img key={p} className={p === pose ? 'on' : undefined} src={art(POSE_ART[p])} alt="" />
               ))}
             </div>
-            <div className="sk-guy__body">
-              <img className="sk-guy__pose sk-guy__pose--sip" src={art('mate_a3_sorbo')} alt="" />
-              <img className="sk-guy__pose sk-guy__pose--ahh" src={art('mate_a4_ahh')} alt="" />
-              <img className="sk-guy__pose sk-guy__pose--look" src={art('mate_a1_base')} alt="" />
+            <div className="sk-puff" aria-hidden>
+              {PUFF.map(([x, y, d], i) => (
+                <i key={i} style={{ left: `${x}%`, top: `${y}%`, width: d, height: d, animationDelay: `calc(var(--t-guy) - 80ms + ${i * 25}ms)` }} />
+              ))}
             </div>
           </div>
+          <p className="sk-hint">
+            <span className="sk-hint__arrows" aria-hidden>
+              <i />
+              <i />
+            </span>
+            {days === 1 && first ? hint : 'Deslizá para arriba para cebar el mate de hoy'}
+          </p>
         </div>
 
         <div className="sk-count">
@@ -308,7 +383,7 @@ export function StreakDay({
           <div className="sk-goal">
             <p>
               {termo > 0 ? 'Termos' : `Meta: ${goal} días`}
-              <small>{termo > 0 ? (termos === 0 ? 'no te queda ninguno' : termos === 1 ? `te queda 1 de ${TERMOS_MAX}` : `te quedan ${termos} de ${TERMOS_MAX}`) : `🧉 ${Math.min(days, goal!)} / ${goal}`}</small>
+              <small>{termo > 0 ? (termos === 0 ? 'no te queda ninguno' : termos === 1 ? `te queda 1 de ${TERMOS_MAX}` : `te quedan ${termos} de ${TERMOS_MAX}`) : <><img className="sk-goal__icon" src={art('habit_mate')} alt="" />{`${Math.min(days, goal!)} / ${goal}`}</>}</small>
             </p>
             <span className={`sk-goal__track${termo > 0 ? ' sk-goal__track--frost' : ''}`}>
               <i style={{ width: `${(termo > 0 ? termos / TERMOS_MAX : Math.min(1, days / goal!)) * 100}%` }} />
@@ -319,7 +394,11 @@ export function StreakDay({
 
       <div className="sk-week" aria-hidden>
         {week.map((d, k) => (
-          <div key={k} className={`sk-day${d.today ? ' sk-day--today' : ''}${d.kept ? ' sk-day--kept' : ''}${d.frost ? ' sk-day--frost' : ''}`} style={{ animationDelay: `${3450 + k * 45}ms` }}>
+          <div
+            key={k}
+            className={`sk-day${d.today ? ' sk-day--today' : ''}${d.kept ? ' sk-day--kept' : ''}${d.frost ? ' sk-day--frost' : ''}`}
+            style={{ animationDelay: `calc(var(--t-week) + ${k * 45}ms)` }}
+          >
             <span>{d.initial}</span>
             <i>
               {d.frost && <b className="sk-day__frost">❄</b>}
@@ -330,10 +409,15 @@ export function StreakDay({
               )}
               {d.today && (
                 <>
-                  <img className="sk-day__mate" src={art('habit_mate')} alt="" />
-                  <svg className="sk-day__check" viewBox="0 0 24 24">
-                    <path d="M6 12.5l4 4 8-9" />
-                  </svg>
+                  <img className="sk-day__coin" src={art('racha_sello')} alt="" />
+                  <span className="sk-day__face">
+                    <svg className="sk-day__check" viewBox="0 0 24 24">
+                      <path d="M6 12.5l4 4 8-9" />
+                    </svg>
+                  </span>
+                  {CONFETTI.map((c, j) => (
+                    <b key={j} className={`sk-day__bit sk-day__bit--${c.tone}`} style={{ '--x': `${c.x}px`, '--y': `${c.y}px`, '--spin': `${c.spin}deg` } as CSSProperties} />
+                  ))}
                 </>
               )}
             </i>
