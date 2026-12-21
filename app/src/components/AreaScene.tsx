@@ -22,6 +22,7 @@ type Props = {
   outfit?: Partial<Record<Slot, string>>
   celebrateKey?: number
   dog?: boolean
+  adopting?: boolean
   /**
    * Px from the top of the scene where Home's habit cards begin: the art's `cardsAt` lands
    * there. Defaults to the scene's own bottom.
@@ -393,7 +394,7 @@ function obraArea(o: Obra, aspect: number): { left: number; top: number; width: 
 }
 
 /** One of the areas: its art (in layers if it has them), the obras, Paucho and the dog. */
-export function AreaScene({ area, built, current, pose = 'idle', outfit, celebrateKey, dog, cardsTop, whole, className = '', onTapPaucho, say, mark, onTapObra, children }: Props) {
+export function AreaScene({ area, built, current, pose = 'idle', outfit, celebrateKey, dog, adopting, cardsTop, whole, className = '', onTapPaucho, say, mark, onTapObra, children }: Props) {
   const a = AREAS[area]
   const box = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ w: 390, h: 340 })
@@ -430,7 +431,7 @@ export function AreaScene({ area, built, current, pose = 'idle', outfit, celebra
     <div className={`scene ascene ${className}`} ref={box} style={{ background: `linear-gradient(${a.skyTop} ${seam}px, ${a.ground} ${seam}px)` }}>
       <div className="scene__stage ascene__stage" style={{ width, height: width * a.aspect, aspectRatio: 'auto', transform: `translate(${left}px, ${top}px)` }}>
         {a.scene
-          ? <Estancia scene={a.scene} built={built} reveal={cur?.mode === 'reveal'} idle={sceneIdle} onTap={onTapPaucho} />
+          ? <Estancia scene={a.scene} built={built} reveal={cur?.mode === 'reveal'} idle={sceneIdle} adopting={adopting} onTap={onTapPaucho} />
           : <Layers a={a} built={built} />}
         {a.life === 'cocina' && <CocinaLife built={built} />}
         {a.life === 'laguna' && <LagunaLife built={built} />}

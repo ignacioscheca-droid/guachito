@@ -300,7 +300,7 @@ export default function App() {
               remainingMs={remaining}
               onCompleteHabit={completeHabit}
               fullPending={fullPending}
-              hidePaucho={talk != null}
+              hidePaucho={talk != null || lockedTap != null || (s.dog.arrived && !s.dog.name)}
               say={fieldSay}
               onAreaDone={() => {
                 setRevealAt('area')

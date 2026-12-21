@@ -254,12 +254,17 @@ export function Home(p: Props) {
   const traveling = job?.kind === 'trip' && status === 'working'
   const view = areaView(s.jobsDone)
 
-  // The cards start where three and a half fit above the tab bar: the last one is cut by it.
+  // Aim for 3½ cards, but leave room for Paucho's speech under the
+  // progress bar on short phones. The list still scrolls to the last card.
   useLayoutEffect(() => {
     const measure = () => {
       const h = root.current?.clientHeight ?? window.innerHeight
       const nav = document.querySelector('.nav')?.getBoundingClientRect().height ?? 98
-      setCardsTop(Math.round(h - nav - CARDS_IN_VIEW * CARD_STEP + 8))
+      const available = h - nav
+      const barBottom = bar.current?.getBoundingClientRect().bottom ?? 124
+      const sceneMin = barBottom + (root.current?.clientWidth ?? window.innerWidth) * 0.84
+      const preferred = available - CARDS_IN_VIEW * CARD_STEP + 8
+      setCardsTop(Math.round(Math.min(available - CARD_STEP, Math.max(preferred, sceneMin))))
     }
     measure()
     window.addEventListener('resize', measure)
@@ -365,10 +370,12 @@ export function Home(p: Props) {
   const dots = area.obras.map((_, i) => i < view.built + (phase === 'tell' ? 1 : 0))
 
   return (
-    <div className="home3" ref={root}>
+    <div className={waiting || phase === 'reveal' || phase === 'tell' ? 'home3 home3--waiting' : 'home3'} ref={root}>
       {traveling ? (
         <div className="scene scene--away home3__scene">
-          <RideWorld dog={s.dog.arrived} className="run__world--home" />
+          <div style={{ position: 'relative', height: cardsTop + 40 }}>
+            <RideWorld dog={s.dog.arrived} />
+          </div>
         </div>
       ) : (
         <AreaScene
@@ -379,10 +386,11 @@ export function Home(p: Props) {
           pose={pose}
           outfit={s.outfit}
           celebrateKey={p.celebrateKey}
-          dog={s.dog.arrived}
+          dog={s.dog.arrived && !!s.dog.name}
+          adopting={s.dog.arrived && !s.dog.name}
           cardsTop={cardsTop}
           onTapPaucho={p.onTapPaucho}
-          say={phase === 'reveal' || phase === 'tell' ? null : fieldSay}
+          say={pose && phase !== 'reveal' ? fieldSay : null}
           mark={phase === 'next' ? 'next' : null}
           onTapObra={openObra}
         />

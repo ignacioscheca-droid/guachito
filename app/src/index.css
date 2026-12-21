@@ -911,13 +911,20 @@ img {
 /* ---------- adventure run ---------- */
 
 .run {
+  display: grid;
+  grid-template-rows: 1fr auto;
   background: #9fd0f5;
 }
 .run__world {
   position: absolute;
   inset: 0 0 auto 0;
-  height: 84%;
+  height: 100%;
   overflow: hidden;
+}
+.run > .run__world {
+  grid-area: 1 / 1 / 2 / 2;
+  /* Continue the field behind the rounded corners of the sheet. */
+  height: calc(100% + 32px);
 }
 .run__layer {
   position: absolute;
@@ -972,6 +979,7 @@ img {
   animation-name: flip4;
 }
 .run__text {
+  grid-area: 1 / 1;
   position: relative;
   z-index: 3;
   padding: calc(var(--safe-top) + 44px) 24px 0;
@@ -987,7 +995,19 @@ img {
   font-weight: 800;
   color: #4a3a30;
 }
+@media (max-height: 680px) {
+  .run__text {
+    padding-top: calc(var(--safe-top) + 16px);
+  }
+  .run__text h1 {
+    font-size: 22px;
+  }
+  .run .run__riders {
+    width: min(72%, 38dvh);
+  }
+}
 .run__sheet {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1549,6 +1569,13 @@ img {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .flipbook img {
+    animation: none !important;
+  }
+  .flipbook img:first-child {
+    opacity: 1;
+  }
+
   *,
   *::before,
   *::after {
@@ -3795,10 +3822,7 @@ img {
 
 /* Home while he is away: the pampas where he rides */
 .scene--away {
-  background: #9fd0f5;
-}
-.run__world--home {
-  height: 100%;
+  background: #d8ac64;
 }
 .scene--away .run__riders {
   bottom: 17%;
@@ -6615,6 +6639,10 @@ img.apiece[style*='bottom'] {
 
 /* ---------- Paucho talks: in the field (a bubble) and up close (PauchoTalk) ---------- */
 
+.ascene__say {
+  width: max-content;
+  overflow-wrap: anywhere;
+}
 .ascene__say,
 .rscene__say {
   position: absolute;
@@ -6719,6 +6747,9 @@ img.apiece[style*='bottom'] {
     transform: translate(-1.5cqw, -1.5cqw) scale(0.92);
   }
 }
+/* Keep editing controls out of the restoration and disable stray taps. */
+.home3--waiting .home3__chips { visibility: hidden; }
+.home3--waiting .home3__cards { pointer-events: none; }
 /* while a finished obra waits, the habit cards step back */
 .home3--waiting .home3__cards,
 .home3--waiting .home3__chips {
@@ -7591,7 +7622,7 @@ img.apiece[style*='bottom'] {
 .perro__cucha {
   position: relative;
   width: min(80%, 340px);
-  aspect-ratio: 560 / 454;
+  aspect-ratio: 245 / 174;
   animation: mi-pop 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 .perro__cucha > img:first-child {
@@ -7611,11 +7642,27 @@ img.apiece[style*='bottom'] {
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
   animation: pop 0.4s 0.3s both;
 }
+.perro__peek {
+  position: absolute;
+  width: 25%;
+  left: 45%;
+  bottom: 10%;
+  transform-origin: center bottom;
+  animation: perro-asoma .3s ease-out both;
+}
+.perro--mira .perro__peek {
+  scale: 1.24;
+  translate: 5% 13%;
+  transition: scale .35s ease, translate .35s ease;
+}
+@keyframes perro-asoma {
+  from { transform: translateY(10%) scale(.65); opacity: 0; }
+}
 .perro__run {
   position: absolute;
-  left: 30%;
-  bottom: 18%;
-  width: 46%;
+  left: 31%;
+  bottom: -4%;
+  width: 57%;
   animation: perro-run 1.3s ease-in forwards;
 }
 @keyframes perro-run {

@@ -85,8 +85,8 @@ const DOG_BEATS: Partial<Record<DogStep, [number, DogStep]>> = {
 }
 
 /**
- * The dog came with La cucha, and he gets an entrance: the new cucha shakes, a nose peeks
- * out, then his whole head, and he runs off. Up close he looks at you, tilts his head and
+ * The dog came with La cucha, and he gets an entrance: the new cucha shakes, the puppy peeks
+ * out, steps forward, and he runs off. Up close he looks at you, tilts his head and
  * barks; then Paucho holds him (PauchoTalk) and asks what to call him, with a dice of
  * criollo names, and the puppy loves it. A tap before the naming skips to it. Art: Claude Doc
  * "Gauchito — Llega el perro" (design/tools/import_perro.py).
@@ -174,7 +174,10 @@ export function DogArrival() {
     <div className={`perro perro--${step}`} onClick={skip}>
       {(step === 'ruido' || step === 'asoma' || step === 'mira' || step === 'corre') && (
         <div className="perro__cucha">
-          <img src={art(step === 'asoma' ? 'cucha_asoma' : step === 'mira' ? 'cucha_asoma_mira' : 'cucha_vacia')} alt="" />
+          <img src={art('estancia/a2_cucha1')} alt="" />
+          {(step === 'asoma' || step === 'mira') && (
+            <img className="perro__peek" src={art(step === 'asoma' ? 'estancia/a2_dog_sit' : 'estancia/a2_dog_happy')} alt="" />
+          )}
           {step === 'ruido' && <span className="perro__ruido">¿?</span>}
           {step === 'corre' && <img className="perro__run" src={art(`dog_run_${run}`)} alt="" />}
         </div>
