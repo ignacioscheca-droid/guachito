@@ -106,13 +106,11 @@ function fly(from: Element, to: Element | null, icon: string) {
 export function JobThumb({ job }: { job: Job }) {
   if (job.kind === 'build') {
     const p = AREAS[job.area].obras[job.obra].piece
-    const src = 'obra' in p ? p.obra : 'image' in p ? p.image : null
-    if (src)
-      return (
-        <span className="jobthumb">
-          <img src={art(src)} alt="" />
-        </span>
-      )
+    return (
+      <span className={p.pile ? 'jobthumb' : 'jobthumb jobthumb--whole'}>
+        <img src={art(p.obra)} alt="" />
+      </span>
+    )
   }
   return <span className="jobthumb jobthumb--emoji">{jobInfo(job).emoji}</span>
 }

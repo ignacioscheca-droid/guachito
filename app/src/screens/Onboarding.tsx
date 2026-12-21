@@ -10,7 +10,7 @@ import { FirstGift, Generating, StarterPlan, StreakGoal } from './PlanScreens'
 import { Questionnaire } from './Questionnaire'
 
 // First open: Gauchito se ceba un mate, te mira y charla con vos (see CLAUDE.md). In this
-// build it happens on the empty lot where he is about to build his casita (area1_etapa0: stage 0, the piles of materials).
+// build it happens at the old family home.
 // The only mate is the streak's: you cebás it ('mate'), and that is day 1 of the streak.
 type TalkStep = 'name' | 'purpose' | 'player' | 'about' | 'habits'
 type Step = 'scene' | TalkStep | 'mate' | 'quiz' | 'generating' | 'plan' | 'gift' | 'goal'
@@ -249,7 +249,7 @@ function Talk({
   return (
     <>
       <div className="mi-top">
-        <img className="mi-bg" src={art('area1_etapa0')} alt="" />
+        <img className="mi-bg" src={art('estancia/llegada1')} alt="" />
         <Medio pose={pose} talking={talking} />
       </div>
       <Bubble>
@@ -281,7 +281,7 @@ function Scene({ onDone }: { onDone: () => void }) {
   const frame = SCENE[i]
   return (
     <div className={`screen mi-scene${leaving ? ' mi-scene--leaving' : ''}`} onClick={() => setLeaving(true)}>
-      <img className="mi-scene__bg" src={art('area1_etapa0')} alt="" />
+      <img className="mi-scene__bg" src={art('estancia/llegada1')} alt="" />
       <div className="mi-scene__guy">
         {SCENE_POSES.map((p) => (
           <img key={p} src={art(`mate_${p}`)} alt="" style={{ opacity: p === frame.pose ? 1 : 0 }} draggable={false} />

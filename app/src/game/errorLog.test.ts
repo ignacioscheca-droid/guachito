@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { setClock } from './clock'
 import { clearErrors, ERROR_LIMIT, errorLogAsText, logError, logNote, postErrorLogToWorker, readErrors, setErrorScreen, trimStack } from './errorLog'
 import { newGame, tick, timeOf } from '../test/helpers'
@@ -59,8 +59,14 @@ describe('error log', () => {
     expect(readErrors()).toEqual([])
     expect(JSON.parse(localStorage.getItem('gauchito.v2.errors')!)).toEqual([])
   })
-  it('sends nothing: the worker is not wired yet', async () => {
-    logNote('a')
-    expect(await postErrorLogToWorker()).toBe(false)
+  it('reports an unavailable log endpoint without posting to production', async () => {
+    const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 404 }))
+    try {
+      logNote('a')
+      expect(await postErrorLogToWorker()).toBe(false)
+      expect(request).toHaveBeenCalledOnce()
+    } finally {
+      request.mockRestore()
+    }
   })
 })

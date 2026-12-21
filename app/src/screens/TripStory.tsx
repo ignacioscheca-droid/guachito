@@ -59,7 +59,7 @@ export function TripStory({ onDone }: { onDone: () => void }) {
               <div className="reward__tile">
                 <b className="reward__emoji">{TRIP.bringsEmoji}</b>
                 <strong>Postes de lenga</strong>
-                <small>para los corrales</small>
+                <small>para el establo</small>
               </div>
               <div className="reward__tile">
                 <b className="reward__emoji">🧶</b>
@@ -79,7 +79,7 @@ export function TripStory({ onDone }: { onDone: () => void }) {
                 onDone()
               }}
             >
-              ¡A armar los corrales!
+              ¡A cuidar a Lucero!
             </Button>
           </div>
         )}

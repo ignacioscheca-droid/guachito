@@ -132,7 +132,7 @@ export function FirstGift({ player, companion, onNext }: { player: string; compa
   const you = player.trim()
   return (
     <div className="screen ogoal">
-      <img className="ogoal__bg" src={art('area1_scene_0')} alt="" />
+      <img className="ogoal__bg" src={art('estancia/llegada1')} alt="" />
       <PauchoTalk
         compact
         pose="b4_contento"
@@ -158,7 +158,7 @@ export function StreakGoal({ player, onCommit }: { player: string; onCommit: (da
   const you = player.trim()
   return (
     <div className="screen ogoal">
-      <img className="ogoal__bg" src={art('area1_scene_0')} alt="" />
+      <img className="ogoal__bg" src={art('estancia/llegada1')} alt="" />
       <PauchoTalk compact pose="b5_ofrece" text={`¿Cuántos días seguidos nos cebamos un mate${you ? `, ${you}` : ''}?`}>
         <div className="ogoal__picks" role="radiogroup">
           {GOALS.map((g) => (

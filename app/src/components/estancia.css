@@ -1,0 +1,32 @@
+.estancia {
+  position: absolute;
+  pointer-events: none;
+  transform-origin: center bottom;
+}
+.estancia > img { display: block; width: 100%; height: 100%; }
+.estancia > button { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; pointer-events: auto; }
+.estancia--out { animation: pile-shake 4.2s linear both; }
+.estancia--in { animation: obra-pop 4.2s linear both; }
+.estancia-cloud { animation: campo-nube 45s ease-in-out infinite alternate; }
+.estancia:nth-child(3) .estancia-cloud { animation-delay: -28s; }
+.estancia-spin { animation: campo-aspas 12s linear infinite; }
+.estancia-swing { animation: campo-hamaca 2.8s ease-in-out infinite alternate; }
+.estancia-horse, .estancia-breath, .estancia-puppy, .estancia-cuida { animation: campo-respira 1.25s ease-in-out infinite alternate; }
+.estancia-fire1, .estancia-fire2, .estancia-fire3 { animation: campo-fuego 375ms steps(1) infinite; }
+.estancia-fire2 { animation-delay: -250ms; }
+.estancia-fire3 { animation-delay: -125ms; }
+.estancia-front, .estancia-side { animation: campo-veleta 6s steps(1) infinite; }
+.estancia-side { animation-name: campo-perfil; }
+@keyframes campo-nube { from { translate: -20% 0 } to { translate: 25% 0 } }
+@keyframes campo-aspas { to { rotate: 360deg } }
+@keyframes campo-hamaca { from { transform: skewX(-2deg) scaleY(.95) } to { transform: skewX(2deg) } }
+@keyframes campo-respira { to { scale: 1 1.015 } }
+@keyframes campo-fuego { 0% { opacity: 1 } 33.333% { opacity: 0 } }
+@keyframes campo-veleta { 0% { opacity: 1 } 83.333% { opacity: 0 } }
+@keyframes campo-perfil { 0% { opacity: 0 } 83.333% { opacity: 1 } }
+@media (prefers-reduced-motion: reduce) {
+  .estancia, .estancia > img { animation: none; }
+  .estancia--out, .estancia-side, .estancia-fire2, .estancia-fire3 { visibility: hidden; }
+}
+.jobthumb.jobthumb--whole { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.pbar__end .jobthumb--whole img { object-fit: contain; padding: 3px; }

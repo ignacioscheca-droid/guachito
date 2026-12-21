@@ -1,28 +1,11 @@
-// The road Paucho and the player walk together: three areas to build, one obra per day
-// of full energy, and a trip to the south between the second and the third (Royal Match
-// areas, Finch's day loop).
-//
-// Areas 1 and 2 are the final art (design/tools/import_area1.py, import_area2.py): one
-// scene per stage (each obra not built yet is a pile of its materials), in layers so it
-// can move: the sky, clouds drifting, the stage, the trees swaying, and the area's own
-// life (AreaLife). Each obra and its pile are also cut out for the build transition (the
-// pile shakes, dust, the obra pops up). Areas 4 to 6 too (import_areas456.py). Area 3
-// (Los corrales) still runs on stand-ins: a base image and a wooden sign per obra.
-
+import estancia from './estancia.json'
 import type { Spot } from './content'
 
 /** left, top, width in % of the art (top and height in % of its height). */
 export type Box = { left: number; top: number; width: number; height?: number }
 
-export type Piece =
-  /** A cut-out laid over the base: `box` in % of the square base (left, top, width). */
-  | { image: string; box: { left: number; top: number; width: number } }
-  /** A cut-out standing on the ground at `spot` (x = centre, y = feet, h = height, all %). */
-  | { image: string; spot: Spot }
-  /** No art yet: a sign at `spot` with the obra's emoji and name. */
-  | { sign: Spot }
-  /** Drawn in the area's stages: the obra and its pile cut out, for the build transition. */
-  | { obra: string; pile: string; box: Box }
+// Layered areas use the box as a tap target. Older stages also need a pile overlay.
+export type Piece = { obra: string; pile?: string; box: Box }
 
 export type Obra = {
   id: string
@@ -44,6 +27,8 @@ export type Area = {
   base: string
   /** Height / width of the art. */
   aspect: number
+  /** Independent sprites in paint order, with the stages in which each is visible. */
+  scene?: (typeof estancia)[number]
   /**
    * The art in layers: a cloudless sky (`skyHeight` % of the art), clouds crossing it, the
    * scene for each number of obras built (no sky, no trees), the trees on top.
@@ -67,44 +52,36 @@ export type Area = {
   hero: Spot
   dog: Spot
   /** Paucho's own thing to do here while he isn't building, and where (Área 1: cebar mate). */
-  act?: { kind: 'mate' | 'maiz'; spot: Spot } | { kind: 'pose'; image: string; aspect: number; spot: Spot }
+  act?: { kind: 'mate'; spot: Spot } | { kind: 'pose'; image: string; aspect: number; spot: Spot }
   /** Little things that move (see AreaLife). */
-  life?: 'casa' | 'galpon' | 'cocina' | 'laguna' | 'estacion'
+  life?: 'cocina' | 'laguna' | 'estacion'
   /** Paucho's line when the area opens. */
   intro: string
 }
 
-const HERO_H = 25.1
+// Preserve obra IDs and order for existing saves, voice conditions and the trip.
+function restoration(area: number, obra: number, sprite: string): Piece {
+  const [x, y, w, h] = estancia[area].hit[obra]
+  return {
+    obra: 'estancia/' + sprite,
+    box: { left: x / 1024 * 100, top: y / 1536 * 100, width: w / 1024 * 100, height: h / 1536 * 100 },
+  }
+}
 
 export const AREAS: Area[] = [
   {
     id: 'rancho',
     name: 'El rancho de Paucho',
-    base: 'area1_etapa0',
+    base: 'estancia/llegada1',
+    scene: estancia[0],
     aspect: 1.5,
-    layers: {
-      sky: 'area1_sky',
-      skyHeight: 27.34,
-      stages: ['area1_scene_0', 'area1_scene_1', 'area1_scene_2', 'area1_scene_3'],
-      clouds: [
-        { image: 'area1_cloud_1', top: 6, width: 32.23, seconds: 210 },
-        { image: 'area1_cloud_2', top: 3, width: 24.41, seconds: 170 },
-        { image: 'area1_cloud_3', top: 11, width: 16.6, seconds: 140 },
-      ],
-      trees: [
-        { image: 'area1_tree_l', box: { left: 0, top: 9.77, width: 18.65 } },
-        { image: 'area1_tree_r', box: { left: 83.01, top: 8.53, width: 16.99 } },
-      ],
-    },
-    skyTop: '#50a8fc',
-    ground: '#fba239',
+    skyTop: '#419ffc',
+    ground: '#baa266',
     cardsAt: 0.69,
-    focusY: 0.42,
-    hero: { x: 57.6, y: 62.8, h: 21 },
-    act: { kind: 'mate', spot: { x: 57.6, y: 62.6, h: 21.2 } },
-    dog: { x: 46, y: 64, h: 7.5 },
-    life: 'casa',
-    intro: 'Acá voy a hacer mi rancho. ¡Con tu ayuda, en tres días está!',
+    focusY: 0.4,
+    hero: { x: 55, y: 64.5, h: 21 },
+    dog: { x: 39, y: 65, h: 8 },
+    intro: 'Acá tomaba mate con mi abuelo. ¿Me ayudás a levantar el rancho de nuevo?',
     obras: [
       {
         id: 'casa',
@@ -112,126 +89,112 @@ export const AREAS: Area[] = [
         the: 'la casa',
         emoji: '🏠',
         steps: ['Paredes', 'Techo', 'Galería', 'Puerta'],
-        piece: { obra: 'area1_obra_casa', pile: 'area1_pila_casa', box: { left: 0, top: 4.04, width: 100, height: 47.4 } },
-        done: '¡Ya tengo casa! Gracias a vos.',
+        piece: restoration(0, 0, 'a1_casa1'),
+        done: '¡Volvimos a casa! Hasta la mecedora del abuelo quedó como antes.',
       },
       {
         id: 'fogon',
         name: 'El fogón',
         the: 'el fogón',
         emoji: '🔥',
-        steps: ['Piedras', 'Leña', 'Pava', 'Troncos'],
-        piece: { obra: 'area1_obra_fogon', pile: 'area1_pila_fogon', box: { left: 0, top: 46.81, width: 48.24, height: 18.68 } },
-        done: 'Ahora tenemos dónde tomar unos mates juntos.',
+        steps: ['Piedras', 'Leña', 'Parrilla', 'Pava'],
+        piece: restoration(0, 1, 'a1_fogon1'),
+        done: 'El abuelo cebaba el primer mate. Hoy te lo cebo yo.',
       },
       {
         id: 'aljibe',
-        name: 'El aljibe',
-        the: 'el aljibe',
-        emoji: '🪣',
-        steps: ['Piedras', 'Pozo', 'Roldana', 'Balde'],
-        piece: { obra: 'area1_obra_aljibe', pile: 'area1_pila_aljibe', box: { left: 62.11, top: 44.47, width: 37.89, height: 23.05 } },
-        done: 'Agua fresquita para el mate, todos los días.',
+        name: 'La hamaca',
+        the: 'la hamaca',
+        emoji: '🌳',
+        steps: ['Tabla', 'Lija', 'Sogas', 'Nudos'],
+        piece: restoration(0, 2, 'a1_hamaca1'),
+        done: '¡Mirá la hamaca que me hizo el abuelo! Todavía están mis marcas en el árbol.',
       },
     ],
   },
   {
     id: 'galpon',
-    name: 'El galpón',
-    base: 'area2_etapa0',
+    name: 'El taller del abuelo',
+    base: 'estancia/llegada2',
+    scene: estancia[1],
     aspect: 1.5,
-    layers: {
-      sky: 'area2_sky',
-      skyHeight: 28.65,
-      stages: ['area2_scene_0', 'area2_scene_1', 'area2_scene_2', 'area2_scene_3'],
-      clouds: [
-        { image: 'area2_cloud_1', top: 4, width: 32.23, seconds: 220 },
-        { image: 'area2_cloud_2', top: 9, width: 24.41, seconds: 180 },
-        { image: 'area2_cloud_3', top: 2, width: 16.6, seconds: 150 },
-      ],
-      trees: [
-        { image: 'area2_tree_l', box: { left: 0, top: 7.49, width: 21 } },
-        { image: 'area2_tree_r', box: { left: 81.05, top: 9.7, width: 18.95 } },
-      ],
-    },
-    skyTop: '#35a4fd',
-    ground: '#fca846',
+    skyTop: '#419ffc',
+    ground: '#83bb32',
     cardsAt: 0.69,
-    focusY: 0.38,
-    hero: { x: 44, y: 62.5, h: 21 },
-    act: { kind: 'maiz', spot: { x: 44, y: 62.5, h: 21 } },
-    dog: { x: 30, y: 63, h: 7.5 },
-    life: 'galpon',
-    intro: 'Detrás del rancho hay lugar para un galpón. ¿Arrancamos?',
+    focusY: 0.4,
+    hero: { x: 46, y: 64.5, h: 21 },
+    dog: { x: 30, y: 65, h: 8 },
+    intro: '¡Mirá quién se esconde en ese cajón! ¿Le hacemos una cucha?',
     obras: [
       {
         id: 'cucha',
         name: 'La cucha',
         the: 'la cucha',
-        emoji: '🛖',
+        emoji: '🐶',
         steps: ['Tablas', 'Techo', 'Mantita', 'Plato'],
-        piece: { obra: 'area2_obra_cucha', pile: 'area2_pila_cucha', box: { left: 1.46, top: 47.01, width: 31.74, height: 14.58 } },
-        done: '¡Mirá quién llegó! Un perrito encontró su cucha.',
+        piece: restoration(1, 0, 'a2_cucha1'),
+        done: '¡Ya se animó a salir! Parece que le gustó su casita.',
       },
       {
         id: 'galpon',
-        name: 'El galpón',
-        the: 'el galpón',
-        emoji: '🛠️',
-        steps: ['Paredes', 'Techo', 'Portones', 'Veleta'],
-        piece: { obra: 'area2_obra_galpon', pile: 'area2_pila_galpon', box: { left: 1.37, top: 5.86, width: 77.64, height: 49.28 } },
-        done: 'Ahora las herramientas tienen dónde dormir.',
+        name: 'El taller',
+        the: 'el taller',
+        emoji: '🔨',
+        steps: ['Paredes', 'Techo', 'Portones', 'Herramientas'],
+        piece: restoration(1, 1, 'a2_taller1'),
+        done: '¿Ves ese martillito? El abuelo me lo hizo para que trabajáramos juntos.',
       },
       {
         id: 'gallinero',
-        name: 'El gallinero',
-        the: 'el gallinero',
-        emoji: '🐔',
-        steps: ['Paredes', 'Nidos', 'Rampita', 'Gallinas'],
-        piece: { obra: 'area2_obra_gallinero', pile: 'area2_pila_gallinero', box: { left: 54.39, top: 40.04, width: 45.61, height: 22.72 } },
-        done: '¡Dos gallinas nuevas! Mañana hay huevos frescos.',
+        name: 'La camioneta',
+        the: 'la camioneta',
+        emoji: '🛻',
+        steps: ['Ruedas', 'Motor', 'Pintura', 'Faros'],
+        piece: restoration(1, 2, 'a2_camioneta1'),
+        done: '¡Arrancó la camioneta del abuelo! Y ya tengo copiloto.',
       },
     ],
   },
   {
     id: 'corrales',
-    name: 'Los corrales',
-    base: 'area3_0',
-    aspect: 1,
-    skyTop: '#7aa6dc',
-    ground: '#c08a48',
-    cardsAt: 0.95,
-    focusY: 0.6,
-    hero: { x: 50, y: 84, h: HERO_H },
-    dog: { x: 36, y: 85, h: 11.3 },
-    intro: 'Con la madera del sur hacemos los corrales. ¡Y Lucero va a tener su casa!',
+    name: 'El hogar de Lucero',
+    base: 'estancia/llegada3',
+    scene: estancia[2],
+    aspect: 1.5,
+    skyTop: '#419ffc',
+    ground: '#94bd2b',
+    cardsAt: 0.69,
+    focusY: 0.4,
+    hero: { x: 67, y: 64.5, h: 21 },
+    dog: { x: 8, y: 65.8, h: 7 },
+    intro: 'Lucero me trajo de vuelta del sur. Ahora nos toca cuidarlo. ¿Le hacemos un establo?',
     obras: [
       {
         id: 'corral',
-        name: 'El corral',
-        the: 'el corral',
+        name: 'El establo',
+        the: 'el establo',
         emoji: '🐴',
-        steps: ['Postes', 'Travesaños', 'Tranquera', 'Montura'],
-        piece: { sign: { x: 30, y: 60, h: 15 } },
-        done: 'Lucero ya tiene su corral. ¡Mirá cómo corre!',
+        steps: ['Postes', 'Techo', 'Puerta', 'Heno'],
+        piece: restoration(2, 0, 'a3_establo1'),
+        done: 'Ahora Lucero tiene dónde descansar después de tanto andar.',
       },
       {
         id: 'molino',
-        name: 'El molino',
-        the: 'el molino',
-        emoji: '💨',
-        steps: ['Torre', 'Aspas', 'Tanque', 'Caños'],
-        piece: { sign: { x: 74, y: 56, h: 15 } },
-        done: 'Con el molino no nos falta agua nunca más.',
+        name: 'El molino y el bebedero',
+        the: 'el molino con bebedero',
+        emoji: '💧',
+        steps: ['Torre', 'Aspas', 'Caños', 'Bebedero'],
+        piece: restoration(2, 1, 'a3_molino1'),
+        done: '¡Mirá cómo corre el agua! Ya podés tomar cuando quieras, Lucero.',
       },
       {
         id: 'bebedero',
-        name: 'El bebedero',
-        the: 'el bebedero',
-        emoji: '🪣',
-        steps: ['Tablas', 'Agua', 'Comedero', 'Fardos'],
-        piece: { sign: { x: 48, y: 68, h: 15 } },
-        done: 'Agua y pasto para Lucero. ¡Está chocho!',
+        name: 'El potrero',
+        the: 'el potrero',
+        emoji: '🍎',
+        steps: ['Desmalezar', 'Postes', 'Tranquera', 'Manzano'],
+        piece: restoration(2, 2, 'a3_tranquera'),
+        done: '¡Qué lindo verte correr, Lucero! Te guardé una manzana.',
       },
     ],
   },
@@ -262,7 +225,7 @@ export const AREAS: Area[] = [
     act: { kind: 'pose', image: 'paucho_pan', aspect: 1.017, spot: { x: 52, y: 62, h: 21 } },
     dog: { x: 34, y: 63, h: 7.5 },
     life: 'cocina',
-    intro: 'Con los corrales listos, nos merecemos una buena cocina. ¿Arrancamos por el horno?',
+    intro: 'Con Lucero en casa, nos merecemos una buena cocina. ¿Arrancamos por el horno?',
     obras: [
       {
         id: 'horno',
@@ -417,15 +380,15 @@ export function areaName(area: number, companion: string, the = false) {
   return the ? name.replace(/^(El|La|Los|Las) /, (a) => a.toLowerCase()) : name
 }
 
-/** The trip between El galpón and Los corrales. */
+/** The trip between the workshop and Lucero’s home. */
 export const TRIP = {
   id: 'sur',
   name: 'Viaje al sur',
   place: 'el sur',
   emoji: '🏔️',
   steps: ['Ensillar', 'Provisiones', 'Mate', 'Poncho'],
-  /** Why he goes, told when El galpón is done. */
-  reason: 'Para los corrales necesito postes de lenga, una madera dura que solo hay en el sur.',
+  /** Why he goes, told when the workshop is done. */
+  reason: 'Voy al sur con Lucero a buscar madera para su establo.',
   brings: 'postes de lenga',
   bringsEmoji: '🪵',
   coins: 50,
@@ -487,7 +450,7 @@ export function jobInfo(job: Job) {
 
 /**
  * Which area Home shows after `jobsDone` jobs, and how many of its obras stand. While the
- * trip is next or under way, El galpón stays on screen (finished); after it, Los corrales.
+ * trip is next or under way, the workshop stays on screen (finished); after it, Lucero’s home.
  */
 export function areaView(jobsDone: number) {
   let done = 0

@@ -14,7 +14,7 @@ const TYPICAL: Record<Var, string> = {
   perro: 'Tobías',
   habito: 'x'.repeat(HABIT_NAME_MAX),
   meta: LONGEST_META,
-  obra: 'el gallinero',
+  obra: 'la camioneta',
   area: 'el rancho de Paucho',
   hora: '17:40',
   dias: '100',
