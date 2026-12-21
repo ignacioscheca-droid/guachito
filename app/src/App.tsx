@@ -14,6 +14,7 @@ import { FullTalk } from './screens/FullTalk'
 import { Home } from './screens/Home'
 import { MapaTab, type MapaView } from './screens/MapaTab'
 import { Onboarding } from './screens/Onboarding'
+import { Intro, shouldPlayIntro } from './screens/Intro'
 import { PauchoTab } from './screens/PauchoTab'
 import { AreaDone, Reveal } from './screens/Reveal'
 import { Settings } from './screens/Settings'
@@ -82,6 +83,10 @@ export default function App() {
   const [testMenu, setTestMenu] = useState(false)
   const [settings, setSettings] = useState(false)
   const [replayOnboarding, setReplayOnboarding] = useState(false)
+  // the opening video, before the onboarding on the first open (docs/intro-animada.md):
+  // 'playing', then 'played' (the name screen comes next) or 'off' (it didn't play: mate scene)
+  const [intro, setIntro] = useState<'playing' | 'played' | 'off'>(() => (!getState().onboarded && shouldPlayIntro() ? 'playing' : 'off'))
+  const introDone = (played: boolean) => setIntro(played ? 'played' : 'off')
   const [replayStreak, setReplayStreak] = useState(false)
   const [replayArea, setReplayArea] = useState(false)
   const [replayRescue, setReplayRescue] = useState(false)
@@ -228,13 +233,17 @@ export default function App() {
   }
 
   let content
-  if (!s.onboarded) {
-    content = <Onboarding />
+  if ((!s.onboarded || replayOnboarding) && intro === 'playing') {
+    content = <Intro onDone={introDone} />
+  } else if (!s.onboarded) {
+    content = <Onboarding afterIntro={intro === 'played'} />
   } else if (replayOnboarding) {
     content = (
       <Onboarding
+        afterIntro={intro === 'played'}
         onPreviewDone={() => {
           setReplayOnboarding(false)
+          setIntro('off')
           arrive()
         }}
       />
@@ -388,7 +397,11 @@ export default function App() {
       {testMenu && (
         <TestMenu
           onClose={() => setTestMenu(false)}
-          onOnboarding={() => setReplayOnboarding(true)}
+          onOnboarding={() => {
+            // the replay opens with the intro too, seen or not
+            setIntro('playing')
+            setReplayOnboarding(true)
+          }}
           onAskPush={() => setAskPush(true)}
           onStreak={() => setReplayStreak(true)}
           onArea={() => setReplayArea(true)}

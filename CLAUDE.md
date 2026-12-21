@@ -278,6 +278,14 @@ C ceremonias, U interfaz, P ritmo, T técnica), each marked "Automático", "Juez
 - Ranch layout follows his reference image `rancho_completo_unlocked.png` (local only);
   `design/tools/ranch_preview.py` renders the layout for review.
 - Out of scope: weekly history view, offline caching, usage logging.
+- Intro animada (`app/src/screens/Intro.tsx`, spec `docs/intro-animada.md`, 2026-12-21): the 10 s
+  `public/video/intro.mp4` plays before the onboarding on the first open only (`gauchito.introSeen`
+  in localStorage, set once it starts playing). Muted autoplay; 🔇 unmutes, a tap anywhere else skips
+  ("Saltar" after 1 s). The music is held while it plays (`holdMusic` in sound.ts) and goes on from
+  where the video's soundtrack stopped. Played → the name screen fades in over `--intro-cream`
+  (#fef4de, the video's last frame as browsers decode it) and the mate scene is skipped. Not playing
+  within 1.5 s, an error, or prefers-reduced-motion → the onboarding as before (mate scene), unmarked.
+  "Ver el onboarding" in the test menu replays it too.
 - Onboarding (`app/src/screens/Onboarding.tsx`), shortened 2026-10-29 (owner's call after reviewing
   every flow): a mate scene replaces the welcome screen, and there is ONE mate.
   1) Gauchito ceba un mate y te mira (no text) · 2) "¡Hola! Soy el Gauchito ___" (the

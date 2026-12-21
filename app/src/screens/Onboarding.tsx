@@ -81,9 +81,15 @@ function Bubble({ children }: { children: ReactNode }) {
   )
 }
 
-/** `onPreviewDone`: replay from the test menu; the end goes back instead of saving anything. */
-export function Onboarding({ onPreviewDone }: { onPreviewDone?: () => void }) {
-  const [step, setStep] = useState<Step>('scene')
+/**
+ * `onPreviewDone`: replay from the test menu; the end goes back instead of saving anything.
+ * `afterIntro`: the opening video just played (Intro.tsx). It already did what the mate scene
+ * does, so the name screen comes up straight away, fading in over the video's last cream.
+ */
+export function Onboarding({ onPreviewDone, afterIntro }: { onPreviewDone?: () => void; afterIntro?: boolean }) {
+  const [step, setStep] = useState<Step>(afterIntro ? 'name' : 'scene')
+  // only the first screen fades in from the cream
+  const [fromIntro] = useState(afterIntro)
   const [companion, setCompanion] = useState(DEFAULT_NAME)
   const [player, setPlayer] = useState('')
   const [habits, setHabits] = useState<string[]>([])
@@ -137,7 +143,7 @@ export function Onboarding({ onPreviewDone }: { onPreviewDone?: () => void }) {
   }
 
   return (
-    <div className={`screen mi mi--${step}`}>
+    <div className={`screen mi mi--${step}${fromIntro && step === 'name' ? ' mi--from-intro' : ''}`}>
       <Talk step={step} companion={companion} player={player} />
 
       <div className="mi-sheet">
