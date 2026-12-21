@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { holdMusic } from '../game/sound'
 
 // The opening video (docs/intro-animada.md): 10 s, no words, before the onboarding and only
@@ -50,7 +50,9 @@ export function Intro({ onDone }: { onDone: (played: boolean) => void }) {
   const finished = useRef(false)
   const startedRef = useRef(false)
   const doneRef = useRef(onDone)
-  doneRef.current = onDone
+  useLayoutEffect(() => {
+    doneRef.current = onDone
+  })
 
   const finish = (played: boolean) => {
     if (finished.current) return
@@ -62,7 +64,9 @@ export function Intro({ onDone }: { onDone: (played: boolean) => void }) {
     doneRef.current(played)
   }
   const finishRef = useRef(finish)
-  finishRef.current = finish
+  useLayoutEffect(() => {
+    finishRef.current = finish
+  })
 
   // the music waits for the video; it is released when it ends (or if this goes away)
   useEffect(() => {
