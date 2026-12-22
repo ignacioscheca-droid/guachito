@@ -1,6 +1,5 @@
 # Builds the web app and publishes it to GitHub Pages on every push to main.
-# Gauchito 2 (branch areas) is built too and published beside the app at
-# /<repo>/areas/. After pushing that branch, run this workflow by hand.
+# Keep the original /areas/ PWA URL and scope on the same release as the root app.
 name: Deploy
 
 on:
@@ -33,16 +32,11 @@ jobs:
         working-directory: app
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
-      - name: Build Gauchito 2 (branch areas) into /areas/
-        run: |
-          if git ls-remote --exit-code --heads origin areas> /dev/null; then
-            git fetch --depth 1 origin areas
-            git worktree add ../areas FETCH_HEAD
-            cd ../areas/app
-            npm ci
-            BASE_PATH=/${{ github.event.repository.name }}/areas/ npm run build
-            cp -r dist "$GITHUB_WORKSPACE/app/dist/areas"
-          fi
+      - name: Build the same commit for existing /areas/ installations
+        working-directory: app
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/areas/
+        run: npm exec -- vite build --outDir dist/areas
       - uses: actions/upload-pages-artifact@v3
         with:
           path: app/dist
