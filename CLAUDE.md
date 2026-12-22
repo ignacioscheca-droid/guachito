@@ -231,6 +231,9 @@ C ceremonias, U interfaz, P ritmo, T técnica), each marked "Automático", "Juez
 
 ## Working with the owner
 
+- **Editor de Gauchito** (https://claude.ai/artifact/7rXwqykYcuKpaXBkJSfi9m): every flow with a tab, where he edits texts, removes
+  screens and leaves notes (its db: `textos`, `pantallas`). Apply them only when he asks, then rebuild it
+  (`design/mockups/onboarding_editor/README.md`, local only).
 - Write to him in Rioplatense Spanish (voseo). App copy is also voseo.
 - He tests on his iPhone; the app is installed from the Home Screen (PWA).
 - He judges by looking: after a visual change, check it at 390×844 and show it.
@@ -282,16 +285,15 @@ C ceremonias, U interfaz, P ritmo, T técnica), each marked "Automático", "Juez
   in localStorage, set once it starts playing). Muted autoplay; 🔇 unmutes, a tap anywhere else skips
   ("Saltar" after 1 s). The music is held while it plays (`holdMusic` in sound.ts) and goes on from
   where the video's soundtrack stopped. Played → the name screen fades in over `--intro-cream`
-  (#fef4de, the video's last frame as browsers decode it) and the mate scene is skipped. Not playing
-  within 1.5 s, an error, or prefers-reduced-motion → the onboarding as before (mate scene), unmarked.
+  (#fef4de, the video's last frame as browsers decode it) (it does without the fade if the video never played: error or prefers-reduced-motion).
   "Ver el onboarding" in the test menu replays it too.
 - Onboarding (`app/src/screens/Onboarding.tsx`), shortened 2026-10-29 (owner's call after reviewing
-  every flow): a mate scene replaces the welcome screen, and there is ONE mate.
-  1) Gauchito ceba un mate y te mira (no text) · 2) "¡Hola! Soy el Gauchito ___" (the
-  player names him) → "Soy tu compañero para cuidarte un poquito cada día. ¡Y cuando
-  vos te cuidás, a mí también me hace bien!" · 3) "¿Cómo te llamás?" · 4) the morning mate
-  (`StreakDay` in `DayOne.tsx`, with its `hint` prop: "¡Un gusto, {nombre}! Deslizá para arriba
-  y cebamos el primer mate"): cebarlo there IS streak day 1, so `finishOnboarding` already puts
+  every flow), and again 2026-12-22 from the owner's edits in the «Editor» artifact
+  (https://claude.ai/artifact/7rXwqykYcuKpaXBkJSfi9m): the mate scene and `FirstGift` are gone. There is ONE mate.
+  2) "¡Hola! Soy el Gauchito ___" (the
+  player names him) → "Soy tu compañero para mejorar
+  tus hábitos. ¿Nos ponemos a trabajar?" · 3) "¿Cómo te llamás?" · 4) the morning mate
+  (`StreakDay` in `DayOne.tsx`, with its `hint` prop: "¡Un gusto, {nombre}! Deslizá para arriba y empezamos"): cebarlo there IS streak day 1, so `finishOnboarding` already puts
   today in `mates` and the day-1 streak screen does not play again. Night → dawn as the yerba
   pours, Gauchito sips; test menu → "Ver la racha del día 1" replays it · 5) "Bueno, y ahora
   contame un poco de vos." → questionnaire (`src/screens/Questionnaire.tsx`, questions in
@@ -303,17 +305,18 @@ C ceremonias, U interfaz, P ritmo, T técnica), each marked "Automático", "Juez
   "Gauchito — Anotando en la libreta", https://claude.ai/code/artifact/5807fe3f-04b8-4d94-9e80-43c50d447058;
   originals in `escena_libreta/`, local only, imported by `design/tools/import_libreta.py`): he writes,
   looks and blinks on his own and reacts to each answer. Answers are saved as
-  `aboutYou` · 6) pick up to 3 habits from the grid · 7) "Armando tus metas…" (Finch 25,
-  with placeholder 5-star reviews instead of "45 million people", left as is on purpose) · 8) "El plan de
-  {nombre}" (`src/screens/PlanScreens.tsx`): 7 goals — «Levantarme de la cama» always first
+  `aboutYou` · 6) pick 1 to 3 habits from the grid: each opens a sheet with how many
+  times a day (`unit`: agua counts vasos) and which days (`HabitPlanFields`, shared with ✏️; starting points in
+  `firstPlan`), and so does one of your own; saved as `habitPlans` · 7) "Armando tus metas…" (Finch 25,
+  with placeholder 5-star reviews instead of "45 million people", left as is on purpose) · 8) "Tu plan" (`src/screens/PlanScreens.tsx`): 7 goals — «Levantarme de la cama» always first
   (`FIRST_HABIT_GIFT` in content.ts), the picked habits, the two calm ones if `calma` was chosen
-  (`calmPicks`: Respirar hondo 3 veces + Un mate tranqui; each shows "Para sentirte con más calma"),
+  (`calmPicks`: Respirar hondo 3 veces + Un rato sin pantallas; each shows "Para sentirte con más calma"),
   up to 2 goals the other answers point to, then Finch's basics (`buildPlan` in
   `aboutYou.ts`, goals in `STARTER_GOALS`). The plan becomes the daily habits (MAX_HABITS = 7).
-  He is called Paucho unless renamed · 9) `FirstGift`: Paucho says "¡Ya te levantaste, eso ya cuenta!"
-  — the first habit is a gift, and `finishOnboarding` ticks it (`actions.completeHabit`), so Home
+  He is called Paucho unless renamed · 9) the first habit is still a gift without its screen (the owner wants it for a tutorial
+  later): `finishOnboarding` ticks it (`actions.completeHabit`), so Home
   opens with its energy already in the bar · 10) `StreakGoal` (mockup R1 in design/mockups/ronda2):
-  Paucho asks "¿Cuántos días seguidos nos cebamos un mate?" over the casita lot, 7 / 14 / 30 days,
+  Paucho asks "¿Cuántos días seguidos nos tomamos un mate?" over the casita lot, 7 / 14 / 30 days,
   nothing preselected, «¡Me comprometo!» → `streakGoal` (the goal ladder is in "Racha" above).
   The old blue "¡Jueves genial!" Día 1 card is gone.
   Naming the dog comes later, not in onboarding. Art brief: Claude Doc "Gauchito — Escena del mate (onboarding)"
@@ -322,10 +325,8 @@ C ceremonias, U interfaz, P ritmo, T técnica), each marked "Automático", "Juez
   The 25 poses arrived 2026-10-08 in `escena_mate/` (local only): A = plano general
   1024×1536 (cebando, sorbo, "ahh", te mira), B = plano medio 1254×1254 with
   `_cerrada`/`_abierta` (+ `_parpadeo` for b2/b3); variants are pixel-aligned.
-  `design/tools/import_mate_scene.py` cleans the halos of A2·1, A3, A4. A2·3 keeps a
-  smoky halo, so the scene plays A1 in its place. A5 (te mira) was redone clean on
-  2026-10-08; if any A pose changes, the shared crop can change too: re-check the
-  `steam` points in `SCENE` and the `.mi-scene__guy` aspect ratio.
+  `design/tools/import_mate_scene.py` cleans the halos. The A poses no longer play in the onboarding (the scene
+  was removed 2026-12-22); the B ones are `Medio` and `PauchoTalk`.
 
 ## Art
 
@@ -345,7 +346,7 @@ C ceremonias, U interfaz, P ritmo, T técnica), each marked "Automático", "Juez
 - Before calling work done: `cd app && npm run verify` (tsc -b, lint, tests, build; fails on any failure).
 - `cd app && npx tsc -b && npm run build`
 - Hidden test menu: tap the Home greeting 5 times, or open with `?test`. "Ver el onboarding"
-  replays the mate scene without saving anything.
+  replays it without saving anything.
 - Tests (`npm test`, Vitest, TZ pinned to Europe/Madrid): `src/game/rules.test.ts` (the rules), `simulation.test.ts`
   (seeded players over 60 days + the pacing report, tunable ranges at its top), `errorLog.test.ts`. The game reads
   time only through `src/game/clock.ts` (`now()`; tests move it with `setClock`).

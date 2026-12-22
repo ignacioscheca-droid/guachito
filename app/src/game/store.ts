@@ -112,6 +112,12 @@ export type HabitPlan = {
 export type Moment = 'morning' | 'any' | 'night'
 export const MAX_TIMES = 10
 export const DEFAULT_PLAN: HabitPlan = { times: 1, when: { kind: 'daily' }, moment: 'any' }
+/** Where picking one of these in the onboarding starts from; the person changes it right there. */
+const FIRST_PLANS: Record<string, HabitPlan> = {
+  agua: { ...DEFAULT_PLAN, times: 4 },
+  ejercicio: { ...DEFAULT_PLAN, when: { kind: 'week', times: 3 } },
+}
+export const firstPlan = (id: string) => FIRST_PLANS[id] ?? DEFAULT_PLAN
 
 /**
  * What the morning found: missed days a termo covered, or a streak gone cold that today's
@@ -419,7 +425,7 @@ export const PAUCHO_TAB_DAYS = 3
 // ---- actions ----------------------------------------------------------
 
 export const actions = {
-  finishOnboarding(o: { name: string; playerName: string; habits: string[]; aboutYou: AboutYou; streakGoal: number }) {
+  finishOnboarding(o: { name: string; playerName: string; habits: string[]; aboutYou: AboutYou; streakGoal: number; habitPlans?: Record<string, HabitPlan> }) {
     set({ ...state, ...o, onboarded: true, name: o.name.trim() || 'Paucho', playerName: o.playerName.trim(), mates: [todayKey()] })
     // the first habit is a gift: already done on day 1, so the bar starts with its energy
     if (o.habits.includes(FIRST_HABIT_GIFT)) actions.completeHabit(FIRST_HABIT_GIFT)

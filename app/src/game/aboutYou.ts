@@ -40,7 +40,7 @@ export const QUESTIONS: Question[] = [
     subtitle: 'Elegí todo lo que quieras.',
     multi: true,
     options: [
-      { id: 'familia', emoji: '🏡', label: 'Pasar más tiempo con los míos' },
+      { id: 'familia', emoji: '🏡', label: 'Pasar más tiempo en familia' },
       { id: 'vinculos', emoji: '🤝', label: 'Conectar más con la gente' },
       { id: 'foco', emoji: '🎯', label: 'Ganar foco y productividad' },
       { id: 'rutina', emoji: '🌱', label: 'Armar y sostener una rutina' },
@@ -68,7 +68,7 @@ export const QUESTIONS: Question[] = [
     options: [
       { id: 'mucho', emoji: '🏃', label: 'Estoy en movimiento casi todo el día' },
       { id: 'mezcla', emoji: '🚶', label: 'Combino ratos sin moverme con algo de movimiento' },
-      { id: 'poco', emoji: '🪑', label: 'Me muevo poco y quiero moverme más' },
+      { id: 'poco', emoji: '🪑', label: 'Poco y quiero moverme más' },
     ],
   },
   {
@@ -112,8 +112,8 @@ export function calmPicks(picked: string[], a: AboutYou): string[] {
 }
 
 /**
- * The starter plan: the first goal, which is a gift (FIRST_HABIT_GIFT: it comes already
- * done), the habits you picked, the calm ones, goals your answers point to, then Finch's,
+ * The starter plan: the first goal (FIRST_HABIT_GIFT: it comes already done),
+ * the habits you picked, the calm ones, goals your answers point to, then Finch's,
  * up to PLAN_SIZE in all.
  */
 export function buildPlan(picked: string[], a: AboutYou, size: number): string[] {

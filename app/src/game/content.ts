@@ -10,21 +10,23 @@ export type HabitDef = {
   icon?: string
   /** ...or an emoji for habits the player creates. */
   emoji?: string
+  /** What each time of the day is («4 vasos»); «vez / veces» without it. */
+  unit?: [string, string]
 }
 
 export const HABITS: HabitDef[] = [
-  { id: 'agua', name: 'Tomar 8 vasos de agua', icon: 'habit_agua' },
-  { id: 'ejercicio', name: 'Hacer 20 min de ejercicio', icon: 'habit_ejercicio' },
+  { id: 'agua', name: 'Tomar más agua', icon: 'habit_agua', unit: ['vaso', 'vasos'] },
+  { id: 'ejercicio', name: 'Hacer ejercicio', icon: 'habit_ejercicio' },
   { id: 'fruta', name: 'Comer una fruta', icon: 'habit_fruta' },
-  { id: 'dormir', name: 'Acostarme antes de las 23:30', icon: 'habit_dormir' },
-  { id: 'meditar', name: 'Meditar 5 minutos', icon: 'habit_meditar' },
+  { id: 'dormir', name: 'Acostarme temprano', icon: 'habit_dormir' },
+  { id: 'meditar', name: 'Meditar', icon: 'habit_meditar' },
   { id: 'foco', name: 'Una hora de trabajo sin distracciones', icon: 'habit_foco' },
-  { id: 'leer', name: 'Leer 10 páginas', icon: 'habit_leer' },
-  { id: 'mate', name: 'Un mate tranqui, sin pantallas', icon: 'habit_mate' },
+  { id: 'leer', name: 'Leer', icon: 'habit_leer' },
+  { id: 'mate', name: 'Un rato sin pantallas', icon: 'habit_mate' },
   { id: 'plantas', name: 'Regar las plantas', icon: 'habit_plantas' },
   { id: 'sol', name: 'Salir al sol 10 minutos', icon: 'habit_sol' },
   { id: 'cocinar', name: 'Cocinar algo casero', icon: 'habit_cocinar' },
-  { id: 'pantallas', name: 'Apagar pantallas a las 23', icon: 'habit_pantallas' },
+  { id: 'pantallas', name: 'Apagar pantallas temprano', icon: 'habit_pantallas' },
 ]
 
 /**
@@ -48,7 +50,7 @@ export const STARTER_GOALS: HabitDef[] = [
   { id: 'pendiente', name: 'Hacer una cosa que vengo postergando', emoji: '✅' },
 ]
 
-/** The plan's first goal is a gift: it comes already done on day 1 (energy included). */
+/** The plan's first goal comes already done on day 1 (energy included); a tutorial will be built on it. */
 export const FIRST_HABIT_GIFT = 'levantarme'
 
 /** Emojis offered when creating your own habit. */

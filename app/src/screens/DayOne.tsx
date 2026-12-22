@@ -91,7 +91,7 @@ function streakLine(days: number, first: boolean, goal: number | null, termo: nu
   if (rescue > 0) return `¡Este mate va de arranque! Hacé ${RESCUE_HABITS} hábitos hoy y recuperamos ${rescue === 1 ? 'el día' : `los ${rescue} días`}.`
   if (termo > 0)
     return termo === 1 ? 'Ayer no viniste, pero el termo mantuvo el agua caliente. ¡Seguimos!' : `Estos ${termo} días no viniste, pero los termos mantuvieron el agua caliente. ¡Seguimos!`
-  if (days === 1) return first ? '¡Primer mate de la racha! Volvé mañana y nos cebamos otro.' : say('racha_nueva')
+  if (days === 1) return first ? '¡Primer mate de la racha! Volvé mañana y hacemos otro.' : say('racha_nueva')
   if (goal && days >= goal) return `¡${days} mates seguidos! Llegamos a tu meta.`
   if (goal && Math.random() < 0.5) return `¡${days} mates seguidos! ${goal - days === 1 ? 'Falta uno' : `Faltan ${goal - days}`} para tu meta.`
   return say('racha', { dias: days })

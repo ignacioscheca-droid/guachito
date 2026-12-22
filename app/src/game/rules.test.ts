@@ -25,6 +25,7 @@ import {
   habitsToday,
   keptDays,
   MAX_TIMES,
+  planOf,
   mateDue,
   nextGoal,
   RESCUE_HABITS,
@@ -433,6 +434,16 @@ describe('habit plans: times a day, some days, N a week', () => {
     // a fourth time does not exist
     expect(actions.completeHabit('agua')).toMatchObject({ energy: 0, coins: 0 })
     expect(timesDone(s(), 'agua')).toBe(3)
+  })
+  it('the onboarding saves how many times and which days', () => {
+    actions.debugReset()
+    const habitPlans = { agua: { ...DEFAULT_PLAN, times: 4 } }
+    actions.finishOnboarding({ name: 'Paucho', playerName: 'Test', habits: ['levantarme', 'agua', 'leer'], aboutYou: {}, streakGoal: 7, habitPlans })
+    expect(planOf(s(), 'agua').times).toBe(4)
+    expect(planOf(s(), 'leer')).toEqual(DEFAULT_PLAN)
+    expect(finished(s(), 'levantarme')).toBe(true)
+    actions.completeHabit('agua')
+    expect(finished(s(), 'agua')).toBe(false)
   })
   it('times are kept between 1 and MAX_TIMES', () => {
     actions.setPlan('agua', { ...DEFAULT_PLAN, times: 99 })

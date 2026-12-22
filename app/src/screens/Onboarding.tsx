@@ -4,40 +4,23 @@ import { BLINKS, Medio, MEDIO } from '../components/Medio'
 import { Button } from '../components/ui'
 import { buildPlan, calmPicks, CALM_NOTE, type AboutYou } from '../game/aboutYou'
 import { art, HABITS_TO_PICK, PLAN_SIZE } from '../game/content'
-import { actions } from '../game/store'
+import { actions, type HabitPlan } from '../game/store'
 import { StreakDay } from './DayOne'
-import { FirstGift, Generating, StarterPlan, StreakGoal } from './PlanScreens'
+import { Generating, StarterPlan, StreakGoal } from './PlanScreens'
 import { Questionnaire } from './Questionnaire'
 
-// First open: Gauchito se ceba un mate, te mira y charla con vos (see CLAUDE.md). In this
-// build it happens at the old family home.
+// First open, after the video (Intro.tsx): Gauchito te charla in front of the old family home (see CLAUDE.md).
 // The only mate is the streak's: you cebás it ('mate'), and that is day 1 of the streak.
 type TalkStep = 'name' | 'purpose' | 'player' | 'about' | 'habits'
-type Step = 'scene' | TalkStep | 'mate' | 'quiz' | 'generating' | 'plan' | 'gift' | 'goal'
+type Step = TalkStep | 'mate' | 'quiz' | 'generating' | 'plan' | 'goal'
 
-/**
- * The opening, frame by frame. `steam` = the yerba, in % of the frame.
- * After pouring he goes back to A1: A2·3 says the same but has a smoky halo baked in.
- */
-const SCENE: { pose: string; ms: number; steam?: [number, number] }[] = [
-  { pose: 'a1_base', ms: 1100, steam: [79, 43.7] },
-  { pose: 'a2_cebando_1', ms: 450 },
-  { pose: 'a2_cebando_2', ms: 1300 },
-  { pose: 'a1_base', ms: 500, steam: [79, 43.7] },
-  { pose: 'a3_sorbo', ms: 1300 },
-  { pose: 'a4_ahh', ms: 1100, steam: [78, 45.3] },
-  { pose: 'a5_te_mira', ms: 1400, steam: [79, 43.7] },
-]
-const SCENE_POSES = [...new Set(SCENE.map((f) => f.pose))]
-
-const PURPOSE = 'Soy tu compañero para cuidarte un poquito cada día. ¡Y cuando vos te cuidás, a mí también me hace bien!'
+const PURPOSE = 'Soy tu compañero para mejorar tus hábitos. ¿Nos ponemos a trabajar?'
 /** He is Paucho unless you call him something else. */
 const DEFAULT_NAME = 'Paucho'
 const GAUCHO_NAMES = ['Paucho', 'Tito', 'Chacho', 'Lalo', 'Cholo', 'Beto', 'Nino', 'Coco', 'Toto', 'Rulo', 'Fermín', 'Ramón']
 
 function preload() {
   const names = [
-    ...SCENE_POSES.map((p) => `mate_${p}`),
     ...MEDIO.flatMap((p) => [`mate_${p}_cerrada`, `mate_${p}_abierta`]),
     ...[...BLINKS].map((p) => `mate_${p}_parpadeo`),
   ]
@@ -83,29 +66,28 @@ function Bubble({ children }: { children: ReactNode }) {
 
 /**
  * `onPreviewDone`: replay from the test menu; the end goes back instead of saving anything.
- * `afterIntro`: the opening video just played (Intro.tsx). It already did what the mate scene
- * does, so the name screen comes up straight away, fading in over the video's last cream.
+ * `afterIntro`: the opening video just played (Intro.tsx), so the name screen fades in over its last cream.
  */
 export function Onboarding({ onPreviewDone, afterIntro }: { onPreviewDone?: () => void; afterIntro?: boolean }) {
-  const [step, setStep] = useState<Step>(afterIntro ? 'name' : 'scene')
+  const [step, setStep] = useState<Step>('name')
   // only the first screen fades in from the cream
   const [fromIntro] = useState(afterIntro)
   const [companion, setCompanion] = useState(DEFAULT_NAME)
   const [player, setPlayer] = useState('')
   const [habits, setHabits] = useState<string[]>([])
+  // how many times and which days, for each habit picked
+  const [habitPlans, setHabitPlans] = useState<Record<string, HabitPlan>>({})
   const [answers, setAnswers] = useState<AboutYou>({})
   const [plan, setPlan] = useState<string[]>([])
 
   useEffect(preload, [])
-  // Stable, because Scene, Talk and Generating time their exit from them: a new function on
+  // Stable, because Generating times its exit from it: a new function on
   // every render (Home's clock re-renders us four times a second while Paucho works) would
   // restart their timers forever and leave the screen blank.
-  const toName = useCallback(() => setStep('name'), [])
   const toPlan = useCallback(() => setStep('plan'), [])
 
-  if (step === 'scene') return <Scene onDone={toName} />
   if (step === 'mate') {
-    return <StreakDay hint={`¡Un gusto, ${player.trim()}! Deslizá para arriba y cebamos el primer mate`} onNext={() => setStep('about')} />
+    return <StreakDay hint={`¡Un gusto, ${player.trim()}! Deslizá para arriba y empezamos`} onNext={() => setStep('about')} />
   }
   if (step === 'quiz') {
     return (
@@ -123,20 +105,20 @@ export function Onboarding({ onPreviewDone, afterIntro }: { onPreviewDone?: () =
         companion={him}
         plan={built}
         notes={notes}
+        habitPlans={habitPlans}
         onAccept={() => {
           setPlan(built)
-          setStep('gift')
+          setStep('goal')
         }}
       />
     )
   }
-  if (step === 'gift') return <FirstGift player={player} companion={him} onNext={() => setStep('goal')} />
   if (step === 'goal') {
     return (
       <StreakGoal
         player={player}
         onCommit={(streakGoal) =>
-          onPreviewDone ? onPreviewDone() : actions.finishOnboarding({ name: companion, playerName: player, habits: plan, aboutYou: answers, streakGoal })
+          onPreviewDone ? onPreviewDone() : actions.finishOnboarding({ name: companion, playerName: player, habits: plan, aboutYou: answers, streakGoal, habitPlans: Object.fromEntries(Object.entries(habitPlans).filter(([id]) => plan.includes(id))) })
         }
       />
     )
@@ -203,9 +185,17 @@ export function Onboarding({ onPreviewDone, afterIntro }: { onPreviewDone?: () =
         {step === 'habits' && (
           <>
             <div className="mi-habits">
-              <HabitPicker picked={habits} onChange={setHabits} max={HABITS_TO_PICK} />
+              <HabitPicker
+                picked={habits}
+                onChange={setHabits}
+                max={HABITS_TO_PICK}
+                plans={habitPlans}
+                onPlan={(id, plan) => setHabitPlans((all) => ({ ...all, [id]: plan }))}
+              />
             </div>
-            <Button onClick={() => setStep('generating')}>{habits.length === 0 ? 'Seguir sin elegir' : 'Armar mi plan'}</Button>
+            <Button disabled={habits.length === 0} onClick={() => setStep('generating')}>
+              Armar mi plan
+            </Button>
           </>
         )}
       </div>
@@ -257,44 +247,5 @@ function Talk({
         {step === 'name' && done && <span className="mi-blank">{companion.trim() || ' '.repeat(12)}</span>}
       </Bubble>
     </>
-  )
-}
-
-/** The opening, without words: he ceba, sips, says "ahh" and looks at you. Tap to skip. */
-function Scene({ onDone }: { onDone: () => void }) {
-  const [i, setI] = useState(0)
-  const [leaving, setLeaving] = useState(false)
-
-  useEffect(() => {
-    if (leaving) return
-    const last = i >= SCENE.length - 1
-    const t = window.setTimeout(() => (last ? setLeaving(true) : setI(i + 1)), SCENE[i].ms)
-    return () => clearTimeout(t)
-  }, [i, leaving])
-
-  useEffect(() => {
-    if (!leaving) return
-    const t = window.setTimeout(onDone, 450)
-    return () => clearTimeout(t)
-  }, [leaving, onDone])
-
-  const frame = SCENE[i]
-  return (
-    <div className={`screen mi-scene${leaving ? ' mi-scene--leaving' : ''}`} onClick={() => setLeaving(true)}>
-      <img className="mi-scene__bg" src={art('estancia/llegada1')} alt="" />
-      <div className="mi-scene__guy">
-        {SCENE_POSES.map((p) => (
-          <img key={p} src={art(`mate_${p}`)} alt="" style={{ opacity: p === frame.pose ? 1 : 0 }} draggable={false} />
-        ))}
-        {frame.steam && (
-          <div className="mi-steam" style={{ left: `${frame.steam[0]}%`, top: `${frame.steam[1]}%` }} aria-hidden>
-            <i />
-            <i />
-            <i />
-          </div>
-        )}
-      </div>
-      <small className="mi-skip">Tocá para seguir</small>
-    </div>
   )
 }

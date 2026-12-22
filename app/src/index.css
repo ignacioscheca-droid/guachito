@@ -1622,19 +1622,40 @@ img {
   font-weight: 700;
   line-height: 1;
 }
-.newhabit {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.newhabit h2,
 .edithabits h2,
 .settings h2 {
   font-size: 24px;
   font-weight: 900;
 }
+.newhabit__name {
+  display: flex;
+  gap: 8px;
+}
+.newhabit__name .field {
+  flex: 1;
+  min-width: 0;
+}
 .newhabit__emoji {
+  position: relative;
+  flex: none;
+  width: 56px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
   font-size: 26px;
+}
+.newhabit__emoji i {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  font-size: 15px;
+  font-style: normal;
+}
+.pick__plan {
+  margin-top: -4px;
+  color: var(--brown);
+  font-size: 12px;
+  font-weight: 800;
 }
 .emojis {
   display: grid;
@@ -1962,11 +1983,6 @@ img {
 
 /* ---------- onboarding: escena del mate ---------- */
 
-.mi-scene {
-  background: #c9e3f4;
-  cursor: pointer;
-}
-.mi-scene__bg,
 .mi-bg {
   position: absolute;
   inset: 0;
@@ -1975,61 +1991,6 @@ img {
   object-fit: cover;
   object-position: 50% 100%;
 }
-.mi-scene__guy {
-  position: absolute;
-  left: 50%;
-  bottom: 7%;
-  width: min(72.5%, 335px);
-  aspect-ratio: 640 / 990;
-  translate: -50% 0;
-  animation: breathe-guy 2.6s ease-in-out infinite;
-  transform-origin: 50% 100%;
-}
-.mi-scene__guy img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 10px 8px rgba(70, 40, 15, 0.25));
-}
-.mi-scene--leaving {
-  animation: mi-zoom-out 0.45s ease-in forwards;
-}
-.mi-skip {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(var(--safe-bottom) + 18px);
-  text-align: center;
-  font-size: 13px;
-  font-weight: 800;
-  color: rgba(60, 40, 25, 0.55);
-}
-.mi-steam {
-  position: absolute;
-  width: 0;
-  height: 0;
-}
-.mi-steam i {
-  position: absolute;
-  left: -8px;
-  bottom: 0;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.75);
-  filter: blur(4px);
-  animation: steam 2.2s ease-out infinite;
-}
-.mi-steam i:nth-child(2) {
-  animation-delay: 0.7s;
-  left: -2px;
-}
-.mi-steam i:nth-child(3) {
-  animation-delay: 1.4s;
-  left: -12px;
-}
-
 .mi {
   display: flex;
   flex-direction: column;
@@ -2171,15 +2132,6 @@ img {
   padding: 6px 8px 8px;
 }
 
-@keyframes breathe-guy {
-  0%,
-  100% {
-    transform: scale(1, 1);
-  }
-  50% {
-    transform: scale(1.008, 1.018);
-  }
-}
 @keyframes steam {
   0% {
     transform: translateY(0) scale(0.5);
@@ -2199,12 +2151,6 @@ img {
   }
   100% {
     transform: none;
-  }
-}
-@keyframes mi-zoom-out {
-  to {
-    transform: scale(1.25);
-    opacity: 0;
   }
 }
 
@@ -3028,11 +2974,12 @@ img {
 .sk-hint {
   position: absolute;
   left: 50%;
-  top: 102%;
-  width: 280px;
-  margin: 0 0 0 -140px;
+  /* low on the screen, where the thumb starts the swipe */
+  top: calc(102% + 12dvh);
+  width: 330px;
+  margin: 0 0 0 -165px;
   color: var(--cream);
-  font-size: 17px;
+  font-size: 24px;
   font-weight: 800;
   line-height: 1.3;
 }
@@ -5985,11 +5932,6 @@ img.apiece[style*='bottom'] {
     transform: scale(0.2) rotate(90deg);
   }
 }
-/* the mate scene's background fills the screen (a tall stage-0 art now) */
-.mi-scene__bg {
-  height: 100dvh;
-}
-
 /* ---------- Área 2 alive: clothes, veleta, hens; Paucho throwing maize ---------- */
 
 .aropa {
@@ -7474,12 +7416,12 @@ img.apiece[style*='bottom'] {
 }
 .seg button {
   flex: 1;
-  min-height: 40px;
+  min-height: 44px;
   padding: 4px 6px;
   border-radius: 12px;
   font-size: 13px;
   font-weight: 900;
-  color: var(--muted);
+  color: var(--brown);
 }
 .seg button.on {
   background: var(--surface);
@@ -7513,7 +7455,7 @@ img.apiece[style*='bottom'] {
 }
 .stepper span {
   font-weight: 800;
-  color: var(--muted);
+  color: var(--brown);
 }
 
 /* ---- a habit's plan ---- */
@@ -7522,6 +7464,9 @@ img.apiece[style*='bottom'] {
   flex-direction: column;
   gap: 10px;
   overflow-y: auto;
+  /* room for the button's ledge and shadow, which the scroll would cut */
+  margin: 0 -20px;
+  padding: 0 20px 10px;
 }
 .habitplan__label {
   margin-top: 4px;
@@ -7533,23 +7478,23 @@ img.apiece[style*='bottom'] {
   margin-top: -4px;
   font-size: 13px;
   font-weight: 700;
-  color: var(--muted);
+  color: var(--brown);
 }
 .habitplan__days {
   display: flex;
   justify-content: space-between;
 }
 .habitplan__days button {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: var(--icon-well);
   font-weight: 900;
-  color: var(--muted);
+  color: var(--brown);
 }
 .habitplan__days button.on {
   background: var(--gold);
-  color: var(--surface);
+  color: var(--ink);
   box-shadow: 0 3px 0 var(--gold-deep);
 }
 .habitplan .btn {
@@ -7557,10 +7502,11 @@ img.apiece[style*='bottom'] {
 }
 .habitplan__remove {
   align-self: center;
-  padding: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
   font-size: 14px;
   font-weight: 800;
-  color: var(--red);
+  color: var(--earth);
 }
 /* while Paucho talks up close the tab bar waits (Home's talks sit inside the tab's layer, under it) */
 .app:has(.ptalk) .nav,
