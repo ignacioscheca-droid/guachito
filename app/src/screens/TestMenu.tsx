@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { resetIntro } from './Intro'
 import { logNote } from '../game/errorLog'
 import { nextJob, actions, todayKey, useGame } from '../game/store'
 import { jobInfo } from '../game/journey'
@@ -8,6 +9,8 @@ import { demoAcceptMine, demoFriendMate, demoIncomingInvite, setDemo, useDuo } f
 /** Playtest helpers. Open by tapping the Home greeting 5 times, or with ?test in the URL. */
 export function TestMenu({
   onClose,
+  onIntro,
+  onReset,
   onOnboarding,
   onAskPush,
   onStreak,
@@ -16,6 +19,8 @@ export function TestMenu({
   onGreet,
 }: {
   onClose: () => void
+  onIntro: () => void
+  onReset: () => void
   onOnboarding: () => void
   onAskPush: () => void
   onStreak: () => void
@@ -55,6 +60,7 @@ export function TestMenu({
         <button onClick={run(actions.debugSkipJob)}>Saltar a la obra terminada</button>
         <button onClick={run(actions.debugCoins)}>+100 herraduras</button>
         <button onClick={run(actions.debugPremium)}>Gauchito Premium: {s.premium ? 'sí (sacarlo)' : 'no (activarlo)'}</button>
+        <button onClick={run(onIntro)}>Ver la intro (10 s)</button>
         <button onClick={run(onOnboarding)}>Ver el onboarding (no borra nada)</button>
         <button onClick={run(onStreak)}>Ver la racha del día 1</button>
         <button onClick={run(onArea)}>Ver «¡Área completada!» (no suma nada)</button>
@@ -101,6 +107,8 @@ export function TestMenu({
             if (confirm('¿Borrar todo y empezar de cero?')) {
               actions.debugReset()
               resetVoice()
+              resetIntro()
+              onReset()
             }
           })}
         >

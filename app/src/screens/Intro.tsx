@@ -5,11 +5,10 @@ import { holdMusic } from '../game/sound'
 // on the first open. Gauchito rides into his campito, looks at the photo with his abuelo,
 // smiles, and it dissolves to cream; the onboarding's name screen comes up on that same cream
 // (--intro-cream), so the cut can't be seen. Muted by default (iPhone won't autoplay sound):
-// the 🔇 button unmutes it, a tap anywhere else skips it. If it can't play, or isn't playing
-// within ~1.5 s, the onboarding opens as before, with the mate scene, and nothing is marked.
+// A slow or blocked autoplay offers a user gesture instead of silently dropping the intro.
 
 const SEEN_KEY = 'gauchito.introSeen'
-const START_TIMEOUT_MS = 1500
+const START_HINT_MS = 1500
 const STALL_MS = 2500
 const SKIP_AFTER_MS = 1000
 const FADE_MS = 350
@@ -21,6 +20,14 @@ function seen() {
     return localStorage.getItem(SEEN_KEY) === '1'
   } catch {
     return false
+  }
+}
+
+export function resetIntro() {
+  try {
+    localStorage.removeItem(SEEN_KEY)
+  } catch {
+    // Storage unavailable.
   }
 }
 
@@ -41,6 +48,7 @@ export function shouldPlayIntro() {
 /** `played`: it got to play (to the end, or skipped by a tap); false if it never started. */
 export function Intro({ onDone }: { onDone: (played: boolean) => void }) {
   const video = useRef<HTMLVideoElement>(null)
+  const [needsTap, setNeedsTap] = useState(false)
   const [started, setStarted] = useState(false)
   const [muted, setMuted] = useState(true)
   const [skippable, setSkippable] = useState(false)
@@ -76,16 +84,21 @@ export function Intro({ onDone }: { onDone: (played: boolean) => void }) {
     }
   }, [])
 
-  // muted autoplay; if it can't start, or takes too long, straight to the onboarding
+  // The first request can still be buffering when the hint appears.
   useEffect(() => {
     const v = video.current
     if (!v) return
+    let active = true
+    const prompt = () => {
+      if (active && !startedRef.current && !finished.current) setNeedsTap(true)
+    }
     v.muted = true
-    const t = window.setTimeout(() => {
-      if (!startedRef.current) finishRef.current(false)
-    }, START_TIMEOUT_MS)
-    v.play().catch(() => finishRef.current(false))
-    return () => clearTimeout(t)
+    const t = window.setTimeout(prompt, START_HINT_MS)
+    v.play().catch(prompt)
+    return () => {
+      active = false
+      clearTimeout(t)
+    }
   }, [])
 
   // a video that stops loading halfway doesn't keep you waiting
@@ -106,7 +119,10 @@ export function Intro({ onDone }: { onDone: (played: boolean) => void }) {
   }, [leaving])
 
   const skip = () => {
-    if (!startedRef.current) return finish(false)
+    if (!startedRef.current) {
+      markSeen()
+      return finish(false)
+    }
     setLeaving(true)
   }
 
@@ -123,6 +139,7 @@ export function Intro({ onDone }: { onDone: (played: boolean) => void }) {
         disablePictureInPicture
         aria-label="Intro: Gauchito llega a su campito"
         onPlaying={() => {
+          if (finished.current) return
           clearStall()
           if (startedRef.current) return
           startedRef.current = true
@@ -142,6 +159,18 @@ export function Intro({ onDone }: { onDone: (played: boolean) => void }) {
         onEnded={() => finish(true)}
         onError={() => finish(startedRef.current)}
       />
+      {!started && needsTap && (
+        <div className="opening__prompt">
+          <button type="button" className="btn btn--primary" onClick={(e) => {
+            e.stopPropagation()
+            const v = video.current
+            if (v) void v.play().catch(() => {
+              if (!startedRef.current) finish(false)
+            })
+          }}>Ver la intro</button>
+          <button type="button" className="btn btn--light">Saltar</button>
+        </div>
+      )}
       {started && (
         <button
           type="button"

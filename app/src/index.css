@@ -1903,6 +1903,15 @@ img {
 .opening--leaving .opening__video {
   opacity: 0;
 }
+.opening__prompt {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(80%, 280px);
+  display: grid;
+  gap: 14px;
+}
 .opening__sound {
   position: absolute;
   top: calc(var(--safe-top) + 14px);

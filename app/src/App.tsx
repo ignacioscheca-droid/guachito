@@ -85,7 +85,7 @@ export default function App() {
   const [replayOnboarding, setReplayOnboarding] = useState(false)
   // the opening video, before the onboarding on the first open (docs/intro-animada.md):
   // 'playing', then 'played' (the name screen comes next) or 'off' (it didn't play: mate scene)
-  const [intro, setIntro] = useState<'playing' | 'played' | 'off'>(() => (!getState().onboarded && shouldPlayIntro() ? 'playing' : 'off'))
+  const [intro, setIntro] = useState<'playing' | 'played' | 'off'>(() => (shouldPlayIntro() ? 'playing' : 'off'))
   const introDone = (played: boolean) => setIntro(played ? 'played' : 'off')
   const [replayStreak, setReplayStreak] = useState(false)
   const [replayArea, setReplayArea] = useState(false)
@@ -233,9 +233,7 @@ export default function App() {
   }
 
   let content
-  if ((!s.onboarded || replayOnboarding) && intro === 'playing') {
-    content = <Intro onDone={introDone} />
-  } else if (!s.onboarded) {
+  if (!s.onboarded) {
     content = <Onboarding afterIntro={intro === 'played'} />
   } else if (replayOnboarding) {
     content = (
@@ -352,7 +350,7 @@ export default function App() {
     )
   }
 
-  const welcome = view === 'tabs' && s.onboarded && !replayOnboarding && !replayStreak && !replayArea && !replayRescue && !morning
+  const welcome = intro !== 'playing' && view === 'tabs' && s.onboarded && !replayOnboarding && !replayStreak && !replayArea && !replayRescue && !morning
 
   // Paucho greets you once per session, in the field, when you land on Home with nothing else
   // going on (a finished obra has its own up-close greeting, so that session skips this one).
@@ -366,6 +364,10 @@ export default function App() {
     if (g?.text) say(g.text, 5000)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [homeFree, greetTick])
+  // Keep the entire UI (including welcome dialogs) behind the first viewing.
+  // Existing saves resume normally, without replaying onboarding.
+  if (intro === 'playing') return <div className="app"><Intro onDone={introDone} /></div>
+
   return (
     <div className="app">
       {content}
@@ -397,6 +399,8 @@ export default function App() {
       {testMenu && (
         <TestMenu
           onClose={() => setTestMenu(false)}
+          onIntro={() => setIntro('playing')}
+          onReset={() => setIntro(shouldPlayIntro() ? 'playing' : 'off')}
           onOnboarding={() => {
             // the replay opens with the intro too, seen or not
             setIntro('playing')
