@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gauchito · Racha de a dos (doc 09)</title>
+    <!-- Mockups only (not app code): the app's own CSS and art, plus mk-* styles for what is new.
+         Doc: docs/diseno/09-racha-de-a-dos.md (branch claude/optimistic-gauss-gtlfwe). ?s=N shows one screen.
+         Names: Lu is the player, Caro the friend. -->
+    <link rel="stylesheet" href="app.css" />
+    <style>
+      body { margin: 0; background: var(--backdrop); font-family: Nunito, system-ui, sans-serif; }
+      .mk-screen {
+        position: relative; width: 390px; height: 844px; overflow: hidden; background: var(--paper);
+        --safe-top: 47px; --safe-bottom: 34px; color: var(--ink);
+      }
+      .mk-screen .screen, .mk-screen .racha { min-height: 0; height: 844px; }
+      .mk-screen .nav { position: absolute; }
+      .mk-screen .ptalk { position: absolute; }
+      .mk-all { display: flex; flex-wrap: wrap; gap: 28px; padding: 28px; }
+      .mk-cell h3 { margin: 0 0 4px; font-size: 15px; font-weight: 900; color: var(--earth); }
+      .mk-cell p.mk-d { margin: 0 0 10px; width: 390px; font-size: 13px; color: var(--muted); font-weight: 700; min-height: 54px; }
+      .mk-tag {
+        position: absolute; z-index: 200; padding: 3px 8px; border-radius: 8px;
+        background: rgba(214, 69, 61, 0.92); color: #fff; font-size: 10.5px; font-weight: 900; letter-spacing: 0.02em;
+      }
+
+      /* two mates side by side: full and steaming / empty and cold */
+      .mk-pair { display: flex; align-items: flex-end; gap: 6px; }
+      .mk-m { position: relative; width: 44px; height: 50px; display: grid; place-items: end center; }
+      .mk-m img { position: absolute; bottom: 0; left: 50%; translate: -50% 0; width: 40px; }
+      .mk-m--empty img { filter: grayscale(1) brightness(1.15); opacity: 0.5; }
+      .mk-m--steam::before, .mk-m--steam::after {
+        content: ''; position: absolute; top: -10px; width: 7px; height: 18px; border-radius: 6px;
+        border-left: 3px solid rgba(160, 140, 120, 0.75);
+      }
+      .mk-m--steam::before { left: 15px; rotate: -10deg; }
+      .mk-m--steam::after { left: 24px; top: -14px; rotate: 12deg; }
+      .mk-m--big { width: 70px; height: 80px; }
+      .mk-m--big img { width: 64px; }
+      .mk-m--big.mk-m--steam::before { left: 26px; top: -18px; height: 26px; }
+      .mk-m--big.mk-m--steam::after { left: 38px; top: -24px; height: 26px; }
+
+      /* «Con Caro» row in the morning mate */
+      .mk-duo {
+        position: relative; z-index: 6; align-self: stretch; box-sizing: border-box; width: auto !important; max-width: none !important; margin: 12px -6px 0; padding: 8px 12px; border-radius: 20px;
+        display: flex; align-items: center; gap: 10px; background: rgba(255, 253, 248, 0.94); box-shadow: var(--shadow);
+      }
+      .mk-duo__who { flex: 1; min-width: 0; text-align: left; }
+      .mk-duo .mk-pair { gap: 2px; }
+      .mk-duo .mk-names { gap: 2px; }
+      .mk-duo__who b { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 900; color: var(--earth); }
+      .mk-duo__who small { font-size: 12px; font-weight: 800; color: var(--muted); }
+      .mk-duo__num { font-size: 20px; font-weight: 900; color: var(--energy); line-height: 1; text-align: center; filter: drop-shadow(0 2px 0 var(--energy-bottom)); }
+      .mk-duo__num small { display: none; font-size: 10px; color: var(--muted); filter: none; letter-spacing: 0.02em; }
+      .mk-duo .btn { flex: none; width: auto; min-height: 44px; padding: 0 14px; font-size: 14px; }
+      .mk-screen .sk-count { min-height: 0; }
+      .mk-names { display: flex; gap: 6px; justify-content: center; font-size: 10px; font-weight: 900; color: var(--muted); }
+      .mk-names span { width: 44px; text-align: center; }
+
+      /* small button variant used in rows (still ≥ 44 pt tall) */
+      .mk-btn-s { min-height: 44px; padding: 0 16px; font-size: 14px; }
+      .btn.mk-wa { background: linear-gradient(#6fbf5a, var(--tick)); box-shadow: 0 4px 0 var(--tick-deep); color: #fff; }
+
+      /* Paucho tab cards */
+      .mk-tab { position: absolute; inset: 0; overflow: hidden; background: var(--paper); }
+      .mk-tab .prof { padding-top: 57px; }
+      .mk-invite {
+        position: relative; display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: var(--radius);
+        background: linear-gradient(var(--sand-soft), var(--card)); box-shadow: inset 0 0 0 2px var(--gold), var(--shadow);
+      }
+      .mk-invite img.mk-face { width: 64px; height: 64px; object-fit: cover; object-position: 50% 18%; border-radius: 50%; background: var(--icon-well); }
+      .mk-invite b { display: block; font-size: 16px; font-weight: 900; color: var(--earth); }
+      .mk-invite small { display: block; font-size: 12.5px; font-weight: 800; color: var(--muted); line-height: 1.3; }
+      .mk-new {
+        position: absolute; top: -9px; right: 14px; padding: 1px 8px; border-radius: 9px;
+        background: var(--red); color: #fff; font-size: 10px; font-weight: 900; letter-spacing: 0.04em;
+      }
+      .mk-dcard { padding: 12px 14px; border-radius: 18px; background: var(--icon-well); margin-top: 10px; }
+      .mk-dcard__top { display: flex; align-items: center; gap: 10px; }
+      .mk-dcard__top b { flex: 1; font-size: 15px; font-weight: 900; color: var(--earth); }
+      .mk-dcard__top b small { display: block; font-size: 12px; font-weight: 800; color: var(--muted); }
+      .mk-dcard__nums { display: flex; gap: 8px; margin-top: 10px; }
+      .mk-dcard__nums > div { flex: 1; padding: 6px 8px; border-radius: 12px; background: var(--card); font-size: 11px; font-weight: 800; color: var(--muted); }
+      .mk-dcard__nums b { display: block; font-size: 17px; font-weight: 900; color: var(--earth); }
+      .mk-dcard__nums .hot b { color: var(--energy); }
+      .mk-dcard__act { display: flex; gap: 8px; margin-top: 10px; }
+      .mk-dcard__act .btn { flex: 1; }
+      .mk-dcard--wait { background: var(--card); box-shadow: inset 0 0 0 2px dashed var(--line); border: 2px dashed var(--line); }
+      .mk-dcard--cold { background: #eef3f7; }
+      .mk-dots { display: inline-flex; gap: 3px; margin-left: 4px; }
+      .mk-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); opacity: 0.5; }
+      .mk-code { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+      .mk-code span { flex: 1; font-size: 13px; font-weight: 800; color: var(--muted); }
+      .mk-link { border: 0; background: none; font: inherit; font-size: 13.5px; font-weight: 900; color: var(--brown); text-decoration: underline; min-height: 44px; }
+      .mk-limit { font-size: 12px; font-weight: 800; color: var(--muted); text-align: right; }
+
+      /* the sheet */
+      .mk-dim { position: absolute; z-index: 50; inset: 0; background: rgba(58, 36, 23, 0.38); }
+      .mk-sheet {
+        position: absolute; z-index: 60; left: 0; right: 0; bottom: 0; padding: 14px 18px 40px; border-radius: 26px 26px 0 0; background: var(--card);
+        box-shadow: 0 -8px 30px rgba(91, 58, 36, 0.18);
+      }
+      .mk-sheet__grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 6px; }
+      .mk-sheet .btn { width: 100%; }
+      .mk-sheet__small { margin: 10px 0 0; text-align: center; font-size: 12px; font-weight: 800; color: var(--muted); }
+      .mk-offer { position: relative; height: 236px; margin: 0 -18px; overflow: hidden; }
+      .mk-offer img.mk-guy { position: absolute; left: 50%; bottom: -30px; height: 196px; translate: -50% 0; }
+      .mk-offer .mk-bub { z-index: 2; }
+      .mk-offer .mi-bubble, .mk-bub {
+        position: absolute; left: 18px; right: 18px; top: 4px; padding: 12px 16px; border-radius: 18px; background: var(--bubble);
+        box-shadow: var(--shadow); font-size: 16px; font-weight: 800; line-height: 1.35; color: var(--ink); text-align: center;
+      }
+      .mk-msgs { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 14px; }
+      .mk-msg {
+        display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--icon-well);
+        font-size: 13.5px; font-weight: 800; color: var(--ink); line-height: 1.3; min-height: 44px; box-sizing: border-box;
+      }
+      .mk-msg i { flex: none; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--line); background: var(--card); }
+      .mk-msg.on { background: var(--sand-soft); box-shadow: inset 0 0 0 2px var(--gold); }
+      .mk-msg.on i { background: var(--gold); box-shadow: inset 0 0 0 4px var(--card), 0 0 0 2px var(--gold); }
+      .mk-msgs__h { font-size: 12px; font-weight: 900; color: var(--muted); letter-spacing: 0.03em; }
+
+      /* the link preview (1200×630 card, scaled) */
+      .mk-og { border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18); }
+      .mk-og__img { position: relative; height: 150px; background: linear-gradient(#ffd98a, #f6b960 50%, #d9894b); overflow: hidden; }
+      .mk-og__img img.g { position: absolute; right: -14px; bottom: -34px; height: 172px; }
+      .mk-og__img .t {
+        position: absolute; left: 14px; top: 18px; width: 150px; font-size: 19px; font-weight: 900; color: var(--earth); line-height: 1.12;
+      }
+      .mk-og__img .t small { display: block; margin-top: 6px; font-size: 12px; color: var(--brown); }
+      .mk-og__meta { padding: 8px 10px; font-family: -apple-system, system-ui, sans-serif; }
+      .mk-og__meta b { display: block; font-size: 13.5px; color: #111; }
+      .mk-og__meta span { font-size: 12px; color: #777; }
+
+      /* phone system surfaces (share sheet, chat, lock screen, browser) */
+      .mk-sys { position: absolute; inset: 0; font-family: -apple-system, system-ui, sans-serif; }
+      .mk-share {
+        position: absolute; z-index: 60; left: 0; right: 0; bottom: 0; padding: 14px 16px 40px; border-radius: 14px 14px 0 0;
+        background: #f2f2f5; color: #111;
+      }
+      .mk-share__apps { display: flex; gap: 18px; margin: 16px 4px 12px; }
+      .mk-share__apps div { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11px; color: #333; }
+      .mk-share__apps i { width: 58px; height: 58px; border-radius: 14px; display: grid; place-items: center; font-style: normal; font-size: 26px; color: #fff; }
+      .mk-share__row { background: #fff; border-radius: 12px; padding: 13px 14px; font-size: 15px; margin-top: 8px; display: flex; justify-content: space-between; }
+      .mk-chat { position: absolute; inset: 0; background: #ece5dc; }
+      .mk-chat__bar {
+        position: absolute; left: 0; right: 0; top: 0; height: 100px; background: #f6f6f6; border-bottom: 1px solid #ddd;
+        display: flex; align-items: flex-end; gap: 10px; padding: 0 14px 10px; box-sizing: border-box; font-size: 16px; font-weight: 600;
+      }
+      .mk-chat__bar i { width: 36px; height: 36px; border-radius: 50%; background: #c9b8a6; }
+      .mk-chat__bar small { display: block; font-size: 12px; font-weight: 400; color: #777; }
+      .mk-bubble-in {
+        position: absolute; left: 12px; width: 286px; padding: 5px; border-radius: 12px; background: #fff;
+        box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
+      }
+      .mk-bubble-in p { margin: 6px 6px 2px; font-size: 15px; line-height: 1.35; color: #111; }
+      .mk-bubble-in p a { color: #1f6fd1; }
+      .mk-bubble-in time { display: block; text-align: right; font-size: 11px; color: #888; margin: 0 6px 2px; }
+      .mk-lock { position: absolute; inset: 0; background: linear-gradient(170deg, #f0b76e, #d98b5b 40%, #7d4f63 80%, #3d3153); color: #fff; }
+      .mk-lock__date { position: absolute; top: 74px; width: 100%; text-align: center; font-size: 19px; font-weight: 600; opacity: 0.9; }
+      .mk-lock__time { position: absolute; top: 96px; width: 100%; text-align: center; font-size: 92px; font-weight: 700; letter-spacing: -2px; }
+      .mk-notif {
+        position: absolute; left: 10px; right: 10px; padding: 12px 14px; border-radius: 22px; display: flex; gap: 11px;
+        background: rgba(245, 240, 235, 0.8); color: #111; backdrop-filter: blur(20px);
+      }
+      .mk-notif__icon { flex: none; width: 38px; height: 38px; border-radius: 9px; overflow: hidden; background: var(--sand-soft); }
+      .mk-notif__icon img { width: 100%; height: 100%; object-fit: cover; }
+      .mk-notif__head { display: flex; justify-content: space-between; font-size: 14.5px; font-weight: 700; }
+      .mk-notif__head span { font-weight: 400; color: #555; font-size: 13px; }
+      .mk-notif p { margin: 2px 0 0; font-size: 14.5px; line-height: 1.3; }
+      .mk-lock__label {
+        position: absolute; left: 14px; padding: 3px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.22);
+        font-family: Nunito, sans-serif; font-size: 12px; font-weight: 900;
+      }
+      .mk-lock__rules {
+        position: absolute; left: 14px; right: 14px; bottom: 54px; padding: 12px 14px; border-radius: 16px; background: rgba(0, 0, 0, 0.32);
+        font-family: Nunito, sans-serif; font-size: 12.5px; font-weight: 700; line-height: 1.45;
+      }
+      .mk-lock__rules b { color: var(--gold-light); }
+
+      /* the light web page for who has no app */
+      .mk-web { position: absolute; inset: 0; background: var(--paper); }
+      .mk-web__url {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: #f6f6f6; border-top: 1px solid #ddd;
+        font-family: -apple-system, system-ui, sans-serif; font-size: 14px; color: #333; display: flex; justify-content: center; padding-top: 12px; box-sizing: border-box;
+      }
+      .mk-web__url span { padding: 8px 18px; border-radius: 12px; background: #e6e6e9; height: 20px; }
+      .mk-web__hero { position: absolute; left: 0; right: 0; top: 47px; height: 370px; background: linear-gradient(#ffe3a8, #f6c47a 55%, var(--paper)); overflow: hidden; }
+      .mk-web__hero img { position: absolute; left: 50%; bottom: -40px; height: 330px; translate: -50% 0; }
+      .mk-web__body { position: absolute; left: 22px; right: 22px; top: 440px; text-align: center; }
+      .mk-web__body h1 { margin: 0; font-size: 26px; font-weight: 900; color: var(--earth); line-height: 1.15; }
+      .mk-web__body p { margin: 8px 0 16px; font-size: 15px; font-weight: 700; color: var(--muted); line-height: 1.35; }
+      .mk-web__body .btn { width: 100%; }
+      .mk-web__code {
+        margin: 14px auto 6px; display: inline-flex; gap: 5px;
+      }
+      .mk-web__code b {
+        width: 36px; height: 44px; border-radius: 10px; display: grid; place-items: center; background: var(--card);
+        box-shadow: inset 0 0 0 2px var(--line); font-size: 22px; font-weight: 900; color: var(--earth); letter-spacing: 0;
+      }
+      .mk-web__small { font-size: 12.5px; font-weight: 800; color: var(--muted); }
+
+      /* the mate flying across (motion frame) */
+      .mk-trail { position: absolute; height: 3px; border-top: 3px dotted rgba(255, 255, 255, 0.9); rotate: -14deg; }
+      .mk-cold { position: absolute; inset: 0; background: linear-gradient(#cfe3ee, #eaf2f5 50%, var(--paper)); }
+      .mk-thanks { display: flex; gap: 8px; }
+      .mk-row-days { display: flex; gap: 6px; justify-content: center; margin-top: 10px; }
+      .mk-row-days > div { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 900; color: var(--muted); }
+      .mk-row-days i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-style: normal; color: #fff; font-size: 14px;
+        background: var(--tick); box-shadow: inset 0 -3px 0 var(--tick-deep); }
+      .mk-row-days .f i { background: var(--frost); box-shadow: inset 0 -3px 0 var(--frost-deep); }
+      .mk-row-days .x i { background: var(--tick-off); box-shadow: inset 0 -3px 0 var(--tick-off-ledge); color: var(--muted); }
+      .mk-row-days .t i { background: var(--card); box-shadow: inset 0 0 0 2.5px var(--energy); }
+      .mk-toast-in {
+        position: absolute; left: 16px; right: 16px; padding: 12px 14px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow);
+        font-size: 14px; font-weight: 800; color: var(--ink); line-height: 1.35;
+      }
+      .mk-toast-in b { color: var(--earth); }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      const A = (n) => `../../../app/public/a/${n}.webp`
+      const tag = (txt, css) => `<span class="mk-tag" style="${css}">${txt}</span>`
+      const check = `<svg class="sk-day__check" viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg>`
+      const coins = (n) => `<div class="coins"><img alt="" src="${A('ui_herradura')}"><span>${n}</span></div>`
+      const mate = (full, big) =>
+        full
+          ? `<span class="mk-m mk-m--steam${big ? ' mk-m--big' : ''}"><img alt="" src="${A('habit_mate')}"></span>`
+          : `<span class="mk-m mk-m--empty${big ? ' mk-m--big' : ''}"><img alt="" src="${A('mate_empty')}"></span>`
+      const pair = (me, them, big) => `<div class="mk-pair">${mate(me, big)}${mate(them, big)}</div>`
+
+      // --- the morning mate (StreakDay), static; `lit` = after the swipe ---
+      function streakDay({ lit, days, bubble, week, extra, hint }) {
+        const W = week.map(
+          (d) =>
+            `<div class="sk-day${d.t ? ' sk-day--today' : ''}${d.k ? ' sk-day--kept' : ''}"><span>${d.l}</span><i>${d.k ? check : ''}</i></div>`,
+        )
+        return `<div class="screen sk${lit ? ' sk--lit' : ''}">
+          <div class="sk-sky sk-sky--dawn"></div>
+          <div class="sk-sky sk-sky--night"><span class="sk-moon"></span></div>
+          <div class="sk-land"><div class="sk-sun"></div>
+            <i class="sk-cloud" style="left:8%;top:14%;width:120px"></i><i class="sk-cloud" style="left:62%;top:8%;width:150px"></i>
+            <div class="sk-strip"><img alt="" src="${A('ride_bg_mountains')}"><img alt="" src="${A('ride_bg_fields')}"></div><div class="sk-shade"></div></div>
+          <div class="sk-group">
+            <p class="sk-bubble"><span>${bubble || ''}</span><span class="sk-bubble__rest"></span></p>
+            <div class="sk-hero">
+              <div class="sk-slot">
+                <p class="sk-hint"><span class="sk-hint__arrows"><i></i><i></i></span>${hint || 'Deslizá para arriba para cebar el mate de hoy'}</p>
+                <button class="sk-mate"${lit ? ' disabled' : ''}><span class="sk-mate__glow"></span><span class="sk-mate__body">
+                  <img alt="" src="${A('mate_empty')}"><img alt="" src="${A('mate_bombilla')}">
+                  <img class="sk-mate__full" alt="" src="${A('habit_mate')}"></span></button>
+              </div>
+              <div class="sk-guy"><div class="sk-guy__body">
+                <img class="sk-guy__pose sk-guy__pose--sip" src="${A('mate_a3_sorbo')}" alt="">
+                <img class="sk-guy__pose sk-guy__pose--ahh" src="${A('mate_a4_ahh')}" alt="">
+                <img class="sk-guy__pose sk-guy__pose--look" src="${A('mate_a1_base')}" alt="">
+              </div></div>
+            </div>
+            <div class="sk-count"><p class="sk-num"><span class="sk-num__roll"><span class="sk-num__one">${days}</span><span class="sk-num__zero">${days - 1}</span></span></p>
+              <p class="sk-label">días de racha</p></div>
+          </div>
+          <div class="sk-week">${W.join('')}</div>
+          ${extra || ''}
+          <div class="sk-foot">${lit ? '<button class="btn btn--gold">¡Dale!</button>' : ''}</div>
+        </div>`
+      }
+      const WEEK = (kept, today) =>
+        ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((l, i) => ({ l, k: i < kept || i === today, t: i === today }))
+
+      // --- Paucho up close (PauchoTalk), static ---
+      function talk({ pose, text, actions, above, cls, top }) {
+        return `<div class="screen racha ${cls || ''}">
+          ${top ? `<div class="racha__top">${top}</div>` : ''}
+          <div class="ptalk">
+            ${above ? `<div class="ptalk__above">${above}</div>` : ''}
+            <div class="ptalk__guy mi-medio"><img src="${A(`mate_${pose}_cerrada`)}" alt=""></div>
+            <div class="ptalk__bubble mi-bubble">${text}</div>
+            <div class="ptalk__actions ptalk__actions--on">${actions}</div>
+          </div>
+        </div>`
+      }
+
+      // --- tab bar (Paucho tab on) ---
+      const nav = (on) => {
+        const tabs = [
+          `<img alt="" src="${A('nav_aventura')}">`,
+          `<img alt="" src="${A('room_top_libreta')}">`,
+          `<img alt="" src="${A('habit_mate')}">`,
+          `<span class="pface nav5__face"><img alt="" src="${A('g_avatar')}"></span>`,
+          `<img alt="" src="${A('nav_inicio')}">`,
+        ]
+        const names = ['Mapa', 'Encargos', 'Inicio', 'Paucho', 'Casita']
+        return `<nav class="nav nav5">${tabs
+          .map((t, i) => `<button class="nav__tab${i === on ? ' nav__tab--on' : ''}"><span class="nav__icon">${t}</span>${i === on ? `<b class="nav5__label">${names[i]}</b>` : ''}</button>`)
+          .join('')}</nav>`
+      }
+
+      // --- Paucho tab: the top of the real screen, then the new «De a dos» block ---
+      const profTop = `<section class="prof__card"><div class="prof__head">
+          <span class="pface prof__face"><img alt="" src="${A('g_avatar')}"></span>
+          <div><h1>Paucho</h1><p>23 días juntos</p></div></div>
+          <dl class="prof__facts"><dt>Amistad</dt><dd>Compañeros<span class="prof__hearts"><i class="on">♥</i><i class="on">♥</i><i>♥</i><i>♥</i></span></dd>
+          <dt>Su humano</dt><dd>Lu</dd></dl></section>
+        <section class="prof__streak"><span class="prof__sun">🔥</span><div><strong>12 días de racha</strong><small>¡Tu mejor racha! · Tu meta: 14</small></div></section>`
+      const pauchoTab = (block) =>
+        `<div class="mk-tab"><div class="prof">${profTop}<section class="prof__block"><h2>Mates de a dos</h2>${block}</section></div>${nav(3)}</div>`
+      const inviteCard = (isNew) => `<div class="mk-invite">${isNew ? '<b class="mk-new">NUEVO</b>' : ''}
+          <img class="mk-face" alt="" src="${A('mate_b5_ofrece_cerrada')}">
+          <div style="flex:1"><b>Cebale un mate a alguien</b><small>Si lo toma, arrancan una racha de a dos.</small></div></div>`
+      const duoCard = ({ name, me, them, n, best, together, act, cls, sub }) => `<div class="mk-dcard ${cls || ''}">
+          <div class="mk-dcard__top">${pair(me, them)}<b>Con ${name}<small>${sub}</small></b></div>
+          ${n != null ? `<div class="mk-dcard__nums"><div class="hot"><b>🧉 ${n}</b>de a dos</div><div><b>${best}</b>récord</div><div><b>${together}</b>días juntos</div></div>` : ''}
+          ${act ? `<div class="mk-dcard__act">${act}</div>` : ''}</div>`
+      const codeRow = `<div class="mk-code"><span>¿Te invitaron?</span><button class="mk-link">Poné el código</button></div>`
+
+      // --- lock screen ---
+      const lock = (time, notifs, rules) => `<div class="mk-sys mk-lock">
+          <div class="mk-lock__date">miércoles, 9 de diciembre</div><div class="mk-lock__time">${time}</div>
+          ${notifs
+            .map(
+              (n) => `${n.label ? `<span class="mk-lock__label" style="top:${n.top - 28}px">${n.label}</span>` : ''}
+            <div class="mk-notif" style="top:${n.top}px"><div class="mk-notif__icon"><img alt="" src="${A('g_avatar')}"></div>
+            <div style="flex:1"><div class="mk-notif__head">Gauchito<span>${n.when || 'ahora'}</span></div><p>${n.text}</p></div></div>`,
+            )
+            .join('')}
+          ${rules ? `<div class="mk-lock__rules">${rules}</div>` : ''}
+        </div>`
+
+      const og = `<div class="mk-og"><div class="mk-og__img"><div class="t">Lu te cebó un mate<small>Tomalo y arrancan una racha de a dos</small></div>
+          <img class="g" alt="" src="${A('mate_b5_ofrece_cerrada')}"></div>
+          <div class="mk-og__meta"><b>Lu te cebó un mate 🧉</b><span>gauchito.app</span></div></div>`
+
+      const SCREENS = [
+        // 1 · Entry: Paucho tab card
+        {
+          t: '1 · Entrada: «Cebale un mate a alguien»',
+          d: 'En la pestaña Paucho (abre el tercer día con hábitos), un bloque nuevo «Mates de a dos» bajo la racha. Abajo, el respaldo para iPhone: «¿Te invitaron? Poné el código».',
+          h: () => pauchoTab(inviteCard(true) + codeRow) + tag('pose «alcanza el mate»: provisoria (b5)', 'right:28px;top:518px'),
+        },
+        // 2 · Sheet
+        {
+          t: '2 · Hoja: Paucho alcanza el mate',
+          d: 'Hoja (Sheet). Paucho de cerca con el mate; elegís uno de los 3 mensajes de WhatsApp. Botón verde, el único principal.',
+          h: () => `${pauchoTab(inviteCard(false) + codeRow)}<div class="mk-dim"></div>
+            <div class="mk-sheet"><div class="mk-sheet__grab"></div>
+              <div class="mk-offer"><div class="mk-bub">¿A quién le cebamos uno? Si lo toma, arrancan una racha de a dos.</div>
+                <img class="mk-guy" alt="" src="${A('mate_b5_ofrece_abierta')}"></div>
+              <div class="mk-msgs"><span class="mk-msgs__h">QUÉ LE DECIMOS</span>
+                <div class="mk-msg on"><i></i>Te cebé un mate 🧉 Tomalo acá y arrancamos una racha de a dos</div>
+                <div class="mk-msg"><i></i>¿Unos mates? Yo cebo 🧉 Así nos acompañamos cada día</div>
+                <div class="mk-msg"><i></i>Ahí va uno calentito 🧉 ¿Lo tomás y vamos de a dos?</div>
+              </div>
+              <button class="btn mk-wa">Mandar por WhatsApp</button>
+              <p class="mk-sheet__small">Solo ven tu nombre y si cebaste. Nunca tus hábitos.</p>
+            </div>` + tag('pose «alcanza el mate» pendiente', 'right:22px;top:360px'),
+        },
+        // 3 · Native share sheet with the preview
+        {
+          t: '3 · Hoja de compartir del teléfono',
+          d: 'La del sistema (no es nuestra). El texto ya va armado y la vista previa del enlace muestra a Paucho con el mate y «Lu te cebó un mate» (imagen 1200×630).',
+          h: () => `${pauchoTab(inviteCard(false))}<div class="mk-dim" style="background:rgba(0,0,0,.35)"></div>
+            <div class="mk-sys" style="z-index:60"><div class="mk-share">
+              <div style="display:flex;gap:10px;align-items:center"><div style="flex:1">${og}</div></div>
+              <p style="margin:12px 4px 0;font-size:14px;color:#333;line-height:1.35">Te cebé un mate 🧉 Tomalo acá y arrancamos una racha de a dos: <span style="color:#1f6fd1">gauchito.app/m/K7P2QX</span></p>
+              <div class="mk-share__apps">
+                <div><i style="background:#3fb55a">💬</i>WhatsApp</div><div><i style="background:#34a3f5">✉️</i>Mensajes</div>
+                <div><i style="background:#8a7563">📋</i>Copiar</div><div><i style="background:#c9c9ce">⋯</i>Más</div>
+              </div>
+              <div class="mk-share__row">Copiar enlace<span>🔗</span></div>
+            </div></div>` + tag('arte de vista previa pendiente · dominio a definir (doc 30)', 'left:12px;top:60px'),
+        },
+        // 4 · Pending card in the tab
+        {
+          t: '4 · Esperando a que lo tome',
+          d: 'De vuelta en la pestaña: la tarjeta queda pendiente con su mate humeante y uno vacío, «Reenviar» y «Cancelar». Vence a los 7 días.',
+          h: () =>
+            pauchoTab(
+              duoCard({
+                name: 'Caro', me: true, them: false, cls: 'mk-dcard--wait',
+                sub: 'Esperando a que lo tome<span class="mk-dots"><i></i><i></i><i></i></span> · vence en 7 días',
+                act: '<button class="btn btn--light mk-btn-s">Cancelar</button><button class="btn btn--gold mk-btn-s">Reenviar</button>',
+              }) + `<div style="margin-top:10px">${inviteCard(false)}</div><p class="mk-limit" style="margin:8px 2px 0">Podés tener 3 rachas de a dos.</p>`,
+            ),
+        },
+        // 5 · Expired
+        {
+          t: '5 · Se enfrió sin tomarlo',
+          d: 'A los 7 días sin respuesta. Sin reproches: Paucho propone cebar otro. «Otro mate» reabre la hoja.',
+          h: () =>
+            pauchoTab(
+              duoCard({
+                name: 'Caro', me: false, them: false, cls: 'mk-dcard--cold',
+                sub: 'Se enfrió. ¿Le cebamos otro?',
+                act: '<button class="btn btn--light mk-btn-s">Dejarlo</button><button class="btn btn--gold mk-btn-s">Otro mate</button>',
+              }) + codeRow,
+            ),
+        },
+        // 6 · Who receives: the chat
+        {
+          t: '6 · Lo que le llega a Caro',
+          d: 'El mensaje en el chat, con la vista previa. Tocar el enlace abre la app si la tiene (pantalla 8) o la página liviana si no (pantalla 7).',
+          h: () => `<div class="mk-sys mk-chat"><div class="mk-chat__bar"><i></i><div>Lu<small>en línea</small></div></div>
+              <div class="mk-bubble-in" style="top:124px">${og}
+                <p>Te cebé un mate 🧉 Tomalo acá y arrancamos una racha de a dos: <a>gauchito.app/m/K7P2QX</a></p><time>9:14</time></div>
+            </div>` + tag('chat ilustrativo', 'right:14px;top:60px'),
+        },
+        // 7 · Web page without the app (iPhone)
+        {
+          t: '7 · Sin la app: la página (iPhone)',
+          d: 'Página de menos de 100 KB. En iPhone muestra el código y «volvé a tocar este enlace»; en Android el botón lleva el código a la tienda solo (sin mostrarlo).',
+          h: () => `<div class="mk-web">
+              <div class="mk-web__hero"><img alt="" src="${A('mate_b5_ofrece_abierta')}"></div>
+              <div class="mk-web__body"><h1>Lu te cebó un mate</h1>
+                <p>Instalá Gauchito, tomalo y arrancan una racha de a dos.</p>
+                <button class="btn btn--gold">Bajar Gauchito</button>
+                <div class="mk-web__code">${'K7P2QX'.split('').map((c) => `<b>${c}</b>`).join('')}</div>
+                <p class="mk-web__small">Cuando la instales, volvé a tocar este enlace.<br>O poné este código en la pestaña Paucho.</p>
+              </div>
+              <div class="mk-web__url"><span>🔒 gauchito.app</span></div>
+            </div>` + tag('ilustración web pendiente', 'left:12px;top:60px'),
+        },
+        // 8 · With the app: accept
+        {
+          t: '8 · Con la app: ¿arrancan?',
+          d: 'El enlace abre la app en Paucho de cerca (PauchoTalk) con los dos mates arriba. «¡Dale!» acepta; «Ahora no» deja el enlace vivo hasta que venza.',
+          h: () =>
+            talk({
+              pose: 'b5_ofrece', cls: 'racha--gold',
+              above: `<div style="display:flex;flex-direction:column;align-items:center;gap:4px">${pair(true, false, true)}<div class="mk-names"><span style="width:70px">Lu</span><span style="width:70px">vos</span></div></div>`,
+              text: 'Lu te cebó un mate. ¿Arrancan una racha de a dos?',
+              actions: '<button class="btn btn--gold">¡Dale!</button><button class="btn btn--light">Ahora no</button>',
+            }),
+        },
+        // 9 · Invited, first session: own first mate
+        {
+          t: '9 · Si Caro recién instala: su primer mate',
+          d: 'Primera sesión normal (doc 11). Al cebar su primer mate, la burbuja de Paucho lo dice y la racha de a dos arranca sola, sin pantalla extra.',
+          h: () =>
+            streakDay({
+              lit: true, days: 1, bubble: 'Este mate te lo cebó Lu. ¡Ya van de a dos!', week: WEEK(0, 2),
+              extra: `<div class="mk-duo">${pair(true, true)}<div class="mk-duo__who"><b>Con Lu<span class="mk-duo__num">🧉 1</span></b><small>¡Arrancaron hoy!</small></div></div>`,
+            }),
+        },
+        // 10 · Notification to Lu
+        {
+          t: '10 · Avisos de la racha de a dos',
+          d: 'Lu se entera cuando Caro acepta. Después, «Cebale uno» y «¡Gracias!» mandan un aviso cada uno (1 por día por racha, entre 9:00 y 21:00 de quien recibe).',
+          h: () =>
+            lock(
+              '18:42',
+              [
+                { top: 262, label: 'Caro aceptó', text: '¡Caro tomó tu mate! Ya van de a dos.' },
+                { top: 384, label: 'Te cebaron uno', text: 'Caro te cebó un mate 🧉 Está calentito.' },
+                { top: 506, label: 'Te dieron las gracias', text: 'Caro tomó tu mate.' },
+              ],
+              '<b>Sin chat ni texto libre.</b> Las líneas rotan (10 de «te cebaron», 6 de «tomó tu mate»). Nunca dicen quién faltó.',
+            ),
+        },
+        // 11 · Morning mate after cebar, friend missing
+        {
+          t: '11 · Mañana del mate: «Con Caro»',
+          d: 'Después de deslizar: fila «Con Caro», mi mate humeante, el de Caro vacío, el número de a dos. Si yo cebé y Caro no, «Cebale uno».',
+          h: () =>
+            streakDay({
+              lit: true, days: 12, bubble: '¡Ahí va! Caro todavía no cebó el suyo.', week: WEEK(4, 4),
+              extra: `<div class="mk-duo"><div>${pair(true, false)}<div class="mk-names"><span>vos</span><span>Caro</span></div></div>
+                <div class="mk-duo__who"><b>Con Caro<span class="mk-duo__num">🧉 5</span></b><small>Falta su mate</small></div>
+                <button class="btn btn--light">Cebale uno</button></div>`,
+            }),
+        },
+        // 12 · Sending: the mate crosses
+        {
+          t: '12 · «Cebale uno»: el mate cruza',
+          d: 'El mate sale del lado de Lu y cruza al de Caro (cuadro de la animación). El botón pasa a «Cebado ✓» hasta mañana.',
+          h: () =>
+            streakDay({
+              lit: true, days: 12, bubble: 'Se lo mandé calentito.', week: WEEK(4, 4),
+              extra: `<div class="mk-duo"><span class="mk-trail" style="left:34px;top:-8px;width:120px"></span>
+                <span style="position:absolute;z-index:7;left:150px;top:-46px;rotate:14deg">${mate(true)}</span><div>${pair(true, false)}<div class="mk-names"><span>vos</span><span>Caro</span></div></div>
+                <div class="mk-duo__who"><b>Con Caro<span class="mk-duo__num">🧉 5</span></b><small>Le cebaste uno</small></div>
+                <button class="btn btn--light" disabled style="opacity:.6">Cebado ✓</button></div>`,
+            }),
+        },
+        // 13 · Receiver's morning after a mate was sent
+        {
+          t: '13 · Caro abre: «Te lo cebó Lu»',
+          d: 'Su mañana del mate dice quién se lo cebó; igual desliza para tomarlo (eso cuenta su día). Después puede responder «¡Gracias!» con un toque.',
+          h: () =>
+            streakDay({
+              lit: false, days: 8, hint: 'Te lo cebó Lu. Deslizá para arriba y tomalo', week: WEEK(3, 3),
+              extra: `<div class="mk-duo"><div>${pair(true, false)}<div class="mk-names"><span>Lu</span><span>vos</span></div></div>
+                <div class="mk-duo__who"><b>Con Lu<span class="mk-duo__num">🧉 5</span></b><small>Lu ya cebó</small></div></div>`,
+            }),
+        },
+        // 14 · Both cebaron: the duo day counts
+        {
+          t: '14 · Los dos cebaron: cuenta el día',
+          d: 'El mate de Caro empieza a humear y el número sube. La primera vez suena el festejo corto de racha (doc 15). «¡Gracias!» le avisa a Lu.',
+          h: () =>
+            streakDay({
+              lit: true, days: 8, bubble: '¡Ya van seis días de a dos con Lu!', week: WEEK(3, 3),
+              extra: `<div class="mk-duo"><div>${pair(true, true)}<div class="mk-names"><span>Lu</span><span>vos</span></div></div>
+                <div class="mk-duo__who"><b>Con Lu<span class="mk-duo__num">🧉 6</span></b><small>¡Los dos cebaron!</small></div>
+                <button class="btn btn--light">¡Gracias!</button></div>`,
+            }),
+        },
+        // 15 · Paucho tab with duos
+        {
+          t: '15 · Pestaña Paucho con rachas de a dos',
+          d: 'Una tarjeta por racha (hasta 3): mates de hoy, número, récord y días juntos. La invitación sigue al final mientras haya lugar.',
+          h: () =>
+            pauchoTab(
+              duoCard({ name: 'Caro', me: true, them: true, n: 6, best: 6, together: 6, sub: 'Los dos cebaron hoy' }) +
+                duoCard({ name: 'Mati', me: true, them: false, n: 21, best: 21, together: 24, sub: 'Falta su mate', act: '<button class="btn btn--light mk-btn-s">Cebale uno</button>' }) +
+                `<div style="margin-top:10px">${inviteCard(false)}</div>`,
+            ),
+        },
+        // 16 · Termo de a dos
+        {
+          t: '16 · El termo de a dos cubre una falta',
+          d: 'La primera falta de la semana la cubre sola (se llena cada lunes): el día se ve escarchado, como en la racha propia. Un aviso suave, sin nombrar a nadie.',
+          h: () => `<div class="mk-tab"><div class="prof">${profTop}<section class="prof__block"><h2>Mates de a dos</h2>
+              <div class="mk-dcard"><div class="mk-dcard__top">${pair(true, true)}<b>Con Caro<small>El termo de a dos cubrió el martes</small></b></div>
+                <div class="mk-row-days">
+                  <div><i>✓</i>L</div><div class="f"><i>❄</i>M</div><div><i>✓</i>M</div><div class="t"><i></i>J</div><div class="x"><i></i>V</div><div class="x"><i></i>S</div><div class="x"><i></i>D</div>
+                </div>
+                <div class="mk-dcard__nums"><div class="hot"><b>🧉 7</b>de a dos</div><div><b>Usado</b>termo de a dos · se llena el lunes</div></div></div>
+            </section></div>${nav(3)}</div>`,
+        },
+        // 17 · Reset
+        {
+          t: '17 · Se enfrió el mate de a dos',
+          d: 'Segunda falta de la semana: el número vuelve a cero. Los dos leen lo mismo, sin culpable. Récord y días juntos quedan; la racha propia no se toca.',
+          h: () =>
+            talk({
+              pose: 'b3_escucha', cls: 'racha--cold',
+              above: `<div style="display:flex;flex-direction:column;align-items:center;gap:4px">${pair(false, false, true)}<div class="mk-names"><span style="width:70px">vos</span><span style="width:70px">Caro</span></div></div>`,
+              text: 'Se enfrió el mate de a dos. Arrancan de nuevo cuando quieran. El récord de 7 días queda.',
+              actions: '<button class="btn btn--gold">Dale</button>',
+            }),
+        },
+        // 18 · Leaving
+        {
+          t: '18 · Dejar esta racha',
+          d: 'Siempre a mano: tocar la tarjeta abre su hoja. El otro solo lee «Esta racha de a dos terminó», sin motivo. La racha propia no cambia.',
+          h: () => `${pauchoTab(duoCard({ name: 'Caro', me: true, them: true, n: 6, best: 7, together: 13, sub: 'Los dos cebaron hoy' }))}
+            <div class="mk-dim"></div>
+            <div class="mk-sheet"><div class="mk-sheet__grab"></div>
+              <h2 style="margin:6px 0 4px;font-size:19px;font-weight:900;color:var(--earth)">Con Caro</h2>
+              <p style="margin:0 0 14px;font-size:13.5px;font-weight:700;color:var(--muted)">6 días de a dos · récord 7 · 13 días juntos.<br>Si la dejás, se borra para los dos. Tu racha propia queda igual.</p>
+              <button class="btn btn--light" style="color:var(--red)">Dejar esta racha</button>
+            </div>`,
+        },
+        // 19 · Errors, said by Paucho
+        {
+          t: '19 · Errores, en boca de Paucho',
+          d: 'Código vencido o usado. Sin señal, el mismo formato: «Necesito señal para cebarle a alguien.» (cebar el propio mate igual funciona y se sincroniza después).',
+          h: () =>
+            talk({
+              pose: 'b3_escucha', cls: '',
+              above: `<div style="display:flex;flex-direction:column;align-items:center">${mate(false, true)}</div>`,
+              text: 'Ese mate ya se tomó. Pedile otro a Lu.',
+              actions: '<button class="btn btn--gold">Dale</button>',
+            }),
+        },
+      ]
+
+      const root = document.getElementById('root')
+      const s = Number(new URLSearchParams(location.search).get('s'))
+      const wrap = (html) => `<section class="mk-screen">${html}</section>`
+      if (s) root.innerHTML = wrap(SCREENS[s - 1].h())
+      else {
+        root.className = 'mk-all'
+        root.innerHTML = SCREENS.map((x) => `<div class="mk-cell"><h3>${x.t}</h3><p class="mk-d">${x.d}</p>${wrap(x.h())}</div>`).join('')
+      }
+    </script>
+  </body>
+</html>

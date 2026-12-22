@@ -1,203 +1,390 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { preloadGauchito } from './components/Gauchito'
-import { HabitToast } from './components/DayLoop'
-import { BottomNav, type Tab } from './components/ui'
-import { ENERGY_GOAL } from './game/content'
-import { actions, adventureRemainingMs, getState, useGame } from './game/store'
-import { AdventureRun } from './screens/AdventureRun'
-import { AdventureTab } from './screens/AdventureTab'
-import { EnergyFull, type FillStep } from './screens/EnergyFull'
+import { useEffect, useRef, useState } from 'react'
+import { PauchoFace, preloadPaucho } from './components/Paucho'
+import { BottomNav } from './components/ui'
+import { actions, canBuySomething, encargosToCobrar, finished, getState, habitsToday, keptDays, skippedToday, mateDue, navOpen, nextJob, todayKey, useGame, workRemainingMs, type TabId, type Unlock } from './game/store'
+import { streak } from './game/friendship'
+import { areaView, WORK_MS } from './game/journey'
+import { now } from './game/clock'
+import * as voice from './game/voice'
+import { FIRST_BED } from './game/room'
+import { feel, sfx } from './game/sound'
+import { Casita } from './screens/Casita'
+import { Encargos } from './screens/Encargos'
+import { FullTalk } from './screens/FullTalk'
 import { Home } from './screens/Home'
+import { MapaTab, type MapaView } from './screens/MapaTab'
 import { Onboarding } from './screens/Onboarding'
-import { Ranch } from './screens/Ranch'
-import { StoryReward } from './screens/StoryReward'
+import { Intro, shouldPlayIntro } from './screens/Intro'
+import { PauchoTab } from './screens/PauchoTab'
+import { AreaDone, Reveal } from './screens/Reveal'
 import { Settings } from './screens/Settings'
 import { StreakDay } from './screens/DayOne'
+import { GoalDone, Rescue, WelcomeBack } from './screens/Racha'
 import { TestMenu } from './screens/TestMenu'
+import { TripRun } from './screens/TripRun'
+import { TripStory } from './screens/TripStory'
+import { DogArrival, LockedTab, NotifAsk, UnlockWelcome } from './screens/Welcomes'
+import { AcceptInvite, ReheatTalk } from './screens/Duo'
+import { duoMate, refreshDuo, useDuo } from './game/duo'
+import type { DuoView } from './game/duoHub'
+import { setErrorScreen } from './game/errorLog'
+import { shouldAskPush } from './game/push'
 
-type View = 'tabs' | 'ready' | 'run' | 'story'
+type View = 'tabs' | 'reveal' | 'story' | 'trip'
 
-/** Finch's toasts after ticking a habit. */
-const PRAISE = ['¡Sos un genio!', '¡Bien ahí!', '¡Qué crack!', '¡Increíble!', '¡Bravo!', '¡Así se hace!']
-
-function useWidth() {
-  const ref = useRef<HTMLDivElement>(null)
-  const [w, setW] = useState(390)
-  useLayoutEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const ro = new ResizeObserver(([e]) => setW(e.contentRect.width))
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
-  return [ref, w] as const
-}
-
-/** Ticks while an adventure runs and lands it when time is up. */
-function useAdventureClock() {
-  const running = useGame((s) => s.adventure.status === 'running')
-  const skip = useGame((s) => s.adventureSkipMs)
-  const [remaining, setRemaining] = useState(adventureRemainingMs())
+/** Ticks while Paucho works and marks the job finished when the eight hours are up. */
+function useWorkClock() {
+  const working = useGame((s) => s.work.status === 'working')
+  const skip = useGame((s) => s.workSkipMs)
+  const [remaining, setRemaining] = useState(workRemainingMs())
   useEffect(() => {
-    if (!running) return
+    if (!working) return
     const tick = () => {
-      const ms = adventureRemainingMs()
+      const ms = workRemainingMs()
       setRemaining(ms)
-      if (ms <= 0) actions.returnFromAdventure()
+      if (ms <= 0) {
+        // the moment the obra was ready, for his «cansado de la obra» mood
+        const g = getState()
+        if (g.work.startedAt != null) voice.noteObraDone(g.work.startedAt + WORK_MS - g.workSkipMs)
+        actions.finishWork()
+        sfx('ready')
+      }
     }
     tick()
     const id = window.setInterval(tick, 250)
     return () => clearInterval(id)
-  }, [running, skip])
+  }, [working, skip])
   return remaining
 }
 
 export default function App() {
-  const onboarded = useGame((s) => s.onboarded)
-  const status = useGame((s) => s.adventure.status)
-  const [ref, width] = useWidth()
-  const [tab, setTab] = useState<Tab>('home')
+  const s = useGame((g) => g)
+  const [tab, setTabState] = useState<TabId>('inicio')
+  const [mapaView, setMapaView] = useState<MapaView>('estancia')
+  const setTab = (t: TabId) => {
+    setTabState(t)
+    actions.visited(t)
+  }
+  /** A welcome's button: Áreas and Aventuras are the Mapa tab's two views. */
+  const goTo = (u: Unlock) => {
+    if (u === 'areas' || u === 'aventuras') {
+      setMapaView(u === 'areas' ? 'estancia' : 'viajes')
+      setTab('mapa')
+    } else setTab(u)
+  }
   const [view, setView] = useState<View>('tabs')
-  const [toast, setToast] = useState<{ key: number; title: string; sub: string } | null>(null)
-  const [fill, setFill] = useState<{ from: number; start: FillStep }>({ from: ENERGY_GOAL, start: 'grow' })
+  // Paucho up close when the bar is full: thanks (and the herraduras), then what he'll build
+  const [talk, setTalk] = useState<'thanks' | 'work' | null>(null)
+  // what Paucho says in the field for a moment
+  const [fieldSay, setFieldSay] = useState<string | null>(null)
+  // a finished obra seen from Home that also closed its area: the area's celebration
+  const [revealAt, setRevealAt] = useState<'obra' | 'area'>('obra')
   const [celebrateKey, setCelebrateKey] = useState(0)
   const [testMenu, setTestMenu] = useState(false)
   const [settings, setSettings] = useState(false)
   const [replayOnboarding, setReplayOnboarding] = useState(false)
+  // the opening video, before the onboarding on the first open (docs/intro-animada.md):
+  // 'playing', then 'played' (the name screen comes next) or 'off' (it didn't play: mate scene)
+  const [intro, setIntro] = useState<'playing' | 'played' | 'off'>(() => (!getState().onboarded && shouldPlayIntro() ? 'playing' : 'off'))
+  const introDone = (played: boolean) => setIntro(played ? 'played' : 'off')
   const [replayStreak, setReplayStreak] = useState(false)
+  const [replayArea, setReplayArea] = useState(false)
+  const [replayRescue, setReplayRescue] = useState(false)
   const [arriving, setArriving] = useState(false)
-  const remaining = useAdventureClock()
+  const [lockedTap, setLockedTap] = useState<TabId | null>(null)
+  // rachas de a dos: an invite from a link, and a racha gone cold being recalentada
+  const pendingInvite = useDuo((d) => d.pending)
+  const [reheating, setReheating] = useState<DuoView | null>(null)
+  const today = todayKey(s)
+  const [askPush, setAskPush] = useState(false)
+  const [fullPending, setFullPending] = useState(false)
+  const remaining = useWorkClock()
   const testMode = new URLSearchParams(location.search).has('test')
+  // the session's greeting: said once; a session that lasts after an hour away starts again
+  const greeted = useRef(false)
+  const [greetTick, setGreetTick] = useState(0)
+  useEffect(() => {
+    let hiddenAt: number | null = null
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') hiddenAt = now()
+      else if (hiddenAt != null && now() - hiddenAt >= 60 * 60 * 1000) {
+        hiddenAt = null
+        voice.startSession()
+        greeted.current = false
+        setGreetTick((n) => n + 1)
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [])
+  const morning = mateDue(s) && view === 'tabs' && !replayOnboarding
+  // a streak goal reached this morning: its celebration comes after the mate
+  const [goalDone, setGoalDone] = useState<number | null>(null)
+  // the morning works out the streak first: termos for the days missed, or a rescue
+  useEffect(() => {
+    if (morning) actions.openDay()
+  }, [morning])
 
-  useEffect(preloadGauchito, [])
+  useEffect(preloadPaucho, [])
+
+  // today's mate counts for every racha de a dos; coming back to the app gets the list again
+  const mateToday = s.mates.includes(today)
+  useEffect(() => {
+    if (mateToday) duoMate()
+  }, [mateToday, today])
+  useEffect(() => {
+    const onVisible = () => document.visibilityState === 'visible' && void refreshDuo()
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [])
+
+  // from day 1, each day brings its encargos (and Mondays, the week's)
+  useEffect(() => {
+    if (s.onboarded) actions.openEncargos()
+  }, [s.onboarded, today, tab])
+
+  // what is on screen, for the error log (Ajustes → Errores)
+  const where = !s.onboarded || replayOnboarding ? 'onboarding' : morning ? 'racha' : view !== 'tabs' ? view : tab
+  useEffect(() => setErrorScreen(settings ? `${where}+ajustes` : testMenu ? `${where}+prueba` : where), [where, settings, testMenu])
 
   // Out of the onboarding into Home: the blue of the last screen fades away, the panel
-  // comes up like Finch's, and Gauchito celebrates as he lands.
+  // comes up like Finch's, and Paucho celebrates as he lands.
   const arrive = () => {
-    setTab('home')
+    setTab('inicio')
     setView('tabs')
     setArriving(true)
     window.setTimeout(() => setCelebrateKey((k) => k + 1), 450)
     window.setTimeout(() => setArriving(false), 1200)
   }
-  const wasOnboarded = useRef(onboarded)
+  const wasOnboarded = useRef(s.onboarded)
   useEffect(() => {
-    if (onboarded && !wasOnboarded.current) arrive()
-    wasOnboarded.current = onboarded
-  }, [onboarded]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (s.onboarded && !wasOnboarded.current) arrive()
+    wasOnboarded.current = s.onboarded
+  }, [s.onboarded]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Every screen starts at the top (the story screen is long and scrolls).
   useEffect(() => {
     window.scrollTo(0, 0)
-  }, [view, tab, onboarded])
+  }, [view, tab, s.onboarded])
 
+
+  // Watching the trip when he gets back: straight to his story.
   useEffect(() => {
-    if (!toast) return
-    const t = window.setTimeout(() => setToast(null), 2600)
-    return () => clearTimeout(t)
-  }, [toast])
+    if (s.work.status === 'done' && view === 'trip') setView('story')
+  }, [s.work.status, view])
 
-  // When the adventure ends while watching it, go straight to the story.
-  useEffect(() => {
-    if (status === 'returned' && view === 'run') setView('story')
-  }, [status, view])
-
-  const openAdventure = () => {
-    if (status === 'ready') {
-      setFill({ from: ENERGY_GOAL, start: 'grow' })
-      setView('ready')
-    } else if (status === 'running') setView('run')
-    else if (status === 'returned') setView('story')
-    else setTab('adventure')
+  const startJob = () => setTalk('work')
+  const reveal = () => {
+    setRevealAt('obra')
+    setView(nextJob(getState())?.kind === 'trip' ? 'story' : 'reveal')
+  }
+  const say = (line: string, ms = 5000) => {
+    setFieldSay(line)
+    window.setTimeout(() => setFieldSay((l) => (l === line ? null : l)), ms)
+  }
+  // the mate recalentado by the habit that also filled the bar: said after the full bar's talk
+  const laterSay = useRef<string | null>(null)
+  const talkDone = (started: boolean) => {
+    setTalk(null)
+    setFullPending(false)
+    setTab('inicio')
+    const warm = laterSay.current
+    laterSay.current = null
+    if (warm) say(warm, 6000)
+    if (!started) return
+    if (!warm && nextJob(getState())?.kind !== 'trip') say(voice.say('sale_campo'))
+    // he just set off for eight hours: the moment to offer to let you know
+    if (shouldAskPush(getState())) window.setTimeout(() => setAskPush(true), 5200)
   }
 
-  // Like Finch: a toast for each habit, and when the bar fills, the full-energy sequence.
+  // Like Finch: a cheer for each habit, and when the bar fills, the full-energy sequence.
   const completeHabit = (id: string) => {
-    const before = getState().energy
+    const before = encargosToCobrar(getState())
     const r = actions.completeHabit(id)
+    // (not when this habit closed the day: Paucho is already saying so up close, the badge is enough)
+    const g = getState()
+    const dayDone = habitsToday(g).every((h) => finished(g, h) || skippedToday(g).includes(h))
+    const encargo = encargosToCobrar(g) > before && !dayDone ? voice.say('encargo_cumplido') : null
     setCelebrateKey((k) => k + 1)
-    setToast({
-      key: Date.now(),
-      title: PRAISE[Math.floor(Math.random() * PRAISE.length)],
-      sub: r.firstTime ? '¡Primera vez que lo completás!' : r.coins > 0 ? `+${r.coins} monedas` : `+${r.energy} de energía`,
-    })
+    const warm = r.recalentado ? voice.say('recalentado', { dias: r.recalentado }) : null
     if (r.full) {
-      window.setTimeout(() => {
-        setToast(null)
-        setFill({ from: before, start: 'max' })
-        setView('ready')
-      }, 900)
+      voice.endMood()
+      laterSay.current = warm ?? encargo
+      // Home counts the bar up to the top (the herraduras held back), Paucho cheers in the
+      // field, then he comes up close to thank you and hand them over
+      setFullPending(true)
+      say(voice.say('barra_llena'), 1300)
+      window.setTimeout(() => setTalk('thanks'), 1400)
+      return
     }
+    if (warm) {
+      voice.endMood()
+      return say(warm, 6000)
+    }
+    // his low mood lifts with the first habit: that line comes before the encargo's
+    if (encargo && !voice.sessionMood()) return say(encargo, 3000)
+    // Paucho cheers in the field (the energy or herraduras already flew to where they add up)
+    say(voice.praise(id, r.firstTime), 2200)
+  }
+
+  const backHome = () => {
+    setTab('inicio')
+    setView('tabs')
   }
 
   let content
-  if (!onboarded) {
-    content = <Onboarding />
+  if ((!s.onboarded || replayOnboarding) && intro === 'playing') {
+    content = <Intro onDone={introDone} />
+  } else if (!s.onboarded) {
+    content = <Onboarding afterIntro={intro === 'played'} />
   } else if (replayOnboarding) {
     content = (
       <Onboarding
+        afterIntro={intro === 'played'}
         onPreviewDone={() => {
           setReplayOnboarding(false)
+          setIntro('off')
           arrive()
         }}
       />
     )
   } else if (replayStreak) {
     content = <StreakDay onNext={() => setReplayStreak(false)} />
-  } else if (view === 'ready') {
-    content = (
-      <EnergyFull
-        width={width}
-        from={fill.from}
-        start={fill.start}
-        remainingMs={remaining}
-        onDone={() => {
-          setTab('home')
-          setView('tabs')
+  } else if (replayRescue) {
+    content = <Rescue days={2} preview onDone={() => setReplayRescue(false)} />
+  } else if (replayArea) {
+    content = <AreaDone area={areaView(s.jobsDone).area} onDone={() => setReplayArea(false)} />
+  } else if (goalDone != null) {
+    content = <GoalDone goal={goalDone} onDone={() => setGoalDone(null)} />
+  } else if (morning) {
+    // each new day opens with its mate, and the streak counts one more; a streak gone cold
+    // is offered a rescue first
+    const ds = s.dayStart?.day === todayKey(s) ? s.dayStart : null
+    const days = streak({ ...keptDays(s), [todayKey(s)]: ['mate'] }, todayKey(s))
+    content = !ds ? null : ds.away ? (
+      <WelcomeBack days={ds.away} onDone={() => setTab('inicio')} />
+    ) : ds.rescue && !ds.rescue.offered ? (
+      <Rescue days={ds.rescue.days} onDone={() => setTab('inicio')} />
+    ) : (
+      <StreakDay
+        key={ds.day}
+        first={false}
+        days={days}
+        goal={s.streakGoal}
+        saved={s.savedDays}
+        termo={ds.termo.length}
+        termos={s.termos}
+        today={todayKey(s)}
+        rescue={ds.rescue?.days ?? 0}
+        onNext={() => {
+          actions.cebarMate()
+          setTab('inicio')
+          if (s.streakGoal && days >= s.streakGoal) setGoalDone(s.streakGoal)
         }}
       />
     )
-  } else if (view === 'run') {
-    content = <AdventureRun remainingMs={remaining} onHome={() => setView('tabs')} />
+  } else if (view === 'reveal') {
+    content = <Reveal startAt={revealAt} onDone={backHome} />
   } else if (view === 'story') {
-    content = (
-      <StoryReward
-        onClaim={() => {
-          actions.claimReward()
-          setTab('ranch')
-          setView('tabs')
-        }}
-      />
-    )
+    content = <TripStory onDone={backHome} />
+  } else if (view === 'trip') {
+    content = <TripRun remainingMs={remaining} onHome={() => setView('tabs')} />
   } else {
+    const status = s.work.status
     content = (
       <>
         <main className={`tabs${arriving ? ' tabs--arriving' : ''}`} key={tab}>
-          {tab === 'home' && (
+          {tab === 'inicio' && (
             <Home
-              width={width}
               celebrateKey={celebrateKey}
               remainingMs={remaining}
               onCompleteHabit={completeHabit}
-              onAdventure={openAdventure}
-              onTapGauchito={() => setCelebrateKey((k) => k + 1)}
-              onSecretTap={() => setTestMenu(true)}
+              fullPending={fullPending}
+              hidePaucho={talk != null || lockedTap != null || (s.dog.arrived && !s.dog.name)}
+              say={fieldSay}
+              onAreaDone={() => {
+                setRevealAt('area')
+                setView('reveal')
+              }}
+              onStartJob={startJob}
+              onReveal={reveal}
+              onWatchTrip={() => setView('trip')}
+              onTapPaucho={() => {
+                sfx('cheer')
+                setCelebrateKey((k) => k + 1)
+                say(voice.tapLine(), 3000)
+              }}
               onSettings={() => setSettings(true)}
             />
           )}
-          {tab === 'adventure' && <AdventureTab remainingMs={remaining} onOpen={openAdventure} />}
-          {tab === 'ranch' && <Ranch width={width} />}
+          {tab === 'casita' && <Casita />}
+          {tab === 'paucho' && <PauchoTab onShop={() => setTab('casita')} onReheat={setReheating} />}
+          {tab === 'encargos' && <Encargos onGoHome={() => setTab('inicio')} />}
+          {tab === 'mapa' && (
+            <MapaTab
+              view={mapaView}
+              onView={setMapaView}
+              remainingMs={remaining}
+              onGoHome={() => setTab('inicio')}
+              onStart={startJob}
+              onWatch={() => setView('trip')}
+              onStory={() => setView('story')}
+            />
+          )}
         </main>
-        <BottomNav tab={tab} onTab={setTab} badges={{ adventure: status === 'ready' || status === 'returned' }} />
+        <BottomNav
+          tab={tab}
+          open={navOpen(s)}
+          name={s.name}
+          face={<PauchoFace outfit={s.outfit} className="nav5__face" />}
+          badges={{
+            inicio: tab !== 'inicio' && (status === 'ready' || status === 'done'),
+            casita: tab !== 'casita' && (s.unlocked.includes('casita') && !s.room.includes(FIRST_BED) || canBuySomething(s)),
+            encargos: encargosToCobrar(s),
+          }}
+          onTab={setTab}
+          onLocked={(t) => {
+            feel('locked', 'warning')
+            setLockedTap(t)
+          }}
+        />
       </>
     )
   }
 
+  const welcome = view === 'tabs' && s.onboarded && !replayOnboarding && !replayStreak && !replayArea && !replayRescue && !morning
+
+  // Paucho greets you once per session, in the field, when you land on Home with nothing else
+  // going on (a finished obra has its own up-close greeting, so that session skips this one).
+  const welcomeShowing = (s.dog.arrived && !s.dog.name) || s.unlockQueue.length > 0 || askPush
+  const homeFree = welcome && tab === 'inicio' && !talk && !welcomeShowing && !lockedTap && !settings && !testMenu && !arriving && goalDone == null
+  useEffect(() => {
+    if (!homeFree || greeted.current) return
+    greeted.current = true
+    if (s.work.status === 'done') return
+    const g = voice.greeting()
+    if (g?.text) say(g.text, 5000)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [homeFree, greetTick])
   return (
-    <div className="app" ref={ref}>
+    <div className="app">
       {content}
       {arriving && <div className="arrive-veil" aria-hidden />}
-      {toast && view === 'tabs' && <HabitToast key={toast.key} title={toast.title} sub={toast.sub} />}
+      {talk && <FullTalk start={talk} onCoinsLanded={() => setFullPending(false)} onDone={talkDone} />}
+      {welcome && s.dog.arrived && !s.dog.name && <DogArrival />}
+      {welcome && !(s.dog.arrived && !s.dog.name) && s.unlockQueue.length > 0 && <UnlockWelcome tab={s.unlockQueue[0]} onGo={goTo} />}
+      {welcome && askPush && !(s.dog.arrived && !s.dog.name) && s.unlockQueue.length === 0 && <NotifAsk onClose={() => setAskPush(false)} />}
+      {welcome && pendingInvite && !talk && <AcceptInvite code={pendingInvite} onDone={(ok) => ok && setTab('paucho')} />}
+      {reheating && (
+        <ReheatTalk
+          duo={reheating}
+          onDone={() => {
+            setReheating(null)
+            void refreshDuo()
+          }}
+        />
+      )}
+      {lockedTap && <LockedTab tab={lockedTap} onClose={() => setLockedTap(null)} />}
       {settings && (
         <Settings
           onClose={() => setSettings(false)}
@@ -207,8 +394,28 @@ export default function App() {
           }}
         />
       )}
-      {testMenu && <TestMenu onClose={() => setTestMenu(false)} onOnboarding={() => setReplayOnboarding(true)} onStreak={() => setReplayStreak(true)} />}
-      {testMode && onboarded && !testMenu && !replayOnboarding && !replayStreak && view === 'tabs' && (
+      {testMenu && (
+        <TestMenu
+          onClose={() => setTestMenu(false)}
+          onOnboarding={() => {
+            // the replay opens with the intro too, seen or not
+            setIntro('playing')
+            setReplayOnboarding(true)
+          }}
+          onAskPush={() => setAskPush(true)}
+          onStreak={() => setReplayStreak(true)}
+          onArea={() => setReplayArea(true)}
+          onRescue={() => setReplayRescue(true)}
+          onGreet={() => {
+            // the menu closes and Paucho greets again, in the mood just forced
+            setTestMenu(false)
+            setTab('inicio')
+            greeted.current = false
+            setGreetTick((n) => n + 1)
+          }}
+        />
+      )}
+      {testMode && s.onboarded && !testMenu && !replayOnboarding && !replayStreak && !replayArea && !replayRescue && view === 'tabs' && (
         <button className="testfab" onClick={() => setTestMenu(true)} aria-label="Menú de prueba">
           🛠
         </button>

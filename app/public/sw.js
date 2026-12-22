@@ -3,22 +3,25 @@
 // and "night" at 21:00. The push from GitHub only says which one it is; the text is
 // written here, on the phone. Morning and night are plain greetings. The reminder reads
 // the snapshot the app keeps in IndexedDB (src/game/reminderSnapshot.ts): what is done
-// today, what is missing, and where Gauchito is.
+// today, what is missing, and what Paucho is building. This is Gauchito 2's (branch
+// "areas"): its snapshot is the "gauchito-v2" database, with the obras (v: 3).
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()))
 
 // ---- reading the snapshot ----------------------------------------------
 
-function readSnapshot() {
+const readSnapshot = () => readKv('reminder')
+
+function readKv(key) {
   return new Promise((resolve) => {
     try {
-      const req = indexedDB.open('guachito', 1)
+      const req = indexedDB.open('gauchito-v2', 1)
       req.onupgradeneeded = () => req.result.createObjectStore('kv')
       req.onerror = () => resolve(null)
       req.onsuccess = () => {
         const db = req.result
         try {
-          const get = db.transaction('kv').objectStore('kv').get('reminder')
+          const get = db.transaction('kv').objectStore('kv').get(key)
           get.onsuccess = () => resolve(get.result || null)
           get.onerror = () => resolve(null)
         } catch {
@@ -53,18 +56,17 @@ const FALLBACK = { title: 'Gauchito 🧉', body: '¿Cómo vienen los hábitos de
 function today(s, now) {
   const name = s.name || 'Gauchito'
   const you = (s.playerName || '').trim()
-  const a = s.adventure || {}
   const completions = s.completions || {}
   const doneIds = completions[dayKey(now)] || []
+  const work = s.work || {}
   return {
     name,
     you,
     toYou: you ? `, ${you}` : '', // "¡Vas 1/3, Nacho!"
     hey: you ? `${you}, ` : '', // "Nacho, solo falta…"
-    a,
-    back: a.status === 'returned' || (a.status === 'running' && a.returnAt && now.getTime() >= a.returnAt),
-    where: a.episode ? ` de “${a.episode}”` : '',
-    gift: s.rewardItem ? ` y un regalo para el rancho: ${s.rewardItem}` : '',
+    work,
+    job: work.job || 'la próxima obra',
+    finished: work.status === 'done' || (work.status === 'working' && work.doneAt && now.getTime() >= work.doneAt),
     completions,
     done: s.habits.filter((h) => doneIds.includes(h.id)),
     missing: s.habits.filter((h) => !doneIds.includes(h.id)),
@@ -87,18 +89,25 @@ function greet(kind, s, now = new Date()) {
 
 function composeReminder(s, now = new Date()) {
   if (!s || !Array.isArray(s.habits)) return FALLBACK
-  const { name, toYou, hey, a, back, where, gift, completions, done, missing } = today(s, now)
+  const { name, toYou, hey, work, job, finished, completions, done, missing } = today(s, now)
   const title = `${name} 🧉`
 
-  // Where Gauchito is comes first: it's the most interesting news.
-  if (back) {
-    return { title: `¡${name} volvió!`, body: cap(`${hey}volvió${where} con una historia para contarte${gift}.`) }
+  // What Paucho is up to comes first: it's the most interesting news.
+  // the trip to the south is a job too, but he travels instead of building
+  if (work.trip) {
+    if (finished) return { title: `¡${name} volvió del sur!`, body: cap(`${hey}entrá, que tiene una historia para contarte 🧉`) }
+    if (work.status === 'ready') return { title: `¡${name} está listo!`, body: `Juntó toda la energía${toYou}. Entrá a mandarlo de viaje al sur 🐴` }
+    if (work.status === 'working') return { title, body: `${name} anda de viaje por el sur. Vuelve a las ${hhmm(work.doneAt)}.` }
   }
-  if (a.status === 'running') {
-    return { title, body: `${name} anda por las pampas${a.episode ? ` (“${a.episode}”)` : ''}. Vuelve a las ${hhmm(a.returnAt)}.` }
+  if (finished) {
+    return { title: `¡${name} terminó ${job}!`, body: cap(`${hey}entrá a ver cómo quedó 🔨✨`) }
   }
-  if (a.status === 'ready') {
-    return { title: `¡${name} está listo!`, body: `Juntó toda la energía${toYou}. Entrá a mandarlo de aventura 🐴` }
+  if (work.status === 'ready') {
+    return { title: `¡${name} está listo!`, body: `Juntó toda la energía${toYou}. Entrá a mandarlo a construir ${job} 🔨` }
+  }
+  if (work.status === 'working') {
+    const extra = missing.length ? ` Mientras, ${label(missing[0])} te da herraduras para la casita.` : ''
+    return { title, body: `${name} está construyendo ${job}. Termina a las ${hhmm(work.doneAt)}.${extra}` }
   }
 
   if (s.habits.length > 0 && missing.length === 0) {
@@ -107,7 +116,7 @@ function composeReminder(s, now = new Date()) {
       body: pick(
         [
           `Cumpliste todo. ${name} toma unos mates en el rancho, orgulloso de vos.`,
-          `Hoy no faltó nada. ${name} ya está pensando en la aventura de mañana.`,
+          `Hoy no faltó nada. ${name} ya está pensando en ${job}.`,
           `${list(done)}: todo hecho. ¡Qué día!`,
         ],
         now,
@@ -129,27 +138,30 @@ function composeReminder(s, now = new Date()) {
         [
           `${hey}${name} ya ensilló el caballo. Hoy te esperan ${list(missing)}.`,
           `¿Arrancamos${toYou}? Con ${label(missing[0])} ${name} empieza a juntar energía.`,
-          `El perro y ${name} te esperan en el rancho${toYou}. Hoy toca ${list(missing)}.`,
+          `${name} te espera en el rancho${toYou}. Hoy toca ${list(missing)}.`,
         ],
         now,
       ),
     }
   }
 
-  // Three habits fill the bar (s.toGo); older snapshots don't say, so count what's missing.
+  // Today's bar is already full: what's left gives herraduras for the casita.
+  if (s.resting) {
+    return { title, body: `¡Vas ${done.length}/${s.habits.length}${toYou}! Cada hábito que sumes ahora son herraduras para la casita de ${name}.` }
+  }
   const toGo = typeof s.toGo === 'number' ? s.toGo : missing.length
   if (toGo === 1) {
     return {
       title,
       body: pick(
-        [cap(`${hey}con un hábito más ${name} sale de aventura. ¿${label(missing[0])}?`), `¡Casi${toYou}! Te falta uno para que ${name} salga de aventura.`],
+        [cap(`${hey}con un hábito más ${name} arranca ${job}. ¿${label(missing[0])}?`), `¡Casi${toYou}! Te falta uno para que ${name} se ponga a construir.`],
         now,
       ),
     }
   }
   return {
     title,
-    body: `¡Vas ${done.length}/${s.habits.length}${toYou}! Ya hiciste ${list(done)}. Con ${toGo} más ${name} sale de aventura.`,
+    body: `¡Vas ${done.length}/${s.habits.length}${toYou}! Ya hiciste ${list(done)}. Con ${toGo} más ${name} arranca ${job}.`,
   }
 }
 function compose(kind, s, now = new Date()) {
@@ -165,7 +177,7 @@ async function showReminder(kind = 'reminder', fallback = {}) {
     icon: 'icon-192.png',
     badge: 'icon-192.png',
     // One tag per kind, so a new one never silently replaces an earlier one.
-    tag: kind === 'reminder' ? 'guachito-daily' : `guachito-${kind}`,
+    tag: kind === 'reminder' ? 'gauchito2-daily' : `gauchito2-${kind}`,
   })
 }
 
@@ -179,8 +191,37 @@ self.addEventListener('push', (event) => {
     /* plain-text payload: ignore */
   }
   const { kind, title, body } = payload
-  event.waitUntil(showReminder(kind, title && body ? { title, body } : {}))
+  // an empty push may be news from a racha de a dos: the text waits on the server
+  event.waitUntil(
+    (kind ? Promise.resolve(false) : showDuoNews()).then((shown) => shown || showReminder(kind, title && body ? { title, body } : {})),
+  )
 })
+
+// ---- rachas de a dos ------------------------------------------------------
+// The app keeps where the server is and who you are under "duo" (src/game/duo.ts); the
+// server keeps what happened (accepted, «Avisale», your friend cebó, recalentada) until
+// asked. Shows them and says whether there was any.
+async function showDuoNews() {
+  try {
+    const me = await readKv('duo')
+    if (!me || !me.url) return false
+    const res = await fetch(`${me.url}/f/inbox`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: me.id, key: me.key }),
+    })
+    const { inbox } = await res.json()
+    if (!inbox || !inbox.length) return false
+    await Promise.all(
+      inbox.slice(-3).map((n, i) =>
+        self.registration.showNotification(n.title, { body: n.body, icon: 'icon-192.png', badge: 'icon-192.png', tag: `gauchito2-duo-${Date.now()}-${i}` }),
+      ),
+    )
+    return true
+  } catch {
+    return false
+  }
+}
 
 // "Ver mensajes" in Ajustes asks for one of today's messages right away.
 self.addEventListener('message', (event) => {
