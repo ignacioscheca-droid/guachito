@@ -1,9 +1,14 @@
 # Gauchito's "the obra is done" notification: the app tells this worker when Paucho's job
-# ends, and a Durable Object alarm sends the push at that moment (GitHub's crons only do the
-# fixed 9/16/21 ones). Deployed by .github/workflows/push-worker.yml.
+# ends, and a Durable Object alarm sends the push at that moment. It also sends the
+# daily 9/16/21 ones. Deployed by .github/workflows/push-worker.yml.
 name = "gauchito-push"
 main = "src/index.js"
 compatibility_date = "2025-06-01"
+
+# Daily notifications (src/daily.js): 9:00, 16:00 and 21:00 in Madrid, as UTC hours in
+# summer (7, 14, 19) and winter (8, 15, 20). The worker skips the hours that aren't a slot.
+[triggers]
+crons = ["0 7,8,14,15,19,20 * * *"]
 
 [[durable_objects.bindings]]
 name = "TIMER"

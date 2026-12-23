@@ -2,14 +2,17 @@
 // `at` when the job ends (ms). One Durable Object per phone keeps it and sets an alarm; the
 // alarm sends an empty Web Push (no payload, so nothing to encrypt). The phone's service
 // worker writes the text itself from what it knows ("¡Paucho terminó la cucha!").
-// Secrets: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY (the same keys as the daily notifications).
+// It also sends the three daily notifications, from a cron (daily.js).
+// Secrets: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, and PUSH_SUBSCRIPTION (the phone that gets the daily ones).
 //
 // Rachas de a dos (Gauchito 2, doc 09): POST /f { id, key, name, sub, o } runs one operation
 // of duoHub.js (the rules, compiled from the app) on a single Durable Object, `Hub`, that keeps
 // every player, invite and racha. What the friend should hear goes to their inbox and an empty
 // push wakes their phone; its service worker asks POST /f/inbox { id, key } for the text.
 
+import { sendDaily } from './daily.js'
 import { emptyHub, hello, HubError, run } from './duoHub.js'
+import { sendPush } from './webpush.js'
 
 const ALLOWED = ['https://ignacioscheca-droid.github.io', 'http://localhost:5173']
 const DAY = 86_400_000
@@ -67,6 +70,10 @@ export class Hub {
 }
 
 export default {
+  // the daily notifications (daily.js)
+  async scheduled(event, env) {
+    await sendDaily(event.scheduledTime, env)
+  },
   async fetch(req, env) {
     const origin = req.headers.get('Origin') ?? ''
     const cors = {
@@ -97,34 +104,4 @@ export default {
     await stub.fetch('https://timer/set', { method: 'POST', body: JSON.stringify({ sub: { endpoint: sub.endpoint }, at: Math.max(at, now + 1000) }) })
     return new Response('ok', { headers: cors })
   },
-}
-
-// ---- Web Push without a payload: a VAPID-signed POST to the subscription's endpoint ----
-
-const b64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
-const unb64url = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (s.length % 4)) % 4)), (c) => c.charCodeAt(0))
-const text = (s) => new TextEncoder().encode(s)
-
-async function vapidJwt(audience, env) {
-  const pub = unb64url(env.VAPID_PUBLIC_KEY)
-  const key = await crypto.subtle.importKey(
-    'jwk',
-    { kty: 'EC', crv: 'P-256', d: env.VAPID_PRIVATE_KEY, x: b64url(pub.slice(1, 33)), y: b64url(pub.slice(33, 65)), ext: true },
-    { name: 'ECDSA', namedCurve: 'P-256' },
-    false,
-    ['sign'],
-  )
-  const head = b64url(text(JSON.stringify({ typ: 'JWT', alg: 'ES256' })))
-  const claims = b64url(text(JSON.stringify({ aud: audience, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'mailto:guachito@users.noreply.github.com' })))
-  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, text(`${head}.${claims}`))
-  return `${head}.${claims}.${b64url(sig)}`
-}
-
-async function sendPush(sub, env) {
-  const jwt = await vapidJwt(new URL(sub.endpoint).origin, env)
-  const res = await fetch(sub.endpoint, {
-    method: 'POST',
-    headers: { TTL: String(6 * 3600), Urgency: 'high', Authorization: `vapid t=${jwt}, k=${env.VAPID_PUBLIC_KEY}` },
-  })
-  console.log('push', res.status, await res.text())
 }

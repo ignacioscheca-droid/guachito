@@ -19,10 +19,11 @@ Open the printed `Network:` URL on a phone on the same Wi‑Fi. On iPhone, Share
 
 ## Daily reminder
 
-`.github/workflows/reminder.yml` sends a Web Push at 16:00 (Madrid) to the phone
-subscription stored in the `PUSH_SUBSCRIPTION` secret. To set it up on a phone:
+The cron of the Cloudflare worker (`push-worker/src/daily.js`) sends a Web Push at 9:00,
+16:00 and 21:00 (Madrid) to the phone subscription stored in the `PUSH_SUBSCRIPTION` secret. To set it up on a phone:
 install the app from the Home Screen, open Ajustes → Activar notificaciones, and
-save the code it shows as that secret. Run the workflow by hand to test.
+save the code it shows as that secret. Then run the «Push worker» workflow, so the worker
+gets the new value, and «Daily notifications» to send one now.
 
 ## Playtest helpers
 
@@ -49,7 +50,7 @@ design/
   tools/rive_export.py   exports the open Rive file to app/public/rive/guachito.riv
   tools/contact.py       contact sheets for reviewing art
   tools/ranch_preview.py renders the ranch layout for review
-scripts/send-reminder.mjs  the daily push, run by .github/workflows/reminder.yml
+scripts/send-reminder.mjs  a daily push by hand, run by .github/workflows/reminder.yml
   tools/legacy/          the old cut-from-boards pipeline (superseded)
   rive/                  Rive parts + how the rig is built
 ```

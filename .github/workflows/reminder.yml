@@ -1,17 +1,9 @@
-# Gauchito's daily notifications, Madrid time: buen día 9:00, reminder 16:00,
-# buenas noches 21:00. Each time has two crons, for summer (UTC+2) and winter
-# (UTC+1) time; they fire at :50 UTC, before the busy top of the hour, and the
-# script waits for the full hour. The cron that doesn't land on a slot exits.
+# Sends one of Gauchito's daily notifications now, by hand, to test them. The real ones (9:00,
+# 16:00 and 21:00 in Madrid) come from the Cloudflare worker's cron (push-worker/src/daily.js):
+# GitHub started these runs hours late, so they stopped arriving.
 name: Daily notifications
 
 on:
-  schedule:
-    - cron: '50 6 * * *' # 9:00 summer
-    - cron: '50 7 * * *' # 9:00 winter
-    - cron: '50 13 * * *' # 16:00 summer
-    - cron: '50 14 * * *' # 16:00 winter
-    - cron: '50 18 * * *' # 21:00 summer
-    - cron: '50 19 * * *' # 21:00 winter
   workflow_dispatch:
     inputs:
       kind:
@@ -23,7 +15,7 @@ on:
 jobs:
   notify:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,5 +29,4 @@ jobs:
           VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
-          SCHEDULE: ${{ github.event.schedule }}
           KIND: ${{ inputs.kind }}

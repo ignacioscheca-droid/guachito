@@ -245,10 +245,11 @@ C ceremonias, U interfaz, P ritmo, T técnica), each marked "Automático", "Juez
 - Deploy: push to `main` → `.github/workflows/deploy.yml` → GitHub Pages at
   `https://ignacioscheca-droid.github.io/guachito/` (base path from `BASE_PATH`).
 - Daily notifications, Europe/Madrid: buen día 9:00 (`morning`), reminder 16:00
-  (`reminder`), buenas noches 21:00 (`night`). `.github/workflows/reminder.yml` runs
-  `scripts/send-reminder.mjs`; each time has two UTC crons (summer/winter) at :50, and
-  the script works out the Madrid hour from the cron that fired, waits for :00 and sends
-  (the other cron exits). Manual test: `gh workflow run reminder.yml -f kind=night`.
+  (`reminder`), buenas noches 21:00 (`night`). Since 2026-12-23 the Cloudflare worker's cron sends
+  them (`push-worker/src/daily.js`, tests in `push-worker/test/`): it fires at the summer and winter
+  UTC hours and skips the ones that aren't a Madrid slot. GitHub's crons ran 3 to 10 hours late, so
+  nothing arrived. Manual test: `gh workflow run reminder.yml -f kind=night`. After changing a secret
+  (`PUSH_SUBSCRIPTION` too), run the «Push worker» workflow: the worker keeps its last deploy's values.
   Secrets: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `PUSH_SUBSCRIPTION` (copied from the
   app's Ajustes on the phone; set 2026-10-08). The public key is also in
   `app/src/game/push.ts`. iPhone push only works from the installed Home Screen app.

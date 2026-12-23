@@ -1,6 +1,6 @@
 // Gauchito service worker: shows the daily notifications and opens the app on tap.
-// Three a day (.github/workflows/reminder.yml): "morning" at 9:00, "reminder" at 16:00
-// and "night" at 21:00. The push from GitHub only says which one it is; the text is
+// Three a day (push-worker/src/daily.js): "morning" at 9:00, "reminder" at 16:00
+// and "night" at 21:00. The push only says which one it is; the text is
 // written here, on the phone. Morning and night are plain greetings. The reminder reads
 // the snapshot the app keeps in IndexedDB (src/game/reminderSnapshot.ts): what is done
 // today, what is missing, and what Paucho is building. This is Gauchito 2's (branch

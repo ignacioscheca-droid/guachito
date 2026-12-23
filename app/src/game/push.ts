@@ -1,5 +1,5 @@
-// Daily notifications: the phone subscribes to Web Push here; a scheduled GitHub
-// Action (.github/workflows/reminder.yml) sends them at 9:00, 16:00 and 21:00 (Madrid).
+// Daily notifications: the phone subscribes to Web Push here; the Cloudflare
+// worker's cron (push-worker/src/daily.js) sends them at 9:00, 16:00 and 21:00 (Madrid).
 // iPhone only allows this once Gauchito is added to the Home Screen.
 import { saveReminderSnapshot } from './reminderSnapshot'
 import { todayKey, type GameState } from './store'
@@ -9,7 +9,7 @@ const VAPID_PUBLIC_KEY = 'BCp_BYxwkOCUJcUayhzQTSXevG3sz8tBXnbzUht2Bso5O9TI_vyP8b
 
 export type NotificationKind = 'morning' | 'reminder' | 'night'
 
-/** The three daily notifications; the times must match .github/workflows/reminder.yml. */
+/** The three daily notifications; the times must match push-worker/src/daily.js. */
 export const NOTIFICATIONS: { kind: NotificationKind; time: string; emoji: string }[] = [
   { kind: 'morning', time: '9:00', emoji: '☀️' },
   { kind: 'reminder', time: '16:00', emoji: '🧉' },
