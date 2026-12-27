@@ -100,12 +100,20 @@ and only "¡Sí, avisame!" opens the phone's dialog. Its design is the owner's, 
     free, then `REHEAT_PRICE` (50); otherwise it is back to 0.
   - Live since 2026-12-10 through the worker; the test menu's «Rachas de a dos de prueba» runs the same hub
     in the phone with 4 made-up friends (`gauchito.v2.duo`, `gauchito.v2.duoDemo`).
-- **Each habit has a plan** (`habitPlans`, `HabitPlan` in store.ts; the ✏️ sheet `PlanSheet` in
-  components/HabitSheets.tsx): times a day (up to `MAX_TIMES`, 10: each time is a whole habit, 10 energy or
-  +5 herraduras, the owner's call; the card shows drops and a gold "+1"), every day / some days / N times a
-  week, and its moment (Al arrancar / Cuando sea / A la noche), which groups Home's cards like Finch's.
+- **Each habit has a plan** (`habitPlans`, `HabitPlan` in game/plans.ts), and ONE sheet edits or creates any habit, everywhere
+  (`Ficha`, `NewFicha` in components/Ficha.tsx; approved 2026-12-27, canvas https://claude.ai/artifact/32jVdDuVd8KjJDGkbVZh3E):
+  - **Days:** 7 round buttons, at least one on (no «N veces por semana»).
+  - **How much:** «veces» (up to `MAX_TIMES`, 10: each one is a whole habit, 10 energy or +5 herraduras) or a goal ticked once
+    (`UNITS`: minutos, horas, páginas, pasos, kilómetros, mililitros). No «vasos»: veces is universal.
+  - **Hours:** optional, up to 3 when there are several veces. The hour gives Home's groups (A la mañana / A la tarde / A la noche / Cuando sea).
+  - **Avisarme:** at the hour, or 10 / 30 / 60 minutes before (`remind`).
+  - Old saves come over in `migratePlans` (store.ts) with `fromOld`: N a week → fixed days, morning → 9:00, night → 21:00.
   Sliding a card left shows «Hoy no puedo» (`skips`): no energy, no harm to the streak, back from the "💤 N" chip.
   Lists and editing are bottom sheets (`Sheet` in ui.tsx); Paucho cheers each habit in the field (no toasts).
+- **A habit's own warnings** (since 2026-12-27): `game/habitPush.ts` sends the worker (`POST /habits`) only ids, days, hours and what
+  is done or skipped today, when it changes. `push-worker/src/habits.js` keeps one `Habits` Durable Object per phone with an alarm for
+  the next one (its timezone, clock changes included; tests in push-worker/test/habits.test.mjs). The push carries ids; `composeHabits`
+  in sw.js writes the text from the snapshot. They need notifications on, from the installed app.
 - **The weekly review (`screens/Review.tsx`, rules in `game/review.ts`, since 2026-12-27):** once a week, on the first
   open of a new week (Monday on), right after the mate and `GoalDone`; it needs 3 days with habits last week. Paucho
   invites you up close, shows the week in his libreta (habits × L–D) and proposes ONE change at most, from the last two
@@ -114,10 +122,8 @@ and only "¡Sí, avisame!" opens the phone's dialog. Its design is the owner's, 
   (`cambiar`) or off the list (`pausar`). `BASICS` are never touched; what you turn down waits 4 weeks. No guilt, no red.
   - **The save:** `planSince` (the day each habit began as it is now; kept in step by `withSince` in store.ts, and a
     changed plan starts over, so it is only judged two weeks later) and `review` (`week`, `log` of answers).
-  - **Sizes:** `LADDERS` in content.ts (leer, ejercicio, meditar, caminar, sol): a plan's `amount` renames the habit
-    («Leer 15 páginas»); also in the ✏️ sheet. The test menu shows three made-up reviews without saving.
+  - **Sizes:** a goal moves along its unit's `rungs` (`UNITS` in plans.ts); `FIRST_SIZE` in content.ts is the first one for a habit without. The test menu shows three made-up reviews without saving.
   - The history per habit is on hold (owner, 2026-12-27; mockups in https://claude.ai/artifact/KV1Ae3FYvhvLcqbNkU3tR6).
-    The new questionnaire is only designed: https://claude.ai/artifact/32jVdDuVd8KjJDGkbVZh3E.
 - **Ceremonies in order:** obra → Paucho's comment → what it unlocked (no «Más tarde») → the next obra's
   invite (Home holds it while `unlockQueue` or the dog's name waits). A locked tab makes Paucho say what it
   waits for and how far you are (`LockedTab` in Welcomes.tsx).
@@ -244,7 +250,7 @@ C ceremonias, U interfaz, P ritmo, T técnica), each marked "Automático", "Juez
 ## Working with the owner
 
 - **Editor de Gauchito** (https://claude.ai/artifact/7rXwqykYcuKpaXBkJSfi9m): every flow with a tab, on phone and computer, where he
-  edits texts, removes screens and leaves notes (its db: `textos`, `pantallas`; never overwrite them). Apply them only when he asks.
+  edits texts, removes screens and leaves notes (its db: `textos`, `pantallas`, `respuestas`; never overwrite them). Apply them only when he asks.
   It is generated from the code by `app/editor/` (README there). Any change that adds, removes or changes a screen or its
   texts rebuilds and republishes it in the same task (a new screen needs its entry in `pantallas.json` and its recipe in
   `recetas.mjs`). Opening it also fires a scheduled task that compares it with `origin/main` and republishes it if it is behind.
@@ -311,26 +317,22 @@ C ceremonias, U interfaz, P ritmo, T técnica), each marked "Automático", "Juez
   (`StreakDay` in `DayOne.tsx`, with its `hint` prop: "¡Un gusto, {nombre}! Deslizá para arriba y empezamos"): cebarlo there IS streak day 1, so `finishOnboarding` already puts
   today in `mates` and the day-1 streak screen does not play again. Night → dawn as the yerba
   pours, Gauchito sips; test menu → "Ver la racha del día 1" replays it · 5) "Bueno, y ahora
-  contame un poco de vos." → questionnaire (`src/screens/Questionnaire.tsx`, questions in
-  `src/game/aboutYou.ts`), only 4 questions, all of them feed `buildPlan`: what brings you
-  (areas, with «Quiero sentirme más tranquilo/a» = `calma`), sleep hours, movement, what you
-  postpone. Wording is wellness only: never "ansiedad", "tratar", "curar" or "diagnóstico", and no
-  question about symptoms or health conditions (a legal decision, not a design one). Gauchito sits above each question taking notes in a libreta,
+  contame un poco de vos." → questionnaire (`src/screens/Questionnaire.tsx`, the table is `AREAS` in
+  `src/game/aboutYou.ts`), 4 questions: choose three of 8 areas, in order, then one question about each with 4 answers.
+  Every answer proposes a habit with its own plan (`PROPOSED` in content.ts). Wording is wellness only: never "ansiedad", "tratar",
+  "curar" or "diagnóstico", and no question about symptoms or health conditions (a legal decision, not a design one). The owner edits
+  the table in the Editor's «Hábitos por respuesta» tab (its db: `respuestas`). Gauchito sits above each question taking notes in a libreta,
   like Duo (`components/Libreta.tsx`: 13 pixel-aligned poses from ChatGPT, brief in the Claude Doc
   "Gauchito — Anotando en la libreta", https://claude.ai/code/artifact/5807fe3f-04b8-4d94-9e80-43c50d447058;
   originals in `escena_libreta/`, local only, imported by `design/tools/import_libreta.py`): he writes,
   looks and blinks on his own and reacts to each answer. Answers are saved as
-  `aboutYou` · 6) pick 1 to 3 habits from the grid: each opens a sheet with how many
-  times a day (`unit`: agua counts vasos) and which days (`HabitPlanFields`, shared with ✏️; starting points in
-  `firstPlan`), and so does one of your own; saved as `habitPlans` · 7) "Armando tus metas…" (Finch 25,
-  with placeholder 5-star reviews instead of "45 million people", left as is on purpose) · 8) "Tu plan" (`src/screens/PlanScreens.tsx`): 7 goals — «Levantarme de la cama» always first
-  (`FIRST_HABIT_GIFT` in content.ts), the picked habits, the two calm ones if `calma` was chosen
-  (`calmPicks`: Respirar hondo 3 veces + Un rato sin pantallas; each shows "Para sentirte con más calma"),
-  up to 2 goals the other answers point to, then Finch's basics (`buildPlan` in
-  `aboutYou.ts`, goals in `STARTER_GOALS`). The plan becomes the daily habits (MAX_HABITS = 7).
-  He is called Paucho unless renamed · 9) the first habit is still a gift without its screen (the owner wants it for a tutorial
+  `aboutYou` · 6) "Armando tus metas…" (Finch 25, with placeholder 5-star reviews instead of "45 million people", left as is on
+  purpose) · 7) the plan (`src/screens/StarterPlan.tsx`, `buildPlan`): always six habits, two from the first area (its answer's and
+  `extra`), one from each other area, plus «Levantarme de la cama» (`FIRST_HABIT_GIFT`) and «Lavarme los dientes». Any row opens the
+  ficha: change it, swap it for another of its area, take it out; one more can be added (MAX_HABITS = 7). «¡Me gusta, arranquemos!».
+  He is called Paucho unless renamed · 8) the first habit is still a gift without its screen (the owner wants it for a tutorial
   later): `finishOnboarding` ticks it (`actions.completeHabit`), so Home
-  opens with its energy already in the bar · 10) `StreakGoal` (mockup R1 in design/mockups/ronda2):
+  opens with its energy already in the bar · 9) `StreakGoal` (mockup R1 in design/mockups/ronda2):
   Paucho asks "¿Cuántos días seguidos nos tomamos un mate?" over the casita lot, 7 / 14 / 30 days,
   nothing preselected, «¡Me comprometo!» → `streakGoal` (the goal ladder is in "Racha" above).
   The old blue "¡Jueves genial!" Día 1 card is gone.

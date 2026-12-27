@@ -59,10 +59,35 @@ async function enParalelo(tareas, n = 6) {
   return out
 }
 
+async function respuestas() {
+  const { AREAS, planForAnswer, SIMPLE_WINS } = await server.ssrLoadModule('/src/game/aboutYou.ts')
+  if (!planForAnswer) return null // an app from before the table
+  const { HABITS, STARTER_GOALS } = await server.ssrLoadModule('/src/game/content.ts')
+  const todos = [...HABITS, ...STARTER_GOALS]
+  const fila = (id, habit, plan, mas = {}) => {
+    const h = todos.find((x) => x.id === habit), p = planForAnswer(habit, plan)
+    return { id, ...mas, habito: h.name, dias: p.days, cantidad: p.goal?.n ?? p.times, unidad: p.goal?.unit ?? 'veces' }
+  }
+  return {
+    habitos: [...new Set(todos.map((h) => h.name))].sort((a, b) => a.localeCompare(b, 'es')),
+    areas: AREAS.map((a) => ({
+      id: a.id, emoji: a.emoji, nombre: a.label, pregunta: a.question,
+      filas: [
+        ...a.answers.map((x) => fila(`${a.id}-${x.id}`, x.habit, x.plan, { tipo: 'respuesta', emoji: x.emoji, respuesta: x.label })),
+        fila(`${a.id}--extra`, a.extra, undefined, { tipo: 'extra' }),
+        ...a.more.map((h, i) => fila(`${a.id}--mas-${i + 1}`, h, undefined, { tipo: 'mas' })),
+      ],
+    })),
+    siempre: SIMPLE_WINS.map((h, i) => fila(`siempre-${i + 1}`, h, undefined, { tipo: 'siempre' })),
+  }
+}
+
 const pantallas = defs.pantallas.filter((p) => !solo || solo.includes(p.id))
 const tareas = pantallas.flatMap((p) => (RECETAS[p.id] ?? []).map(([label, receta, focus]) => async () => ({ p, label, focus, c: await captura(p.id, label, receta) })))
 const tplTareas = Object.entries(FRASES).map(([k, r]) => async () => ({ k, c: await captura('frase', k, r) }))
 const hechas = await enParalelo(tareas)
+// the table of the questionnaire, for the «Hábitos por respuesta» tab: each answer and the habit it proposes
+const tabla = await respuestas()
 const tpls = solo ? [] : await enParalelo(tplTareas)
 await browser.close(); await server.close()
 
@@ -166,6 +191,7 @@ json('screens.json', screens)
 json('fields.json', [...fields.values()].filter((f) => usados.has(f.key)).map(({ groups, nuevo, usado, tag, cerca, ...f }) => ({ ...f, vars: Object.keys(f.vars ?? {}).length ? f.vars : usado ?? Object.fromEntries((f.base.match(/\{(\w+)\}/g) ?? []).map((v) => v.slice(1, -1)).filter((v) => !['nombre', 'gauchito'].includes(v)).map((v) => [v, '…'])) })))
 const commit = git('rev-parse HEAD'), fecha = git('log -1 --format=%cI')
 const texto = new Date(fecha || Date.now()).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' })
+if (tabla) fs.writeFileSync(path.join(salida, 'respuestas.json'), JSON.stringify(tabla))
 fs.writeFileSync(path.join(salida, 'tabs.json'), JSON.stringify({ tabs: defs.flujos, tpl, antes, base: texto, commit, fecha, novedades }))
 
 // styles: the app's own, written for the page (:root → :host, the phone's size)

@@ -17,6 +17,7 @@ muestra todas las pantallas de la app con sus textos editables. Se genera desde 
 | `recetas.mjs` | cómo llegar a cada pantalla en la app: una partida guardada y qué tocar |
 | `catalogo.mjs` | lee todos los textos del código |
 | `capturar.mjs` | abre la app con el reloj y el azar fijos y copia cada pantalla |
+| `respuestas.json` (en la salida) | la pestaña «Hábitos por respuesta»: sale sola de `AREAS` y `PROPOSED` (`game/aboutYou.ts`, `game/content.ts`) |
 | `sin-pantalla.json` | textos del código que no son para la persona |
 
 ## Ponerlo al día
@@ -34,6 +35,13 @@ dispara con `fire_trigger`). También hay que hacerlo en la misma tarea en que s
    - **Pantallas nuevas**: buscar en `git diff <commit publicado> origin/main -- app/src` los componentes de pantalla
      nuevos y darles su entrada en `pantallas.json` y su receta. Los textos sin lugar aparecen en «textos nuevos sin pantalla».
 4. `publish_files` con `DIR.publicar.json`, `remove` con «archivos para sacar» y `base_version` la versión en vivo.
-   Conserva el título. Nunca tocar `textos` ni `pantallas` en su base de datos: son las ediciones del dueño.
+   Conserva el título. Nunca tocar `textos`, `pantallas` ni `respuestas` en su base de datos: son las ediciones del dueño.
 5. Escribir `app/estado` en la base del artefacto: `{estado, commit, revisado, hora, detalle}` (fechas ISO). `estado`:
    `al-dia`, `actualizando` (mientras se genera, solo con `hora`), `actualizado` o `error`. La página lo muestra.
+
+## Hábitos por respuesta
+
+El dueño cambia ahí el hábito, los días y la cantidad que propone cada respuesta. Queda en la colección `respuestas`
+(`area-respuesta`, `area--extra`, `area--mas-N`, `siempre-N`): `{habito, dias, cantidad, unidad, original, donde}`; `veces`
+es `times`, las demás unidades son `goal`. Cuando pida implementarlo, pasarlo a `AREAS` y `PROPOSED` (un hábito nuevo
+necesita además su entrada en `STARTER_GOALS`) y regenerar: la fila vuelve sola al original cuando la app ya dice lo mismo.

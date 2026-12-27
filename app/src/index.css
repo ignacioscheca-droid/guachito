@@ -4772,7 +4772,7 @@ img.apiece[style*='bottom'] {
   border: 5px solid var(--card);
   box-shadow: 0 8px 20px rgba(45, 28, 14, 0.25);
 }
-.unlock__icon img {
+.unlock__icon > img {
   width: 84px;
   height: 84px;
   object-fit: contain;
@@ -4796,7 +4796,7 @@ img.apiece[style*='bottom'] {
   margin-bottom: 6px;
   font-size: 15px;
   font-weight: 700;
-  color: var(--muted);
+  color: var(--brown);
 }
 .unlock__box .field {
   margin-bottom: 4px;
@@ -5215,7 +5215,7 @@ img.apiece[style*='bottom'] {
   font-style: normal;
   font-size: 14px;
   font-weight: 900;
-  color: var(--muted);
+  color: var(--brown);
 }
 .hcard__reward img {
   width: 19px;
@@ -7140,7 +7140,7 @@ img.apiece[style*='bottom'] {
 .hcard__text small {
   font-size: 13px;
   font-weight: 800;
-  color: var(--muted);
+  color: var(--brown);
 }
 .hcard__drops {
   display: flex;
@@ -7224,6 +7224,12 @@ img.apiece[style*='bottom'] {
   font-weight: 700;
   color: var(--brown);
 }
+.bsheet .btn--light {
+  background: var(--surface);
+}
+.bsheet__scroll:has(.habits__grid) {
+  padding-top: 10px;
+}
 .bsheet__scroll {
   min-height: 0;
   overflow-y: auto;
@@ -7252,6 +7258,7 @@ img.apiece[style*='bottom'] {
   gap: 2px;
 }
 .hrowlist__text b {
+  text-wrap: pretty;
   font-size: 16px;
   font-weight: 900;
   color: var(--ink);
@@ -7335,7 +7342,7 @@ img.apiece[style*='bottom'] {
   color: var(--ink);
 }
 .ficha__name::placeholder {
-  color: var(--muted);
+  color: var(--brown);
 }
 .ficha {
   min-height: 0;
@@ -7379,6 +7386,7 @@ img.apiece[style*='bottom'] {
   color: var(--brown);
 }
 .ficha__hint {
+  text-wrap: pretty;
   margin-top: 2px;
   font-size: 14px;
   font-weight: 800;
@@ -7484,7 +7492,7 @@ img.apiece[style*='bottom'] {
   color: var(--earth);
 }
 .amount__n::placeholder {
-  color: var(--muted);
+  color: var(--brown);
 }
 .amount__n:focus {
   border-color: var(--gold);

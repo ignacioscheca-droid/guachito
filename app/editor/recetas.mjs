@@ -5,8 +5,7 @@
 export const HOY = '2026-12-22' // a Tuesday, always the same: only the app changes the captures
 const TODO = ['inicio', 'encargos', 'paucho', 'casita', 'areas', 'aventuras']
 const HABITOS = ['levantarme', 'agua', 'ejercicio', 'leer', 'c1', 'dormir', 'dientes']
-const semana = (n) => ({ kind: 'week', times: n })
-const plan = (p) => ({ times: 1, when: { kind: 'daily' }, moment: 'any', ...p })
+const plan = (p) => ({ times: 1, days: [1, 2, 3, 4, 5, 6, 0], ...p })
 
 export const dia = (n) => {
   const d = new Date(`${HOY}T12:00:00Z`)
@@ -23,7 +22,7 @@ export function partida({ dias = 1, hechos = ['levantarme'], ...mas } = {}) {
     habitPlans: { agua: plan({ times: 4 }) },
     mates: [...pasados, HOY],
     completions: { ...Object.fromEntries(pasados.map((d) => [d, ['levantarme']])), ...(hechos.length ? { [HOY]: hechos } : {}) },
-    energy: 10 * hechos.length, coins: 85, ...mas,
+    energy: 10 * hechos.length, coins: 85, review: { week: '2026-12-21', log: [] }, ...mas,
   }
 }
 const avanzada = (mas) => partida({ dias: 12, jobsDone: 1, unlocked: TODO, room: ['cama_1'], placed: { cama: 'cama_1' }, ...mas })
@@ -42,28 +41,20 @@ const mate = async (t) => { await jugador(t); await t.escribe('.mi--player input
 const cebado = async (t) => { await mate(t); await t.ceba() }
 const contame = async (t) => { await cebado(t); await t.boton(); await t.pasa(5000) }
 const areas = async (t) => { await contame(t); await t.boton(); await t.pasa(2000) }
-const sueno = async (t) => { await areas(t); await t.toca('.mq-opt', 3); await t.toca('.mq-opt', 6); await t.boton(); await t.pasa(2000) }
-const actividad = async (t) => { await sueno(t); await t.toca('.mq-opt', 1); await t.pasa(2500) }
-const postergar = async (t) => { await actividad(t); await t.toca('.mq-opt', 1); await t.pasa(2500) }
-const elegir = async (t) => { await postergar(t); await t.toca('.mq-opt', 3); await t.boton(); await t.pasa(6000) }
-const agua = async (t) => { await elegir(t); await t.toca('.pick', 0); await t.pasa(600) }
-const guardar = async (t) => { await t.toca('.bsheet .btn--gold'); await t.pasa(600) }
-const ejercicio = async (t) => { await agua(t); await guardar(t); await t.toca('.pick', 1); await t.pasa(600) }
-const queDias = async (t) => {
-  await ejercicio(t)
-  await t.toca('.bsheet .seg button', 1)
-  await t.pasa(300)
-}
-const propio = async (t) => { await queDias(t); await guardar(t); await t.toca('.pick--new'); await t.pasa(600) }
-const elegidos = async (t) => { await queDias(t); await guardar(t) }
-const armando = async (t) => { await elegidos(t); await t.boton(); await t.pasa(1200) }
+/** The question of area `n` (as in AREAS, aboutYou.ts), chosen first; the other two are the next ones that aren't it. */
+const pregunta = (n) => async (t) => { await areas(t); for (const i of [n, ...[0, 1, 2].filter((x) => x !== n)].slice(0, 3)) { await t.toca('.mq-area', i); await t.pasa(200) } await t.boton(); await t.pasa(2500) }
+const contesta = async (t) => { await t.toca('.mq-opt', 0); await t.pasa(2500) }
+const armando = async (t) => { await pregunta(0)(t); await contesta(t); await contesta(t); await t.toca('.mq-opt', 0); await t.pasa(1500) }
 const elPlan = async (t) => { await armando(t); await t.pasa(6000) }
+const ficha = async (t) => { await elPlan(t); await t.toca('.splan__row', 2); await t.pasa(600) }
+const enFicha = (f) => async (t) => { await ficha(t); await f(t); await t.pasa(600) }
+const sumar = async (t) => { await elPlan(t); await t.toca('.splan .addline'); await t.pasa(600) }
 const meta = async (t) => { await elPlan(t); await t.boton(); await t.pasa(3000) }
 
 // ── Home
 const inicio = (save, ms = 3500) => async (t) => { await t.abrir(typeof save === 'function' ? save(t) : save); await t.pasa(ms) }
 const editar = async (t) => { await inicio(avanzada())(t); await t.toca('.hchip[aria-label="Editar hábitos"]'); await t.pasa(600) }
-const editarUno = (n) => async (t) => { await editar(t); await t.toca('.hrowlist', 2); await t.pasa(600); if (n != null) { await t.toca('.bsheet .seg button', n); await t.pasa(300) } }
+const editarUno = async (t) => { await editar(t); await t.toca('.hrowlist', 2); await t.pasa(600) }
 const saltar = async (t) => { await inicio(avanzada())(t); await t.toca('.hrow__skip', 1); await t.pasa(1500) }
 const bloqueada = (n) => async (t) => { await inicio(partida())(t); await t.toca('.nav5 button', n); await t.pasa(8000) }
 const llena = async (t) => { await inicio(partida({ dias: 3, jobsDone: 1, hechos: ['levantarme', 'ejercicio'], unlocked: ['inicio', 'encargos', 'casita'], room: ['cama_1'], pushAsk: { times: 3, last: null } }))(t); await t.toca('.hrow .hcard', 0); await t.pasa(9000) }
@@ -100,6 +91,15 @@ const avisar = async (t) => {
   await t.toca('.settings .btn--ghost'); await t.pasa(400)
   await t.dice('.testmenu button', '¿Te aviso?'); await t.pasa(1500)
 }
+// the weekly review: two weeks of habits, one of them only on its first days
+const repaso = async (t) => {
+  const s = avanzada({ dias: 16, habits: ['levantarme', 'dientes', 'agua', 'dormir'], customHabits: [], review: { week: null, log: [] } })
+  s.planSince = Object.fromEntries(s.habits.map((h) => [h, dia(-15)]))
+  for (let i = 1; i <= 15; i++) s.completions[dia(-i)] = ['levantarme', ...(i % 5 ? ['dientes'] : []), ...Array(i % 4 ? 4 : 2).fill('agua'), ...([1, 2, 3, 4].includes(new Date(dia(-i)).getUTCDay()) ? ['dormir'] : [])]
+  await inicio(s, 7000)(t)
+}
+const suSemana = async (t) => { await repaso(t); await t.boton(); await t.pasa(6000) }
+const propone = async (t) => { await suSemana(t); await t.boton(); await t.pasa(6000) }
 const ajustes = (mas) => async (t) => { await inicio(avanzada(mas))(t); await t.toca('.home__gear'); await t.pasa(600) }
 
 export const RECETAS = {
@@ -110,24 +110,33 @@ export const RECETAS = {
   mate: [['Antes de deslizar', mate], ['Mate cebado', cebado]],
   contame: [['Pantalla', contame]],
   'pregunta-areas': [['Pantalla', areas]],
-  'pregunta-sueno': [['Pantalla', sueno]],
-  'pregunta-actividad': [['Pantalla', actividad]],
-  'pregunta-postergar': [['Pantalla', postergar]],
-  habitos: [['Sin elegir', elegir], ['Cuánta agua', agua], ['Cuánto ejercicio', ejercicio], ['Qué días', queDias], ['Crear uno propio', propio], ['Con hábitos elegidos', elegidos]],
+  'pregunta-de-area': [['Dormir', pregunta(0)], ['Moverme', pregunta(1)], ['Tranqui', pregunta(2)], ['Foco', pregunta(3)], ['Rutina', pregunta(4)], ['Familia', pregunta(5)], ['Amigos', pregunta(6)], ['Confianza', pregunta(7)]],
   armando: [['Pantalla', armando]],
   plan: [['Ejemplo de plan', elPlan]],
+  ficha: [
+    ['La ficha', ficha],
+    ['Cómo se mide', enFicha((t) => t.toca('.selectfield'))],
+    ['A qué hora', enFicha((t) => t.toca('.ficha .addline'))],
+    ['Con hora', enFicha(async (t) => { await t.toca('.ficha .addline'); await t.pasa(600); await t.dice('.bsheet .btn', 'Listo') })],
+    ['Le pide permiso', enFicha(async (t) => { await t.toca('.ficha .addline'); await t.pasa(600); await t.dice('.bsheet .btn', 'Listo'); await t.pasa(600); await t.toca('[role=switch]') })],
+  ],
+  'cambiar-habito': [
+    ['Cambiar por otro', enFicha((t) => t.dice('.bsheet .textbtn', 'Cambiar por otro'))],
+    ['Sumar uno', sumar],
+    ['Escribir el mío', async (t) => { await sumar(t); await t.dice('.bsheet .btn', 'Escribir el mío'); await t.pasa(600) }],
+  ],
   meta: [['Pantalla', meta]],
 
   inicio: [
     ['Primer día', inicio(partida())],
     ['Por momentos del día', inicio(avanzada({
-      habitPlans: { agua: plan({ times: 4 }), ejercicio: plan({ when: semana(3) }), leer: plan({ when: { kind: 'days', days: [2, 4] } }), dormir: plan({ moment: 'night' }), levantarme: plan({ moment: 'morning' }), dientes: plan({ moment: 'morning' }) },
+      habitPlans: { agua: plan({ times: 4 }), ejercicio: plan({ goal: { n: 20, unit: 'min' }, days: [2, 4] }), leer: plan({ goal: { n: 10, unit: 'pag' }, days: [2, 4] }), dormir: plan({ hours: ['22:30'] }), levantarme: plan({ hours: ['08:00'] }), dientes: plan({ hours: ['08:30'] }) },
       completions: { [dia(-1)]: ['levantarme', 'ejercicio'], [HOY]: ['levantarme'] },
     }))],
   ],
   'hoy-no': [['Dejás uno para otro día', saltar], ['La lista de los de hoy no', async (t) => { await saltar(t); await t.toca('.hchip[aria-label="Hoy no"]'); await t.pasa(600) }]],
-  editar: [['Tus hábitos', editar], ['Editar uno', editarUno()], ['Veces por semana', editarUno(2)], ['Algunos días', editarUno(1)], ['Elegir de la lista', async (t) => { await editar(t); await t.toca('.bsheet .btn--light'); await t.pasa(600) }]],
-  agregar: [['Pantalla', async (t) => { await inicio(avanzada())(t); await t.toca('.hcard--add'); await t.pasa(600) }]],
+  editar: [['Tus hábitos', editar], ['La ficha de uno', editarUno], ['Elegir de la lista', async (t) => { await editar(t); await t.toca('.bsheet .btn--light'); await t.pasa(600) }]],
+  agregar: [['Pantalla', async (t) => { await inicio(avanzada())(t); await t.toca('.hcard--add'); await t.pasa(600) }], ['Que se repita', async (t) => { await inicio(avanzada())(t); await t.toca('.hcard--add'); await t.pasa(600); await t.toca('.addhabit__idea', 0); await t.pasa(300); await t.toca('.addhabit__when [role=radio]', 1); await t.pasa(300) }]],
   hechos: [['Pantalla', async (t) => { await inicio(avanzada({ hechos: ['levantarme', 'ejercicio'] }))(t); await t.toca('.hchip[aria-label="Hechos hoy"]'); await t.pasa(600) }]],
   'todo-hecho': [['Pantalla', inicio((t) => avanzada({ hechos: [...HABITOS, 'agua', 'agua', 'agua'], energy: 0, work: trabajando(t) }), 7000)]],
   bloqueada: [['Mapa', bloqueada(MAPA)], ['Encargos', bloqueada(ENCARGOS)], ['Paucho', bloqueada(PAUCHO)], ['Casita', bloqueada(CASITA)]],
@@ -145,6 +154,7 @@ export const RECETAS = {
   ],
   'meta-racha': [['El premio', premio], ['La próxima meta', async (t) => { await premio(t); await t.boton(); await t.pasa(8000) }]],
   recalentar: [['Pantalla', inicio(sinDias(6, 2), 8000)]],
+  repaso: [['Te invita', repaso], ['Tu semana', suSemana], ['Qué propone', propone], ['Anotado', async (t) => { await propone(t); await t.boton(); await t.pasa(5000) }]],
   vuelta: [['Pantalla', inicio(sinDias(6, 9), 8000)]],
 
   encargos: [['Un día cualquiera', encargos], ['Con encargos para cobrar', cobrar], ['Recién cobrado', async (t) => { await cobrar(t); await t.toca('.ecard__cobrar'); await t.pasa(2500) }]],
@@ -193,6 +203,6 @@ export const RECETAS = {
 /** Notifications aren't a screen of the app: a drawn one, whose text is each of its lines. */
 export const AVISO = (icono) =>
   `<div class="screen" style="height:844px;background:linear-gradient(#8cc6f2,#f7dfae);padding:250px 14px 0"><div style="display:flex;gap:12px;align-items:center;background:#fffdf8;border-radius:22px;padding:14px;text-align:left"><img src="a/g_avatar.webp" style="width:44px;height:44px;border-radius:11px;object-fit:cover;background:#f2b33d" alt=""><div><b style="display:block">Paucho ${icono}</b><span data-slot="1"></span></div></div></div>`
-export const AVISOS = { 'aviso-dia': '☀️', 'aviso-tarde': '🧉', 'aviso-noche': '🌙' }
+export const AVISOS = { 'aviso-dia': '☀️', 'aviso-tarde': '🧉', 'aviso-noche': '🌙', 'aviso-habito': '🏋️' }
 /** Where Paucho's lines show: in the field, or up close. */
 export const FRASES = { campo: inicio(avanzada()), cerca: lista(1) }

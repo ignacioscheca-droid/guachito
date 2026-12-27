@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { MAX_HABITS } from '../game/content'
 import { planLine, type Moment } from '../game/plans'
 import { sfx } from '../game/sound'
 import { actions, findHabit, finished, habitsToday, planOf, skippedToday, timesDone, useGame } from '../game/store'
@@ -62,6 +63,7 @@ export function HabitsSheet({ onClose, onSkip }: { onClose: () => void; onSkip: 
   if (picking)
     return (
       <Sheet title="Elegí tus hábitos" onClose={() => setPicking(false)}>
+        {picked.length >= MAX_HABITS && <p className="bsheet__lead">Ya tenés {MAX_HABITS}. Sacá uno para sumar otro.</p>}
         <div className="bsheet__scroll">
           <HabitPicker picked={picked} onChange={setPicked} />
         </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Editor de Gauchito</title>
-<meta name="claude:search" content="Editor de textos de toda la app Gauchito, con una tab por flujo: onboarding, inicio, obras, racha, encargos, mapa, Paucho, casita, novedades, ajustes, avisos y frases. Muestra cada pantalla en un teléfono y al lado sus textos, que se editan y se ven en vivo. Tiene buscador, permite quitar pantallas, dejar notas y revisar los cambios guardados. Funciona en el celular y en la computadora, y al abrirse comprueba si la app cambió. Parecido a una herramienta de revisión de copy o un prototipo editable.">
+<meta name="claude:search" content="Editor de textos de toda la app Gauchito, con una tab por flujo: onboarding, qué hábito propone cada respuesta, inicio, obras, racha, encargos, mapa, Paucho, casita, novedades, ajustes, avisos y frases. Muestra cada pantalla en un teléfono y al lado sus textos, que se editan y se ven en vivo. Tiene buscador, permite quitar pantallas, dejar notas y revisar los cambios guardados. Funciona en el celular y en la computadora, y al abrirse comprueba si la app cambió. Parecido a una herramienta de revisión de copy o un prototipo editable.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 @font-face{font-family:Nunito;font-weight:600;src:url(fonts/nunito-600.woff2) format("woff2")}
@@ -118,6 +118,30 @@ h2{font-size:24px}#fit{overflow:hidden}
 }
 #estado{display:none;background:var(--earth);color:#fff7e9;padding:0 12px 8px;gap:8px;align-items:center;justify-content:space-between;font-size:14px}
 @media(min-width:761px){#cerrar{display:none}}
+/* «Hábitos por respuesta»: a table instead of the phone */
+#resp{display:none;background:var(--card);overflow-y:auto;padding:24px clamp(16px,4vw,48px) 60px;scroll-padding-top:76px}
+body.resp #strip,body.resp #stage,body.resp #panel{display:none!important}
+body.resp main{display:block}body.resp #resp{display:block;height:100%}
+#resp>*{max-width:1080px;margin-inline:auto}
+#saltos{position:sticky;top:-24px;z-index:2;background:var(--card);display:flex;gap:8px;overflow-x:auto;padding:8px 0;margin-block:12px;scrollbar-width:none}
+#saltos button{flex:none}
+.ar{padding-top:20px}.ar h3{font-size:22px;margin:0}
+.ar h4{font-size:16px;font-weight:900;margin:24px 0 2px}
+.rf{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr);gap:4px 24px;padding:16px 0;border-top:1px solid var(--line)}
+.rf.solo{grid-template-columns:minmax(0,1fr)}
+.rf .q{font-weight:900;font-size:17px;padding-top:9px}
+.rf .p{display:grid;gap:10px}
+.rf input,.rf select{border:2px solid var(--line);border-radius:14px;background:#fff;min-height:44px;padding:6px 12px;font:700 16px Nunito,system-ui,sans-serif;color:var(--ink)}
+.rf .h{width:100%}.rf .n{width:88px}
+.rf .l{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.rf .c{display:flex;gap:8px}
+.dd{display:flex;gap:4px;flex-wrap:nowrap}
+.dd button{border:2px solid var(--line);background:#fff;border-radius:999px;width:44px;height:44px;flex:0 1 44px;padding:0;font-weight:900;color:var(--muted)}
+.dd button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.rf.ed .h{background:#fff4d9;border-color:var(--gold)}
+.rf .pie{display:flex;flex-wrap:wrap;gap:0 16px;align-items:center;justify-content:space-between;font-size:14px;color:var(--muted);font-weight:700}
+.rf .no{color:var(--red);font-weight:800}
+@media(max-width:760px){.rf{grid-template-columns:minmax(0,1fr)}body.resp #mbar{display:none}body.resp main{flex:1;min-height:0}body.resp:not([data-m=lista]) #estado{display:flex}#resp{padding-top:16px}#saltos{top:-16px}}
 </style>
 </head>
 <body>
@@ -128,6 +152,7 @@ h2{font-size:24px}#fit{overflow:hidden}
 <nav id="strip" aria-label="Pantallas"></nav>
 <main>
 <section id="stage" aria-label="Vista previa"><div id="states"></div><div id="fit"><div id="box"><div id="phone"></div><div id="gone" hidden><b>Pantalla quitada</b></div></div></div></section>
+<section id="resp" aria-label="Hábitos por respuesta"></section>
 <section id="panel"><div id="tabs"><button id="t-pantalla" aria-pressed="true">Esta pantalla</button><button id="t-cambios" aria-pressed="false">Cambios</button></div><div id="view"></div></section>
 </main>
 <nav id="mbar" aria-label="Pantalla"><button id="m-antes" aria-label="Pantalla anterior"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="m-textos" aria-pressed="false">Textos</button><button id="m-cambios" aria-pressed="false">Cambios</button><button id="m-luego" aria-label="Pantalla siguiente"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></nav>
@@ -138,6 +163,7 @@ const $=i=>document.getElementById(i), el=(t,p={},...k)=>{const e=Object.assign(
 const SAMPLE={nombre:'Sofi',gauchito:'Paucho'};
 const FREEZE='*,*::before,*::after{animation-delay:-60s!important;animation-play-state:paused!important;transition:none!important;caret-color:transparent}:host{display:block}.app{width:390px;height:844px;min-height:0;overflow:hidden auto;scrollbar-width:none;margin:0}[data-t]{cursor:pointer}.hl{outline:3px solid #f2b33d;outline-offset:3px;border-radius:6px;background:#f2b33d40}';
 let SCREENS=[],F={},TABS=[],TPL={},GONE={},BASE='',COMMIT='',NEWS={nuevas:[],quitadas:[],cambiadas:[]},IN=new Map(),flow='',shown=[],slotKey=null,q='',cur=0,st=0,tab='pantalla',canEdit=false,db=null;
+let TABLA=null;const resp={};      // the questionnaire's table, and the rows changed: row id -> {habito,dias,cantidad,unidad}
 const edits={},meta={};              // key -> {texto}, screen id -> {quitada,nota}
 const hist={},old={};                // textos and pantallas already worked on, or on something no longer there
 const HTML={},minis=new Map();       // flow -> {screen id: [html]}, screen index -> shadow root
@@ -189,6 +215,7 @@ function fit(){
   if(hl){const y=hl.getBoundingClientRect(),t=$('phone').getBoundingClientRect().top;$('box').style.transform=`translateY(${Math.max(b.height-844*s-12,Math.min(12,b.height/2-(y.top+y.height/2-t)))}px)`}
 }
 function mode(m){
+  if(m&&m!=='lista')dejaResp();
   B.dataset.m=m;$('donde').setAttribute('aria-expanded',m==='lista');$('m-textos').setAttribute('aria-pressed',m==='textos');$('m-cambios').setAttribute('aria-pressed',m==='cambios');
   if(m!=='textos')B.classList.remove('escribe');if(m!=='buscar'&&q){q='';$('find').value='';showPanel()}
   const t=m==='cambios'?'cambios':'pantalla';if(MQ.matches&&t!==tab){tab=t;showPanel()}
@@ -204,9 +231,10 @@ function showPhone(){
 }
 function strip(){
   shown.forEach((i,j)=>{const s=SCREENS[i],b=$('strip').children[j];if(!b)return;b.classList.toggle('off',isOff(s));b.classList.toggle('ed',isEd(s));b.setAttribute('aria-current',i===cur)});
-  const all=changes(),n=all.length;TABS.forEach((t,j)=>{const c=all.filter(x=>x.s.flow===t.id).length,b=$('flows').children[j];b.setAttribute('aria-selected',t.id===flow);b.replaceChildren(t.name,...(c?[el('i',{textContent:c})]:[]))});
+  const rc=respChanges(),all=changes(),n=all.length+rc.length;if(TABLA){const b=tabDe(RESP);b.setAttribute('aria-selected',enResp());b.replaceChildren('Hábitos por respuesta',...(rc.length?[el('i',{textContent:rc.length})]:[]))}
+  TABS.forEach(t=>{const c=all.filter(x=>x.s.flow===t.id).length,b=tabDe(t.id);b.setAttribute('aria-selected',t.id===flow&&!enResp());b.replaceChildren(t.name,...(c?[el('i',{textContent:c})]:[]))});
   $('t-cambios').textContent=$('m-cambios').textContent=n?`Cambios (${n})`:'Cambios';
-  const s=SCREENS[cur];$('donde').querySelector('small').textContent=TABS.find(t=>t.id===s.flow).name;$('donde').querySelector('b').textContent=s.title;$('m-antes').disabled=!cur;$('m-luego').disabled=cur===SCREENS.length-1;
+  const s=SCREENS[cur];$('donde').querySelector('small').textContent=enResp()?'Onboarding':TABS.find(t=>t.id===s.flow).name;$('donde').querySelector('b').textContent=enResp()?'Hábitos por respuesta':s.title;$('m-antes').disabled=!cur;$('m-luego').disabled=cur===SCREENS.length-1;
 }
 
 /* saving: one write at a time per document */
@@ -297,7 +325,7 @@ function changes(){
   });return out;
 }
 function changesView(){
-  const c=changes(),out=[el('h2',{textContent:c.length?(c.length===1?'1 cambio guardado':c.length+' cambios guardados'):'Todavía no hay cambios'}),el('p',{className:'mut',textContent:'La app no cambia hasta que le pidas a Claude que los implemente. Los textos originales son los del '+BASE+'.'})];
+  const c=changes(),rc=respChanges(),t=c.length+rc.length,out=[el('h2',{textContent:t?(t===1?'1 cambio guardado':t+' cambios guardados'):'Todavía no hay cambios'}),el('p',{className:'mut',textContent:'La app no cambia hasta que le pidas a Claude que los implemente. Los textos originales son los del '+BASE+'.'})];
   let last=-1;
   for(const x of c){
     if(x.i!==last){out.push(el('h3',{textContent:TABS.find(t=>t.id===x.s.flow).name+': '+x.s.title}));last=x.i}
@@ -309,6 +337,9 @@ function changesView(){
       el('button',{className:'link',textContent:'Deshacer',disabled:!canEdit,onclick:()=>{x.t==='texto'?setText(x.k,F[x.k].base,0):setMeta(x.s.id,x.t==='nota'?{nota:''}:{quitada:false},0);showPhone();showPanel()}}));
     out.push(d);
   }
+  if(rc.length)out.push(el('h3',{textContent:'Hábitos por respuesta'}));
+  for(const f of rc)out.push(el('div',{className:'ch'},el('span',{className:'mut',textContent:f.titulo}),el('del',{textContent:decir(f)}),el('ins',{textContent:decir(resp[f.id])}),
+    el('button',{className:'go2',textContent:'Ver',onclick:()=>openResp(f.id)}),el('button',{className:'link',textContent:'Deshacer',disabled:!canEdit,onclick:()=>{setResp(f,null,0);showPanel()}})));
   const done=[];
   for(const [k,d] of Object.entries(hist))if(!(k in edits))done.push(el('div',{className:'ch'},el('del',{textContent:d.original}),el('ins',{textContent:F[k]?F[k].base:d.texto||'(se quitó)'})));
   for(const [id,d] of Object.entries(old)){const t=SCREENS.find(s=>s.id===id)?.title||GONE[id]||id;
@@ -327,6 +358,55 @@ function findView(){
 }
 async function jump(i,k){q='';$('find').value='';if(B.dataset.m!=='lista')mode(k?'textos':'');await open(i);if(k){reveal(k)}}
 function reveal(k){const t=$('f-'+k);if(!t)return;const d=t.closest('details');if(d&&!d.open){d.open=true;grow(t)}t.focus();t.scrollIntoView({block:'center'})}
+/* «Hábitos por respuesta»: which habit each answer of the questionnaire proposes */
+const RESP='respuestas',DIAS=[[1,'L','Lunes'],[2,'M','Martes'],[3,'M','Miércoles'],[4,'J','Jueves'],[5,'V','Viernes'],[6,'S','Sábado'],[0,'D','Domingo']];
+const UNIDAD={veces:['vez','veces'],min:['minuto','minutos'],hs:['hora','horas'],pag:['página','páginas'],pasos:['paso','pasos'],km:['kilómetro','kilómetros'],ml:['mililitro','mililitros']};
+const tabDe=id=>$('flows').querySelector(`[data-f="${id}"]`),enResp=()=>B.classList.contains('resp'),dejaResp=()=>{if(enResp()){B.classList.remove('resp');strip();fit()}};
+let FILAS=[];const respVistas=new Map();
+const CAMPOS=['habito','dias','cantidad','unidad'],solo4=f=>({habito:f.habito,dias:DIAS.map(d=>d[0]).filter(d=>f.dias.includes(d)),cantidad:f.cantidad,unidad:f.unidad}),igual=(a,b)=>JSON.stringify(solo4(a))===JSON.stringify(solo4(b));
+const enDias=l=>l.length===7?'todos los días':DIAS.filter(d=>l.includes(d[0])).map(d=>d[2].toLowerCase()).join(', ').replace(/, ([^,]*)$/,' y $1');
+const decir=f=>`${f.habito} · ${f.cantidad===1&&f.unidad==='veces'?'':f.cantidad.toLocaleString('es-AR')+' '+UNIDAD[f.unidad][f.cantidad===1?0:1]+' · '}${enDias(f.dias)}`;
+const respChanges=()=>FILAS.filter(f=>resp[f.id]);
+function setResp(f,v,wait){
+  if(!v||igual(v,f))delete resp[f.id];else resp[f.id]=solo4(v);
+  save('respuestas/'+f.id,resp[f.id]?{...resp[f.id],original:solo4(f),donde:f.titulo}:null,wait);strip();respVistas.get(f.id)?.();
+}
+function fila(f){
+  const box=el('div',{className:'rf'+(f.respuesta?'':' solo'),id:'r-'+f.id}),v=()=>resp[f.id]||f;
+  const h=el('input',{className:'h',disabled:!canEdit,maxLength:60});h.setAttribute('list','habitos');h.setAttribute('aria-label',`${f.titulo}: hábito`);
+  const n=el('input',{className:'n',inputMode:'decimal',disabled:!canEdit});n.setAttribute('aria-label','Cuánto por día');
+  const u=el('select',{disabled:!canEdit},...Object.entries(UNIDAD).map(([k,[,t]])=>el('option',{value:k,textContent:t})));u.setAttribute('aria-label','Medida');
+  const dd=el('div',{className:'dd'},...DIAS.map(([d,l,name])=>{const b=el('button',{type:'button',textContent:l,disabled:!canEdit,onclick:()=>{const s=v().dias;if(s.includes(d)&&s.length===1){nota('Tiene que quedar al menos un día.');return}pone({dias:s.includes(d)?s.filter(x=>x!==d):[...s,d]},0)}});b.setAttribute('aria-label',name);b._d=d;return b}));dd.setAttribute('role','group');dd.setAttribute('aria-label','Días');
+  const msg=el('span'),back=el('button',{type:'button',className:'link',textContent:'Volver al original',disabled:!canEdit,onclick:()=>{setResp(f,null,0);h.focus()}});
+  const pone=(p,w)=>setResp(f,{...solo4(v()),...p},w);let aviso='';
+  const nota=t=>{aviso=t;draw();aviso=''};
+  const draw=()=>{const x=v(),on=!!resp[f.id],a=document.activeElement;box.classList.toggle('ed',on);back.hidden=!on;
+    if(a!==h)h.value=x.habito;if(a!==n)n.value=x.cantidad.toLocaleString('es-AR');u.value=x.unidad;dd.childNodes.forEach(b=>b.setAttribute('aria-pressed',x.dias.includes(b._d)));
+    msg.className=aviso?'no':'';msg.textContent=aviso||(on?'Original: '+decir(f):TABLA.habitos.includes(x.habito)?'':'')};
+  h.oninput=()=>{const t=h.value.trim();if(t)pone({habito:t});else nota('Escribí un hábito: vacío no se guarda.')};
+  n.oninput=()=>{const x=Number(n.value.replace(/\./g,'').replace(',','.'));if(x>0&&x<=100000)pone({cantidad:x});else nota('Escribí un número mayor que cero.')};
+  h.onfocus=n.onfocus=e=>{B.classList.add('escribe');e.target.select()};h.onblur=n.onblur=()=>{B.classList.remove('escribe');draw()};
+  u.onchange=()=>pone({unidad:u.value},0);
+  const p=el('div',{className:'p'},h,el('div',{className:'l'},dd,el('div',{className:'c'},n,u)),el('div',{className:'pie'},msg,back));
+  if(f.respuesta)box.append(el('div',{className:'q',textContent:f.emoji+' '+f.respuesta}));box.append(p);respVistas.set(f.id,draw);draw();return box;
+}
+function drawResp(){
+  respVistas.clear();const y=$('resp').scrollTop,de=(a,t)=>a.filas.filter(f=>f.tipo===t).map(fila);
+  const ir=(id,t)=>el('button',{className:'b',textContent:t,onclick:()=>$('ar-'+id).scrollIntoView({block:'start'})});
+  $('resp').replaceChildren(el('h2',{textContent:'Qué hábito propone cada respuesta'}),
+    el('p',{textContent:'La persona elige tres áreas y contesta una pregunta de cada una. El hábito de cada respuesta entra al plan, y la primera área suma uno más.'}),
+    el('p',{className:'mut',textContent:'Escribí el hábito que quieras: mientras escribís aparecen los que ya existen. Se guarda solo; la app cambia cuando le pidas a Claude que lo implemente.'}),
+    el('datalist',{id:'habitos'},...TABLA.habitos.map(x=>el('option',{value:x}))),
+    el('div',{id:'saltos'},...TABLA.areas.map(a=>ir(a.id,a.emoji+' '+a.nombre)),ir('siempre','En todos los planes')),
+    ...TABLA.areas.map(a=>el('section',{className:'ar',id:'ar-'+a.id},el('h3',{textContent:a.emoji+' '+a.nombre}),el('p',{className:'mut',textContent:a.pregunta}),...de(a,'respuesta'),
+      el('h4',{textContent:'El que se suma si es la primera área'}),...de(a,'extra'),...(a.filas.some(f=>f.tipo==='mas')?[el('h4',{textContent:'Otros para ofrecer al cambiar o sumar'}),...de(a,'mas')]:[]))),
+    el('section',{className:'ar',id:'ar-siempre'},el('h3',{textContent:'En todos los planes'}),el('p',{className:'mut',textContent:'Las victorias simples que cierran cada plan.'}),...TABLA.siempre.map(fila)));
+  $('resp').scrollTop=y;
+}
+function openResp(id){
+  if(!TABLA)return;q='';$('find').value='';B.classList.add('resp');mode('');strip();if(location.hash.slice(1)!==RESP)history.replaceState(null,'','#'+RESP);
+  if(id){const r=$('r-'+id);r?.scrollIntoView({block:'center'});r?.querySelector('input').focus()}
+}
 let turn=0,swiped=0;
 const get=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u);return r});
 async function load(id){
@@ -338,17 +418,18 @@ function drawStrip(){
   $('strip').replaceChildren(...shown.map(i=>{const s=SCREENS[i],b=el('button',{className:'th',onclick:()=>{open(i);if(MQ.matches)mode(s.slot?'textos':'')}});if(s.slot)b.classList.add('say');else{const m=el('span',{className:'mini'}),h=el('span',{className:'in'});h.inert=true;m.append(h);b.append(m);minis.set(i,mount(h,htmlOf(s,s.id==='mate'?1:0)))}b.append(el('span',{textContent:s.title}));if(NEWS.nuevas.includes(s.id))b.append(' ',el('em',{textContent:'Nueva'}));else if(NEWS.cambiadas.includes(s.id))b.append(' ',el('em',{textContent:'Cambió'}));return b}));
 }
 async function open(i,keep){
+  B.classList.remove('resp');
   const s=SCREENS[i],me=++turn;
   if(!HTML[s.flow]){$('phone').style.opacity=.4;try{await load(s.flow)}catch(e){if(me===turn){$('phone').style.opacity=1;status('No se pudo abrir ese flujo. Probá de nuevo.',true)}return}if(me!==turn)return}
   cur=i;st=0;slotKey=null;if(!keep)tab='pantalla';if(flow!==s.flow){flow=s.flow;drawStrip()}showPhone();showPanel();strip();$('panel').scrollTop=0;
   const b=$('strip').children[shown.indexOf(i)],w=$('strip');w.scrollLeft=b.offsetLeft-w.clientWidth/2+40;
-  const t=$('flows').children[TABS.findIndex(t=>t.id===flow)],f=$('flows');if(t.offsetLeft<f.scrollLeft||t.offsetLeft+t.offsetWidth>f.scrollLeft+f.clientWidth)f.scrollLeft=t.offsetLeft-f.clientWidth/2+t.offsetWidth/2;
+  const t=tabDe(flow),f=$('flows');if(t.offsetLeft<f.scrollLeft||t.offsetLeft+t.offsetWidth>f.scrollLeft+f.clientWidth)f.scrollLeft=t.offsetLeft-f.clientWidth/2+t.offsetWidth/2;
   if(location.hash.slice(1)!==s.id)history.replaceState(null,'','#'+s.id);
 }
 const fromHash=()=>Math.max(0,SCREENS.findIndex(s=>s.id===location.hash.slice(1)));
 
 /* stored data */
-function refresh(){strip();minis.forEach(r=>paint(r));paint($('phone').shadowRoot);const o=isOff(SCREENS[cur]);$('phone').style.opacity=o?.4:1;$('gone').hidden=!o;if(tab==='cambios')showPanel();else if(!q)synced.forEach(f=>f())}
+function refresh(){respVistas.forEach(f=>f());strip();minis.forEach(r=>paint(r));paint($('phone').shadowRoot);const o=isOff(SCREENS[cur]);$('phone').style.opacity=o?.4:1;$('gone').hidden=!o;if(tab==='cambios')showPanel();else if(!q)synced.forEach(f=>f())}
 async function connect(){
   const slow=setTimeout(()=>status('Tus cambios guardados tardan en cargar…',true),10000);
   db=window.claude?.use?await window.claude.use('db'):null;
@@ -358,11 +439,13 @@ async function connect(){
   const sub=(col,read)=>db.collection(col).onSnapshot(snap=>{
     read(snap.docs.filter(d=>!has(col+'/'+d.id)));
     if(!snap.metadata.fromCache)ready.add(col);
-    if(ready.size===2&&!canEdit){canEdit=true;clearTimeout(slow);status('Tus cambios se guardan solos');showPanel()}
+    if(ready.size===(TABLA?3:2)&&!canEdit){canEdit=true;clearTimeout(slow);status('Tus cambios se guardan solos');showPanel();if(TABLA)drawResp()}
     refresh();
-  },()=>{clearTimeout(slow);canEdit=false;status('Se perdió la conexión. Recargá la página.',true);showPanel()});
+  },()=>{clearTimeout(slow);canEdit=false;status('Se perdió la conexión. Recargá la página.',true);showPanel();if(TABLA)drawResp()});
   const clean=(o,col,ids)=>{for(const k of Object.keys(o))if(!ids.has(k)&&!has(col+'/'+k))delete o[k]};
   sub('textos',docs=>{const on=new Set(),was=new Set();for(const x of docs){const d=x.data(),k=x.id;if(F[k]&&d.original===F[k].base&&d.texto!==F[k].base){on.add(k);edits[k]=String(d.texto??'')}else{was.add(k);hist[k]=d}}clean(edits,'textos',on);clean(hist,'textos',was)});
+  // a row whose original changed in the app was already worked on: it shows the app's again
+  if(TABLA)sub('respuestas',docs=>{const on=new Set();for(const x of docs){const d=x.data(),f=FILAS.find(f=>f.id===x.id);if(f&&CAMPOS.every(c=>d[c]!=null)&&Array.isArray(d.dias)&&UNIDAD[d.unidad]&&d.original&&igual(d.original,f)&&!igual(d,f)){on.add(x.id);resp[x.id]=solo4({...d,habito:String(d.habito),cantidad:Number(d.cantidad)||1})}}clean(resp,'respuestas',on)});
   sub('pantallas',docs=>{const on=new Set(),was=new Set();for(const x of docs){const d=x.data(),k=x.id,here=SCREENS.some(s=>s.id===k);if(here&&(d.quitada||d.nota)){on.add(k);meta[k]={quitada:!!d.quitada,nota:String(d.nota??'')}}if(!here||d.antes){was.add(k);old[k]={antes:d.antes,ida:!here&&d.quitada,nota:here?'':d.nota}}}clean(meta,'pantallas',on);clean(old,'pantallas',was)});
 }
 /* is this the live app? a scheduled task of Claude's compares it and republishes this page */
@@ -412,13 +495,18 @@ async function watch(){
   },()=>{falla='Se perdió la conexión. Recargá la página.';verDraw()});
 }
 async function start(){
+  TABLA=await get('respuestas.json').then(r=>r.json()).catch(()=>null);
   const [css,sc,fi,tb]=await Promise.all([get('app.css').then(r=>r.text()),get('screens.json').then(r=>r.json()),get('fields.json').then(r=>r.json()),get('tabs.json').then(r=>r.json())]);
   sheet.replaceSync(css+FREEZE);SCREENS=sc;fi.forEach(f=>F[f.key]=f);TABS=tb.tabs;TPL=tb.tpl;GONE=tb.antes;BASE=tb.base;COMMIT=tb.commit;NEWS={...NEWS,...tb.novedades};
   for(const s of SCREENS)for(const k of keysOf(s))IN.has(k)?IN.get(k).push(s):IN.set(k,[s]);
   // a line of Paucho's belongs to its situation, wherever it was seen
   for(const [k,l] of IN){const j=l.findIndex(s=>s.id===F[k].enFrases);if(j>0)l.unshift(...l.splice(j,1))}
-  $('flows').append(...TABS.map(t=>{const b=el('button',{textContent:t.name,onclick:()=>jump(SCREENS.findIndex(s=>s.flow===t.id))});b.setAttribute('role','tab');return b}));
-  $('find').oninput=()=>{q=$('find').value.trim();showPanel();$('panel').scrollTop=0};
+  const pest=(id,name,onclick)=>{const b=el('button',{textContent:name,onclick});b.dataset.f=id;b.setAttribute('role','tab');return b};
+  $('flows').append(...TABS.map(t=>pest(t.id,t.name,()=>jump(SCREENS.findIndex(s=>s.flow===t.id)))));
+  if(TABLA){tabDe('onboarding').after(pest(RESP,'Hábitos por respuesta',()=>openResp()));
+    const con=(l,t)=>l.map(f=>Object.assign(f,{titulo:t+(f.respuesta?': '+f.respuesta:f.tipo==='extra'?': si es la primera área':f.tipo==='mas'?': otro para ofrecer':'')}));
+    FILAS=[...TABLA.areas.flatMap(a=>con(a.filas,a.nombre)),...con(TABLA.siempre,'En todos los planes')];drawResp()}
+  $('find').oninput=()=>{dejaResp();q=$('find').value.trim();showPanel();$('panel').scrollTop=0};
   $('phone').addEventListener('mousedown',e=>e.preventDefault());$('phone').style.touchAction='pan-y';
   $('phone').addEventListener('click',e=>{e.preventDefault();if(Date.now()-swiped<400)return;const n=e.composedPath().find(x=>x.dataset&&(x.dataset.t||x.dataset.p))||e.composedPath()[0]?.closest?.('button')?.querySelector('[data-t]');if(!n||(n.dataset.t||n.dataset.p)&&!F[n.dataset.t||n.dataset.p]||n.dataset.t&&!keysOf(SCREENS[cur]).includes(n.dataset.t))return;if(tab!=='pantalla'){tab='pantalla';showPanel()}if(MQ.matches)mode('textos');reveal(n.dataset.t||n.dataset.p)});
   $('donde').onclick=()=>mode(B.dataset.m==='lista'?'':'lista');$('lupa').onclick=()=>{mode('buscar');$('find').focus()};$('cerrar').onclick=()=>mode('');
@@ -428,10 +516,10 @@ async function start(){
   const vv=window.visualViewport,alto=()=>{if(MQ.matches&&vv&&innerHeight-vv.height>80){B.style.setProperty('--alto',vv.height+'px');B.style.top=vv.offsetTop+'px'}else{B.style.removeProperty('--alto');B.style.top=''}fit()};vv?.addEventListener('resize',alto);vv?.addEventListener('scroll',alto);
   const place=()=>{MQ.matches?$('estado').append($('status'),$('ver')):$('cerrar').after($('ver'),$('status'));if(!MQ.matches)mode('');$('flows').after($('strip'))};MQ.addEventListener('change',place);place();
   $('t-pantalla').onclick=()=>{tab='pantalla';showPanel()};$('t-cambios').onclick=()=>{tab='cambios';showPanel()};
-  addEventListener('hashchange',()=>open(fromHash()));
-  addEventListener('keydown',e=>{if(/TEXTAREA|INPUT/.test(document.activeElement.tagName))return;const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&SCREENS[cur+d]?.flow===flow)open(cur+d)});
+  addEventListener('hashchange',()=>location.hash==='#'+RESP?openResp():open(fromHash()));
+  addEventListener('keydown',e=>{if(enResp()||/TEXTAREA|INPUT/.test(document.activeElement.tagName))return;const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&SCREENS[cur+d]?.flow===flow)open(cur+d)});
   const ro=new ResizeObserver(fit);ro.observe($('fit'));
-  verDraw();await open(fromHash());await connect();watch();
+  const aResp=location.hash==='#'+RESP;verDraw();await open(fromHash());if(aResp)openResp();await connect();watch();
 }
 start().catch(e=>{console.error(e);status('No se pudo cargar la página. Recargala.',true)});
 }

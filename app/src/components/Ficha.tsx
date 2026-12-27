@@ -260,7 +260,7 @@ export function Ficha({
         </Sheet>
       )}
       {open && typeof open === 'object' && (
-        <HourSheet start={hours[open.hour] ?? nextHour(hours)} onClose={() => setOpen(null)} onSave={(h) => saveHour(open.hour, h, open.warn)} onNone={hours.length > 1 || !hours[open.hour] ? undefined : () => saveHour(open.hour, null)} />
+        <HourSheet start={hours[open.hour] ?? nextHour(hours)} onClose={() => setOpen(null)} onSave={(h) => saveHour(open.hour, h, open.warn)} several={hours.length > 1} onNone={hours[open.hour] ? () => saveHour(open.hour, null) : hours.length ? undefined : () => setOpen(null)} />
       )}
       {asking && (
         <NotifAsk
@@ -322,7 +322,7 @@ const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'))
 const MINUTES = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0'))
 
 /** The hour, on two wheels. */
-function HourSheet({ start, onSave, onNone, onClose }: { start: string; onSave: (h: string) => void; onNone?: () => void; onClose: () => void }) {
+function HourSheet({ start, several, onSave, onNone, onClose }: { start: string; several: boolean; onSave: (h: string) => void; onNone?: () => void; onClose: () => void }) {
   const [h, setH] = useState(start.slice(0, 2))
   const [m, setM] = useState(String(Math.floor(Number(start.slice(3)) / 5) * 5).padStart(2, '0'))
   return (
@@ -335,9 +335,11 @@ function HourSheet({ start, onSave, onNone, onClose }: { start: string; onSave: 
       <Button variant="gold" onClick={() => onSave(`${h}:${m}`)}>
         Listo
       </Button>
-      <button className="textbtn" onClick={onNone ?? onClose}>
-        Sin hora, cuando sea
-      </button>
+      {onNone && (
+        <button className="textbtn" onClick={onNone}>
+          {several ? 'Quitar esta hora' : 'Sin hora, cuando sea'}
+        </button>
+      )}
     </Sheet>
   )
 }

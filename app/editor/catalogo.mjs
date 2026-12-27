@@ -167,10 +167,14 @@ export function readFields(app, before = []) {
       if (f ? f.base === base : !eran.has(k)) return k
     }
   }
-  for (const t of readTexts(app)) {
+  const textos = readTexts(app)
+  const siguen = new Set(textos.map((t) => t.src + '|' + skeleton(t.base)))
+  // a text whose code moved to another file keeps its key, and with it the owner's edit
+  const mudado = (sk) => (byText.get(sk) ?? []).filter((o) => !o.voz && !siguen.has(o.src.split(':')[0] + '|' + sk))
+  for (const t of textos) {
     const sk = skeleton(t.base)
     // the same words in one file can be several keys (a dog's name, a title): they all stay
-    const olds = t.id ? [before.find((f) => f.key === t.id)].filter(Boolean) : byFile.get(t.src + '|' + sk) ?? []
+    const olds = t.id ? [before.find((f) => f.key === t.id)].filter(Boolean) : byFile.get(t.src + '|' + sk) ?? mudado(sk)
     const vars = (b) => (b.match(/\{\w+\}/g) ?? [])
     const list = olds.length ? olds.map((o) => ({ ...o, base: new Set(vars(o.base)).size === vars(o.base).length ? o.base : t.base })) : [{
       key: t.id ?? libre(`${slug(path.basename(t.src).replace(/\.\w+$/, ''))}-${slug(t.base)}`.slice(0, 70), t.base),

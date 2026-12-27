@@ -161,7 +161,7 @@ export const areaById = (id: string) => AREAS.find((a) => a.id === id)
 
 /** The two everyday ones that close every plan, so there's always something easy to tick. */
 export const SIMPLE = 'simples'
-const SIMPLE_WINS = [FIRST_HABIT_GIFT, 'dientes']
+export const SIMPLE_WINS = [FIRST_HABIT_GIFT, 'dientes']
 const MORE_WINS = ['cara', 'agua', 'tender-cama', 'feliz', 'fruta']
 /** The heading for a group of the plan. */
 export const groupTitle = (group: string) => areaById(group)?.goal ?? 'Victorias simples'
@@ -169,7 +169,8 @@ export const groupTitle = (group: string) => areaById(group)?.goal ?? 'Victorias
 /** One habit of the plan being put together; `group` = an area's id or SIMPLE. */
 export type PlanItem = { id: string; group: string; plan: HabitPlan }
 
-const planFor = (id: string, over?: Partial<HabitPlan>) => tidy({ ...DEFAULT_PLAN, ...PROPOSED[id], ...over })
+/** How a habit is proposed: its usual plan, with what the answer changes. */
+export const planForAnswer = (id: string, over?: Partial<HabitPlan>) => tidy({ ...DEFAULT_PLAN, ...PROPOSED[id], ...over })
 
 /** The areas chosen, in order. */
 export const areasOf = (a: AboutYou) => (a.areas ?? []).map(areaById).filter((x): x is Area => !!x)
@@ -181,7 +182,7 @@ export const areasOf = (a: AboutYou) => (a.areas ?? []).map(areaById).filter((x)
 export function buildPlan(a: AboutYou): PlanItem[] {
   const plan: PlanItem[] = []
   const add = (id: string, group: string, over?: Partial<HabitPlan>) => {
-    if (!plan.some((p) => p.id === id)) plan.push({ id, group, plan: planFor(id, over) })
+    if (!plan.some((p) => p.id === id)) plan.push({ id, group, plan: planForAnswer(id, over) })
   }
   areasOf(a).forEach((area, i) => {
     const answer = area.answers.find((x) => x.id === a[area.id]?.[0]) ?? area.answers[0]
@@ -200,7 +201,7 @@ export function othersOf(group: string, taken: string[]): PlanItem[] {
   return from
     .filter(({ habit }) => !seen.has(habit) && seen.add(habit))
     .slice(0, 4)
-    .map(({ habit, plan }) => ({ id: habit, group, plan: habit === 'agua' && !area ? planFor(habit, { times: 1 }) : planFor(habit, plan) }))
+    .map(({ habit, plan }) => ({ id: habit, group, plan: habit === 'agua' && !area ? planForAnswer(habit, { times: 1 }) : planForAnswer(habit, plan) }))
 }
 
 /** (for the tests) every habit the table can propose. */

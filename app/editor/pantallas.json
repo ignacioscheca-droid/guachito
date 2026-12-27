@@ -113,41 +113,17 @@
   {
    "flow": "onboarding",
    "id": "pregunta-areas",
-   "title": "Qué te trae por acá",
-   "when": "Se pueden elegir varias.",
-   "removed": "El plan saldría sin saber qué busca la persona (también se pierden las dos metas de calma).",
+   "title": "Qué querés mejorar",
+   "when": "Se eligen tres. La primera suma dos hábitos al plan.",
+   "removed": "El plan saldría sin saber qué busca la persona.",
    "removable": true
   },
   {
    "flow": "onboarding",
-   "id": "pregunta-sueno",
-   "title": "Cuánto dormís",
-   "when": "Un toque responde y pasa a la siguiente.",
-   "removed": "El plan no sumaría la meta de dormir por esta respuesta.",
-   "removable": true
-  },
-  {
-   "flow": "onboarding",
-   "id": "pregunta-actividad",
-   "title": "Cuánto te movés",
-   "when": "Un toque responde y pasa a la siguiente.",
-   "removed": "El plan no sumaría la meta de caminar por esta respuesta.",
-   "removable": true
-  },
-  {
-   "flow": "onboarding",
-   "id": "pregunta-postergar",
-   "title": "Qué postergás",
-   "when": "Se pueden elegir varias.",
-   "removed": "El plan no sumaría las metas de mensajes y pendientes.",
-   "removable": true
-  },
-  {
-   "flow": "onboarding",
-   "id": "habitos",
-   "title": "Elegís hasta 3 hábitos",
-   "when": "Al tocar uno se elige cuántas veces y qué días.",
-   "removed": "El plan saldría solo de las respuestas y las metas básicas.",
+   "id": "pregunta-de-area",
+   "title": "Una pregunta por área",
+   "when": "Sale una por cada área elegida. Un toque responde y pasa a la siguiente. Qué hábito propone cada respuesta está en «Hábitos por respuesta».",
+   "removed": "El plan saldría solo de las áreas.",
    "removable": true
   },
   {
@@ -161,24 +137,28 @@
   {
    "flow": "onboarding",
    "id": "plan",
-   "title": "Tu plan de 7 metas",
-   "when": "Las metas cambian según las respuestas; acá se ve un ejemplo.",
+   "title": "Tu plan",
+   "when": "Seis hábitos, según las respuestas; acá se ve un ejemplo. Cada uno se toca para cambiarlo.",
    "removed": "Los hábitos quedarían armados igual, pero la persona no vería el plan antes de empezar.",
    "removable": true,
-   "extraTitle": "Otras metas que pueden salir",
-   "extra": [
-    "habit-cara",
-    "habit-vaso-agua",
-    "habit-estirarme",
-    "habit-feliz",
-    "habit-los-mios",
-    "habit-escribirle",
-    "habit-algo-bien",
-    "habit-tender-cama",
-    "habit-caminar",
-    "habit-mensaje",
-    "habit-pendiente"
-   ]
+   "extraTitle": "Otros hábitos que pueden salir",
+   "extra": []
+  },
+  {
+   "flow": "onboarding",
+   "id": "ficha",
+   "title": "La ficha de un hábito",
+   "when": "Es la misma cada vez que se cambia o se crea un hábito, en el plan y en Inicio.",
+   "removed": "No se podrían cambiar los hábitos.",
+   "removable": true
+  },
+  {
+   "flow": "onboarding",
+   "id": "cambiar-habito",
+   "title": "Cambiar o sumar un hábito",
+   "when": "Desde el plan. Ofrece otros de la misma área, o escribir uno propio.",
+   "removed": "El plan solo se podría ajustar, sin cambiar sus hábitos.",
+   "removable": true
   },
   {
    "flow": "onboarding",
@@ -401,6 +381,14 @@
    "title": "Se enfrió el mate",
    "when": "Si faltaste entre 1 y 3 días y no hay termo.",
    "removed": "La racha volvería a empezar sin ofrecer recuperarla.",
+   "removable": true
+  },
+  {
+   "flow": "racha",
+   "id": "repaso",
+   "title": "El repaso de la semana",
+   "when": "Una vez por semana, después de la racha.",
+   "removed": "Paucho no propondría cambios en el plan.",
    "removable": true
   },
   {
@@ -651,6 +639,35 @@
     "settings-en-safari-toca",
     "settings-copiado"
    ]
+  },
+  {
+   "flow": "avisos",
+   "id": "aviso-habito",
+   "title": "La hora de un hábito",
+   "when": "A la hora que eligió en la ficha, o un rato antes, si prendió «Avisarme».",
+   "removed": "Los hábitos no tendrían aviso propio.",
+   "removable": true,
+   "extra": [
+    "sw-dato-eso-ya-esta-nombre-que-bien-venimos",
+    "sw-dato-eso-ya-esta-que-bien-venimos",
+    "sw-es-la-hora-de-tu-habito-nombre",
+    "sw-es-la-hora-de-tu-habito",
+    "sw-a-las-at-length-habitos",
+    "sw-es-la-hora-de-length-habitos",
+    "sw-dato-vamos-nombre",
+    "sw-dato-vamos",
+    "sw-a-las-at-nos-toca-name-ya-va-preparando-el-mate",
+    "sw-amount-arrancamos-a-las-at-nombre",
+    "sw-amount-arrancamos-a-las-at",
+    "sw-falta-poquito-a-las-at-te-vas-acomodando-nombre",
+    "sw-falta-poquito-a-las-at-te-vas-acomodando",
+    "sw-es-la-hora-nombre-amount-vamos",
+    "sw-es-la-hora-amount-vamos",
+    "sw-amount-name-te-acompana-con-unos-mates",
+    "sw-lo-hacemos-ahora-nombre-amount-despues-lo-marcas-y-listo",
+    "sw-lo-hacemos-ahora-amount-despues-lo-marcas-y-listo"
+   ],
+   "slot": true
   },
   {
    "flow": "avisos",
@@ -911,7 +928,6 @@
   "regalo": "El primer hábito, de regalo"
  },
  "archivos": {
-  "src/components/HabitPlanFields.tsx": "habitos",
   "src/screens/Casita.tsx": "tienda-no",
   "src/screens/Home.tsx": "trabajando",
   "src/screens/Racha.tsx": "meta-racha",
@@ -935,9 +951,16 @@
   "src/screens/AreasTab.tsx": "estancia",
   "src/screens/AventurasTab.tsx": "viajes",
   "src/game/encargos.ts": "encargos",
-  "src/game/content.ts": "habitos",
+  "src/game/content.ts": "plan",
   "src/game/shop.ts": "tienda",
   "src/game/room.ts": "tienda",
-  "src/game/aboutYou.ts": "plan"
+  "src/game/aboutYou.ts": "plan",
+  "src/components/Ficha.tsx": "ficha",
+  "src/components/NotifAsk.tsx": "avisar",
+  "src/game/plans.ts": "ficha",
+  "src/screens/StarterPlan.tsx": "plan",
+  "src/components/ui.tsx": "ficha",
+  "src/screens/Review.tsx": "repaso",
+  "src/game/review.ts": "repaso"
  }
 }

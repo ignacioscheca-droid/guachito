@@ -192,7 +192,7 @@ export const LINES_UI: Line[] = [
   { id: 'rse-03', s: 'repaso_semana', sup: 'cerca', pose: 'b4_contento', t: '¡Qué linda quedó la libreta esta semana!' },
   { id: 'rse-04', s: 'repaso_semana', sup: 'cerca', pose: 'b4_contento', t: 'Sumaste {total} en una semana. No es poco.' },
   { id: 'rse-05', s: 'repaso_semana', sup: 'cerca', pose: 'b4_contento', t: '{n} días con "{habito}". Se nota que le agarraste la mano.' },
-  { id: 'rse-06', s: 'repaso_semana', sup: 'cerca', pose: 'b4_contento', t: 'Lo que más te salió: "{habito}", {n} días.' },
+  { id: 'rse-06', s: 'repaso_semana', sup: 'cerca', pose: 'b4_contento', t: '"{habito}", {n} días. ¡Qué bien te salió!' },
   { id: 'raf-01', s: 'repaso_aflojar', sup: 'cerca', pose: 'b8_curioso', t: 'Este se puso cuesta arriba. ¿Y si lo hacemos más liviano?' },
   { id: 'raf-02', s: 'repaso_aflojar', sup: 'cerca', pose: 'b8_curioso', t: 'A veces menos es más. ¿Lo aflojamos un poco?' },
   { id: 'raf-03', s: 'repaso_aflojar', sup: 'cerca', pose: 'b8_curioso', t: '"{habito}" vino cuesta arriba. ¿Lo achicamos un poco?' },
