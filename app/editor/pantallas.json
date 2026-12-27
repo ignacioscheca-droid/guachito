@@ -1,0 +1,943 @@
+{
+ "flujos": [
+  {
+   "id": "onboarding",
+   "name": "Onboarding"
+  },
+  {
+   "id": "inicio",
+   "name": "Inicio"
+  },
+  {
+   "id": "obras",
+   "name": "Barra y obras"
+  },
+  {
+   "id": "racha",
+   "name": "Racha"
+  },
+  {
+   "id": "encargos",
+   "name": "Encargos"
+  },
+  {
+   "id": "mapa",
+   "name": "Mapa y viajes"
+  },
+  {
+   "id": "paucho",
+   "name": "Paucho"
+  },
+  {
+   "id": "casita",
+   "name": "Casita"
+  },
+  {
+   "id": "novedades",
+   "name": "Novedades"
+  },
+  {
+   "id": "ajustes",
+   "name": "Ajustes"
+  },
+  {
+   "id": "avisos",
+   "name": "Avisos"
+  },
+  {
+   "id": "frases",
+   "name": "Frases"
+  }
+ ],
+ "pantallas": [
+  {
+   "flow": "onboarding",
+   "id": "intro",
+   "title": "Video de intro",
+   "when": "Dura 10 segundos y se ve solo la primera vez que se abre la app.",
+   "removed": "La app abriría directo en «¿Cómo se llama?».",
+   "removable": true
+  },
+  {
+   "flow": "onboarding",
+   "id": "nombre",
+   "title": "Le ponés nombre a tu Gauchito",
+   "when": "Viene escrito «Paucho»; el dado propone otros.",
+   "removed": "Se llamaría Paucho siempre, hasta que lo cambien en Ajustes.",
+   "removable": true,
+   "extraTitle": "Nombres del dado",
+   "extra": [
+    "dado-0",
+    "dado-1",
+    "dado-2",
+    "dado-3",
+    "dado-4",
+    "dado-5",
+    "dado-6",
+    "dado-7",
+    "dado-8",
+    "dado-9",
+    "dado-10",
+    "dado-11"
+   ]
+  },
+  {
+   "flow": "onboarding",
+   "id": "presentacion",
+   "title": "Se presenta",
+   "removed": "Se pasaría directo a «¿Cómo te llamás?».",
+   "removable": true
+  },
+  {
+   "flow": "onboarding",
+   "id": "jugador",
+   "title": "Te pregunta tu nombre",
+   "removed": "Paucho no sabría tu nombre: los textos con {nombre} quedarían sin él en toda la app.",
+   "removable": true
+  },
+  {
+   "flow": "onboarding",
+   "id": "mate",
+   "title": "El primer mate y la racha",
+   "when": "Deslizás para cebarlo y arranca la racha: es el día 1.",
+   "removed": "No habría racha explicada el primer día; el mate aparecería recién a la mañana siguiente.",
+   "removable": true
+  },
+  {
+   "flow": "onboarding",
+   "id": "contame",
+   "title": "Te pide que le cuentes de vos",
+   "removed": "Del mate se pasaría directo a la primera pregunta.",
+   "removable": true
+  },
+  {
+   "flow": "onboarding",
+   "id": "pregunta-areas",
+   "title": "Qué te trae por acá",
+   "when": "Se pueden elegir varias.",
+   "removed": "El plan saldría sin saber qué busca la persona (también se pierden las dos metas de calma).",
+   "removable": true
+  },
+  {
+   "flow": "onboarding",
+   "id": "pregunta-sueno",
+   "title": "Cuánto dormís",
+   "when": "Un toque responde y pasa a la siguiente.",
+   "removed": "El plan no sumaría la meta de dormir por esta respuesta.",
+   "removable": true
+  },
+  {
+   "flow": "onboarding",
+   "id": "pregunta-actividad",
+   "title": "Cuánto te movés",
+   "when": "Un toque responde y pasa a la siguiente.",
+   "removed": "El plan no sumaría la meta de caminar por esta respuesta.",
+   "removable": true
+  },
+  {
+   "flow": "onboarding",
+   "id": "pregunta-postergar",
+   "title": "Qué postergás",
+   "when": "Se pueden elegir varias.",
+   "removed": "El plan no sumaría las metas de mensajes y pendientes.",
+   "removable": true
+  },
+  {
+   "flow": "onboarding",
+   "id": "habitos",
+   "title": "Elegís hasta 3 hábitos",
+   "when": "Al tocar uno se elige cuántas veces y qué días.",
+   "removed": "El plan saldría solo de las respuestas y las metas básicas.",
+   "removable": true
+  },
+  {
+   "flow": "onboarding",
+   "id": "armando",
+   "title": "Armando tus metas",
+   "when": "Pantalla de carga de 4,5 segundos. Las reseñas son de relleno.",
+   "removed": "Se pasaría directo al plan.",
+   "removable": true
+  },
+  {
+   "flow": "onboarding",
+   "id": "plan",
+   "title": "Tu plan de 7 metas",
+   "when": "Las metas cambian según las respuestas; acá se ve un ejemplo.",
+   "removed": "Los hábitos quedarían armados igual, pero la persona no vería el plan antes de empezar.",
+   "removable": true,
+   "extraTitle": "Otras metas que pueden salir",
+   "extra": [
+    "habit-cara",
+    "habit-vaso-agua",
+    "habit-estirarme",
+    "habit-feliz",
+    "habit-los-mios",
+    "habit-escribirle",
+    "habit-algo-bien",
+    "habit-tender-cama",
+    "habit-caminar",
+    "habit-mensaje",
+    "habit-pendiente"
+   ]
+  },
+  {
+   "flow": "onboarding",
+   "id": "meta",
+   "title": "Te comprometés con una racha",
+   "when": "Es la última: de acá se entra a Inicio.",
+   "removed": "Se entraría a Inicio sin una meta de racha elegida.",
+   "removable": true
+  },
+  {
+   "flow": "inicio",
+   "id": "inicio",
+   "title": "Inicio",
+   "when": "La pantalla de todos los días."
+  },
+  {
+   "flow": "inicio",
+   "id": "hoy-no",
+   "title": "Dejar un hábito para otro día",
+   "when": "Se desliza la tarjeta hacia la izquierda. No afecta la racha.",
+   "removed": "No se podría dejar un hábito para otro día.",
+   "removable": true
+  },
+  {
+   "flow": "inicio",
+   "id": "editar",
+   "title": "Editar tus hábitos",
+   "when": "Se abre con el lápiz."
+  },
+  {
+   "flow": "inicio",
+   "id": "agregar",
+   "title": "Agregar un hábito",
+   "removed": "Solo se podrían usar los hábitos de la lista.",
+   "removable": true,
+   "extraTitle": "Todas las ideas",
+   "extra": [
+    "content-anotar-3-cosas-que-agradezco",
+    "content-agradecerle-a-alguien",
+    "content-mirar-el-atardecer",
+    "content-sacarle-una-foto-a-algo-lindo",
+    "content-anotar-algo-que-me-salio-bien",
+    "content-meditar-5-minutos",
+    "content-un-mate-sin-pantallas",
+    "content-escuchar-una-cancion-tranqui",
+    "content-una-ducha-sin-apuro",
+    "content-llamar-a-alguien-que-quiero",
+    "content-dar-un-abrazo",
+    "content-comer-en-familia",
+    "content-jugar-con-mi-mascota",
+    "content-caminar-10-minutos",
+    "content-bailar-una-cancion",
+    "content-subir-por-la-escalera"
+   ]
+  },
+  {
+   "flow": "inicio",
+   "id": "hechos",
+   "title": "Hechos hoy",
+   "when": "Se abre con el botón ✓.",
+   "removed": "No se podría desmarcar un hábito.",
+   "removable": true
+  },
+  {
+   "flow": "inicio",
+   "id": "todo-hecho",
+   "title": "Cumpliste todo",
+   "when": "Cuando no queda ningún hábito.",
+   "removed": "La lista quedaría vacía, solo con «Agregar un hábito».",
+   "removable": true
+  },
+  {
+   "flow": "inicio",
+   "id": "bloqueada",
+   "title": "Una pestaña que todavía no se abrió",
+   "when": "Paucho explica qué falta.",
+   "removed": "Tocar una pestaña cerrada no haría nada.",
+   "removable": true
+  },
+  {
+   "flow": "obras",
+   "id": "barra",
+   "title": "Se llena la barra",
+   "when": "Paucho te agradece, te da herraduras y se va a construir.",
+   "removed": "La obra arrancaría sola, sin que Paucho hable.",
+   "removable": true
+  },
+  {
+   "flow": "obras",
+   "id": "trabajando",
+   "title": "Paucho trabajando",
+   "when": "La obra dura 8 horas."
+  },
+  {
+   "flow": "obras",
+   "id": "obra-lista",
+   "title": "Volvés y la obra está lista",
+   "removed": "La obra aparecería terminada, sin mostrarla.",
+   "removable": true,
+   "extraTitle": "Lo que dice de cada obra",
+   "extra": [
+    "journey-volvimos-a-casa-hasta-la-mecedora-del-abuelo-quedo-como-antes",
+    "journey-el-abuelo-cebaba-el-primer-mate-hoy-te-lo-cebo-yo",
+    "journey-mira-la-hamaca-que-me-hizo-el-abuelo-todavia-estan-mis-marcas-",
+    "journey-ya-se-animo-a-salir-parece-que-le-gusto-su-casita",
+    "journey-ves-ese-martillito-el-abuelo-me-lo-hizo-para-que-trabajaramos-",
+    "journey-arranco-la-camioneta-del-abuelo-y-ya-tengo-copiloto",
+    "journey-ahora-lucero-tiene-donde-descansar-despues-de-tanto-andar",
+    "journey-mira-como-corre-el-agua-ya-podes-tomar-cuando-quieras-lucero",
+    "journey-que-lindo-verte-correr-lucero-te-guarde-una-manzana",
+    "journey-ya-calienta-esta-noche-hay-pan-casero",
+    "journey-una-mesa-larga-para-que-entren-todos",
+    "journey-sombra-y-uvas-que-lindo-lugar-para-comer",
+    "journey-que-lindo-muelle-se-ve-todo-el-agua-desde-aca",
+    "journey-el-bote-ya-flota-nos-vamos-a-remar-un-rato",
+    "journey-listo-el-rincon-de-pesca-a-ver-quien-saca-la-primera-tararira",
+    "journey-tenemos-estacion-ya-parece-un-pueblo",
+    "journey-con-el-anden-la-gente-espera-el-tren-sentadita",
+    "journey-pita-el-tren-paro-a-cargar-agua-en-nuestra-estacion"
+   ]
+  },
+  {
+   "flow": "obras",
+   "id": "area-lista",
+   "title": "Área completada",
+   "when": "Con la última obra de cada área.",
+   "removed": "Se pasaría directo a la próxima área.",
+   "removable": true,
+   "extraTitle": "Lo que dice al abrir cada área",
+   "extra": [
+    "journey-aca-tomaba-mate-con-mi-abuelo-me-ayudas-a-levantar-el-rancho-d",
+    "journey-lucero-me-trajo-de-vuelta-del-sur-ahora-nos-toca-cuidarlo-le-h",
+    "journey-con-lucero-en-casa-nos-merecemos-una-buena-cocina-arrancamos-p",
+    "journey-al-fondo-del-campo-hay-una-laguna-con-un-muelle-vamos-a-poder-",
+    "journey-por-el-campo-pasan-las-vias-y-si-armamos-una-estacion-para-que"
+   ]
+  },
+  {
+   "flow": "obras",
+   "id": "nombres-obras",
+   "title": "Nombres de las áreas y las obras",
+   "when": "Se usan en toda la app: el mapa, los avisos y lo que dice Paucho.",
+   "extraTitle": "Nombres",
+   "extra": [
+    "journey-el-rancho-de-paucho",
+    "journey-la-casa",
+    "journey-el-fogon",
+    "journey-la-hamaca",
+    "journey-el-taller-del-abuelo",
+    "journey-la-cucha",
+    "journey-el-taller",
+    "journey-la-camioneta",
+    "journey-el-hogar-de-lucero",
+    "journey-el-establo",
+    "journey-el-molino-y-el-bebedero",
+    "journey-el-potrero",
+    "journey-la-cocina",
+    "journey-el-horno-de-barro",
+    "journey-la-mesa",
+    "journey-la-parra",
+    "journey-la-laguna",
+    "journey-el-muelle",
+    "journey-el-bote",
+    "journey-el-rincon-de-pesca",
+    "journey-la-estacion",
+    "journey-el-anden",
+    "journey-el-tanque-de-agua",
+    "journey-la-casa-a58",
+    "journey-el-fogon-11df",
+    "journey-la-hamaca-10c9",
+    "journey-la-cucha-d95",
+    "journey-el-taller-11f8",
+    "journey-la-camioneta-1f3c",
+    "journey-el-establo-1601",
+    "journey-el-molino-con-bebedero",
+    "journey-el-potrero-16de",
+    "journey-el-horno-de-barro-11ed",
+    "journey-la-mesa-a94",
+    "journey-la-parra-e05",
+    "journey-el-muelle-11d9",
+    "journey-el-bote-acb",
+    "journey-el-rincon-de-pesca-1bc4",
+    "journey-la-estacion-1fc1",
+    "journey-el-anden-116e",
+    "journey-el-tanque-de-agua-103d"
+   ]
+  },
+  {
+   "flow": "racha",
+   "id": "mate-diario",
+   "title": "El mate de cada mañana",
+   "when": "Abre cada día y suma uno a la racha.",
+   "removed": "La racha contaría sola con los hábitos.",
+   "removable": true
+  },
+  {
+   "flow": "racha",
+   "id": "meta-racha",
+   "title": "Llegaste a la meta de racha",
+   "when": "A los 7, 14, 30, 50, 100 y 365 días.",
+   "removed": "La meta se cumpliría sin festejo ni premio.",
+   "removable": true,
+   "extraTitle": "Cómo se nombra cada meta",
+   "extra": [
+    "racha-una-semana-entera",
+    "racha-dos-semanas",
+    "racha-un-mes-de-mates",
+    "racha-cincuenta-dias",
+    "racha-cien-dias",
+    "racha-un-ano-juntos",
+    "racha-una-semana",
+    "racha-dos-semanas-1a54",
+    "racha-un-mes",
+    "racha-g-dias"
+   ]
+  },
+  {
+   "flow": "racha",
+   "id": "recalentar",
+   "title": "Se enfrió el mate",
+   "when": "Si faltaste entre 1 y 3 días y no hay termo.",
+   "removed": "La racha volvería a empezar sin ofrecer recuperarla.",
+   "removable": true
+  },
+  {
+   "flow": "racha",
+   "id": "vuelta",
+   "title": "Volvés después de muchos días",
+   "removed": "Al volver se vería el mate de la mañana, sin bienvenida.",
+   "removable": true
+  },
+  {
+   "flow": "encargos",
+   "id": "encargos",
+   "title": "Encargos",
+   "when": "Cuatro por día y seis para la semana."
+  },
+  {
+   "flow": "encargos",
+   "id": "encargos-dia",
+   "title": "Todos los encargos del día",
+   "when": "Cada día salen cuatro de esta lista.",
+   "extraTitle": "Lista completa",
+   "extra": [
+    "encargos-ceba-el-mate-conmigo",
+    "encargos-terminemos-dato",
+    "encargos-mira-como-quedo-the",
+    "encargos-mira-como-quedo-la-obra",
+    "encargos-la-obra",
+    "encargos-elegime-una-cama-para-la-casita",
+    "encargos-agrega-un-habito-tuyo",
+    "encargos-ajusta-el-plan-de-un-habito",
+    "encargos-hace-un-habito-al-arrancar",
+    "encargos-hace-un-habito-a-la-noche",
+    "encargos-hace-un-habito-en-cada-momento-del-dia",
+    "encargos-hace-todos-los-habitos-de-hoy",
+    "encargos-hace-un-habito-dos-veces",
+    "encargos-compra-algo-para-la-casita",
+    "encargos-cambia-algo-de-lugar-en-mi-cuarto",
+    "encargos-probame-ropa-nueva"
+   ]
+  },
+  {
+   "flow": "encargos",
+   "id": "encargos-semana",
+   "title": "Todos los encargos de la semana",
+   "when": "Cada uno va subiendo de cantidad.",
+   "extraTitle": "Lista completa",
+   "extra": [
+    "encargos-ceba-n-mates-conmigo",
+    "encargos-llena-la-barra-n-veces",
+    "encargos-hace-n-habitos-mientras-trabajo",
+    "encargos-hace-todos-los-habitos-de-un-dia",
+    "encargos-hace-todos-los-habitos-n-dias",
+    "encargos-hace-n-habitos-a-la-noche",
+    "encargos-un-dia-hace-habitos-en-cada-momento",
+    "encargos-n-dias-hace-habitos-en-cada-momento",
+    "encargos-compra-n-cosas-para-la-casita",
+    "encargos-mira-una-obra-terminada",
+    "encargos-mira-n-obras-terminadas",
+    "encargos-ponele-nombre-a-tu-perro",
+    "encargos-te-espera-en-inicio",
+    "encargos-faltan-left-obras-antes-llena-la-barra-en-inicio",
+    "encargos-falta-1-obra",
+    "encargos-faltan-left-obras",
+    "encargos-gauchito-la-esta-construyendo",
+    "encargos-esta-lista-mirala-en-inicio",
+    "encargos-llena-la-barra-en-inicio-y-gauchito-la-construye",
+    "encargos-terminemos-el-area"
+   ]
+  },
+  {
+   "flow": "mapa",
+   "id": "estancia",
+   "title": "La estancia",
+   "when": "El camino con todas las áreas."
+  },
+  {
+   "flow": "mapa",
+   "id": "viajes",
+   "title": "Los viajes",
+   "removed": "El viaje se vería solo desde Inicio.",
+   "removable": true
+  },
+  {
+   "flow": "mapa",
+   "id": "en-viaje",
+   "title": "Paucho de viaje",
+   "when": "Se abre tocando la barra mientras viaja.",
+   "removed": "No se podría mirar el viaje, solo la cuenta regresiva.",
+   "removable": true,
+   "extraTitle": "Lo que va pasando",
+   "extra": [
+    "journey-ensillo-a-lucero-y-salio-al-trote",
+    "journey-pego-la-vuelta-con-la-madera-atada-al-lomo"
+   ]
+  },
+  {
+   "flow": "mapa",
+   "id": "vuelta-viaje",
+   "title": "Vuelve del viaje",
+   "removed": "Volvería con las cosas, sin contar la historia.",
+   "removable": true,
+   "extraTitle": "Respuestas",
+   "extra": [
+    "journey-mucho-por-suerte-me-prestaron-un-gorro-de-lana",
+    "journey-eran-tan-celestes-que-parecian-de-mentira"
+   ]
+  },
+  {
+   "flow": "paucho",
+   "id": "paucho",
+   "title": "La pestaña de Paucho",
+   "when": "Amistad, racha, ropa y recuerdos.",
+   "extraTitle": "Niveles de amistad",
+   "extra": [
+    "friendship-conocidos",
+    "friendship-compadres",
+    "friendship-amigos-del-alma"
+   ]
+  },
+  {
+   "flow": "paucho",
+   "id": "de-a-dos",
+   "title": "Rachas de a dos",
+   "when": "Está dentro de la pestaña de Paucho.",
+   "removed": "No habría rachas con otra persona.",
+   "removable": true,
+   "extraTitle": "Los avisos que recibe la otra persona",
+   "extra": [
+    "duohub-te-espero-con-el-mate",
+    "duohub-la-pava-ya-esta-caliente-falta-tu-mate",
+    "duohub-un-habito-y-seguimos-de-a-dos",
+    "duohub-yo-ya-cebe-te-toca",
+    "duohub-sin-vos-el-mate-no-sabe-igual"
+   ]
+  },
+  {
+   "flow": "paucho",
+   "id": "invitar",
+   "title": "Invitar a alguien",
+   "removed": "No se podría invitar a nadie.",
+   "removable": true,
+   "extraTitle": "El mensaje que se comparte y lo que dice Paucho",
+   "extra": [
+    "duo-los-habitos-se-trabajan-mejor-de-a-dos-lo-hacemos-juntos",
+    "duo-todavia-no-puedo-mandar-invitaciones-me-falta-el-servidor-muy-pron",
+    "duo-copie-el-enlace-pegalo-donde-quieras-whatsapp-un-mensaje-un-mail",
+    "duo-necesito-senal-para-invitar-a-alguien",
+    "duo-algo-fallo-probamos-de-nuevo"
+   ]
+  },
+  {
+   "flow": "paucho",
+   "id": "aceptar",
+   "title": "Te invitan a una racha",
+   "when": "Al abrir el enlace de otra persona.",
+   "removed": "La invitación se aceptaría sola.",
+   "removable": true
+  },
+  {
+   "flow": "paucho",
+   "id": "recalentar-dos",
+   "title": "Recalentar una racha de a dos",
+   "when": "La primera vez es gratis.",
+   "removed": "La racha con esa persona volvería a cero.",
+   "removable": true
+  },
+  {
+   "flow": "casita",
+   "id": "casita-primera",
+   "title": "La primera vez en la casita",
+   "when": "Hay que comprar la cama para seguir.",
+   "removed": "La casita abriría directo en la tienda.",
+   "removable": true
+  },
+  {
+   "flow": "casita",
+   "id": "tienda",
+   "title": "La tienda",
+   "when": "Una pestaña por parte del cuarto."
+  },
+  {
+   "flow": "casita",
+   "id": "tienda-no",
+   "title": "Cuando algo no se puede comprar",
+   "when": "Paucho te dice qué falta."
+  },
+  {
+   "flow": "novedades",
+   "id": "desbloqueo",
+   "title": "Se abre una pestaña nueva",
+   "when": "Una vez por cada pestaña.",
+   "removed": "La pestaña se abriría sin aviso.",
+   "removable": true
+  },
+  {
+   "flow": "novedades",
+   "id": "perro",
+   "title": "Llega el perro",
+   "when": "Después de construir la cucha.",
+   "removed": "El perro aparecería sin que nadie le ponga nombre.",
+   "removable": true,
+   "extraTitle": "Nombres del dado",
+   "extra": [
+    "welcomes-pampa",
+    "welcomes-facon",
+    "welcomes-tero",
+    "welcomes-nandu",
+    "welcomes-chimichurri",
+    "welcomes-chamame",
+    "welcomes-malambo",
+    "welcomes-baqueano",
+    "welcomes-locro",
+    "welcomes-alfajor",
+    "welcomes-mate",
+    "welcomes-chispa",
+    "welcomes-canela",
+    "welcomes-tango",
+    "welcomes-bandido",
+    "welcomes-ombu"
+   ]
+  },
+  {
+   "flow": "novedades",
+   "id": "avisar",
+   "title": "¿Te aviso?",
+   "when": "Antes del permiso del teléfono.",
+   "removed": "El teléfono pediría el permiso sin que Paucho lo explique.",
+   "removable": true,
+   "extraTitle": "Si dice que sí"
+  },
+  {
+   "flow": "ajustes",
+   "id": "ajustes",
+   "title": "Ajustes",
+   "when": "Se desliza para ver todo.",
+   "extraTitle": "Mensajes que aparecen al usarla",
+   "extra": [
+    "settings-copiado-pegalo-en-el-chat",
+    "settings-no-pude-copiar-abri-la-lista-y-mantene-apretado-el-texto-para",
+    "settings-si-algo-fallo-copia-la-lista-y-mandasela-a-claude",
+    "settings-copiar",
+    "settings-no-pude-copiar-mantene-apretado-el-codigo-para-copiarlo",
+    "settings-gauchito-copia-dato-json",
+    "settings-listo-recupere-tu-copia",
+    "settings-ese-archivo-no-es-una-copia-de-gauchito",
+    "settings-listo-guarde-los-nombres",
+    "settings-instala-gauchito",
+    "settings-en-safari-toca",
+    "settings-copiado"
+   ]
+  },
+  {
+   "flow": "avisos",
+   "id": "aviso-dia",
+   "title": "Buen día, a las 9",
+   "when": "Un saludo, sin hablar de hábitos.",
+   "removed": "No se mandaría más.",
+   "removable": true,
+   "extra": [
+    "sw-buen-dia-you-que-buena-manana-para-unos-mates",
+    "sw-arriba-que-hoy-va-a-ser-un-gran-dia"
+   ],
+   "slot": true
+  },
+  {
+   "flow": "avisos",
+   "id": "aviso-tarde",
+   "title": "Recordatorio, a las 16",
+   "when": "Depende de lo hecho y de lo que hace Paucho.",
+   "removed": "No se mandaría más.",
+   "removable": true,
+   "extra": [
+    "sw-como-vienen-los-habitos-de-hoy",
+    "sw-hey-entra-que-tiene-una-historia-para-contarte",
+    "sw-junto-toda-la-energia-toyou-entra-a-mandarlo-de-viaje-al-sur",
+    "sw-gauchito-anda-de-viaje-por-el-sur-vuelve-a-las-dato",
+    "sw-hey-entra-a-ver-como-quedo",
+    "sw-junto-toda-la-energia-toyou-entra-a-mandarlo-a-construir-job",
+    "sw-gauchito-esta-construyendo-job-termina-a-las-dato-mientras-dato-te-",
+    "sw-cumpliste-todo-gauchito-toma-unos-mates-en-el-rancho-orgulloso-de-v",
+    "sw-hoy-no-falto-nada-gauchito-ya-esta-pensando-en-job",
+    "sw-dato-todo-hecho-que-dia",
+    "sw-gauchito-te-extrano-toyou-sin-apuro-arrancamos-hoy-con-dato",
+    "sw-hey-gauchito-ya-ensillo-el-caballo-hoy-te-esperan-dato",
+    "sw-arrancamos-toyou-con-dato-gauchito-empieza-a-juntar-energia",
+    "sw-gauchito-te-espera-en-el-rancho-toyou-hoy-toca-dato",
+    "sw-vas-length-length-toyou-cada-habito-que-sumes-ahora-son-herraduras-",
+    "sw-hey-con-un-habito-mas-gauchito-arranca-job-dato",
+    "sw-casi-toyou-te-falta-uno-para-que-gauchito-se-ponga-a-construir",
+    "sw-vas-length-length-toyou-ya-hiciste-dato-con-togo-mas-gauchito-arran",
+    "sw-vas-length-length-toyou-ya-hiciste-dato-con-length-mas-gauchito-arr",
+    "sw-gauchito",
+    "sw-gauchito-volvio-del-sur",
+    "sw-gauchito-esta-listo",
+    "sw-gauchito-termino-job",
+    "sw-dia-completo-toyou"
+   ],
+   "slot": true
+  },
+  {
+   "flow": "avisos",
+   "id": "aviso-noche",
+   "title": "Buenas noches, a las 21",
+   "when": "Un saludo, sin hablar de hábitos.",
+   "removed": "No se mandaría más.",
+   "removable": true,
+   "extra": [
+    "sw-dia-completo-estoy-orgulloso-de-vos-que-descanses",
+    "sw-que-sueno-fue-un-dia-duro-vamos-a-descansar"
+   ],
+   "slot": true
+  }
+ ],
+ "frases": [
+  {
+   "id": "frase-saludo_manana",
+   "title": "Saludo de la mañana",
+   "when": "De 5 a 13."
+  },
+  {
+   "id": "frase-saludo_tarde",
+   "title": "Saludo de la tarde",
+   "when": "De 13 a 20."
+  },
+  {
+   "id": "frase-saludo_noche",
+   "title": "Saludo de la noche",
+   "when": "De 20 a 5."
+  },
+  {
+   "id": "frase-dia_semana",
+   "title": "Según el día de la semana",
+   "when": ""
+  },
+  {
+   "id": "frase-fecha",
+   "title": "En fechas especiales",
+   "when": ""
+  },
+  {
+   "id": "frase-toque",
+   "title": "Cuando lo tocás",
+   "when": ""
+  },
+  {
+   "id": "frase-habito",
+   "title": "Hiciste un hábito",
+   "when": ""
+  },
+  {
+   "id": "frase-habito_nombre",
+   "title": "Hiciste un hábito, y lo nombra",
+   "when": "{habito} es el hábito."
+  },
+  {
+   "id": "frase-primera_vez",
+   "title": "La primera vez de un hábito",
+   "when": ""
+  },
+  {
+   "id": "frase-meta",
+   "title": "Se acuerda de por qué viniste",
+   "when": "{meta} sale de las respuestas del onboarding."
+  },
+  {
+   "id": "frase-hoy_no",
+   "title": "«Hoy no puedo»",
+   "when": ""
+  },
+  {
+   "id": "frase-dia_corto",
+   "title": "«Hoy no puedo» y no se llena la barra",
+   "when": ""
+  },
+  {
+   "id": "frase-sueno",
+   "title": "Con sueño",
+   "when": "Muy temprano o muy tarde."
+  },
+  {
+   "id": "frase-salida_sueno",
+   "title": "Se despierta",
+   "when": "Con el primer hábito."
+  },
+  {
+   "id": "frase-frio",
+   "title": "Con frío",
+   "when": "Las mañanas de invierno."
+  },
+  {
+   "id": "frase-salida_frio",
+   "title": "Entra en calor",
+   "when": "Con el primer hábito."
+  },
+  {
+   "id": "frase-cansado",
+   "title": "Cansado de la obra",
+   "when": "Recién terminada."
+  },
+  {
+   "id": "frase-salida_cansado",
+   "title": "Se repone",
+   "when": "Con el primer hábito."
+  },
+  {
+   "id": "frase-barra_llena",
+   "title": "Se llena la barra",
+   "when": ""
+  },
+  {
+   "id": "frase-gracias_barra",
+   "title": "Te agradece la energía",
+   "when": ""
+  },
+  {
+   "id": "frase-regalo_barra",
+   "title": "Te da herraduras",
+   "when": ""
+  },
+  {
+   "id": "frase-sale_trabajar",
+   "title": "Qué va a construir",
+   "when": "{obra} es la obra y {hora}, a qué hora termina."
+  },
+  {
+   "id": "frase-sale_campo",
+   "title": "Sale a trabajar",
+   "when": ""
+  },
+  {
+   "id": "frase-obra_lista",
+   "title": "La obra está lista",
+   "when": ""
+  },
+  {
+   "id": "frase-area_lista",
+   "title": "El área está lista",
+   "when": ""
+  },
+  {
+   "id": "frase-racha",
+   "title": "El mate de la mañana",
+   "when": "{dias} son los días de racha."
+  },
+  {
+   "id": "frase-racha_nueva",
+   "title": "La racha empieza de nuevo",
+   "when": ""
+  },
+  {
+   "id": "frase-recalentado",
+   "title": "Recalentaste el mate",
+   "when": ""
+  },
+  {
+   "id": "frase-vuelta",
+   "title": "Volvés después de muchos días",
+   "when": ""
+  },
+  {
+   "id": "frase-encargo_cumplido",
+   "title": "Cumpliste un encargo",
+   "when": ""
+  },
+  {
+   "id": "frase-libreta_hoy",
+   "title": "Libreta: nada para cobrar",
+   "when": ""
+  },
+  {
+   "id": "frase-libreta_uno",
+   "title": "Libreta: uno para cobrar",
+   "when": ""
+  },
+  {
+   "id": "frase-libreta_varios",
+   "title": "Libreta: varios para cobrar",
+   "when": ""
+  },
+  {
+   "id": "frase-libreta_completa",
+   "title": "Libreta: todo cobrado",
+   "when": ""
+  },
+  {
+   "id": "frase-cobrado",
+   "title": "Cobraste un encargo",
+   "when": ""
+  },
+  {
+   "id": "frase-casita",
+   "title": "Compraste algo para el cuarto",
+   "when": ""
+  },
+  {
+   "id": "frase-ropa",
+   "title": "Le compraste ropa",
+   "when": ""
+  },
+  {
+   "id": "frase-casita_tip",
+   "title": "Cómo se consiguen herraduras",
+   "when": ""
+  }
+ ],
+ "antes": {
+  "escena": "La escena del mate",
+  "regalo": "El primer hábito, de regalo"
+ },
+ "archivos": {
+  "src/components/HabitPlanFields.tsx": "habitos",
+  "src/screens/Casita.tsx": "tienda-no",
+  "src/screens/Home.tsx": "trabajando",
+  "src/screens/Racha.tsx": "meta-racha",
+  "src/screens/Reveal.tsx": "obra-lista",
+  "src/screens/Welcomes.tsx": "bloqueada",
+  "src/screens/Duo.tsx": "de-a-dos",
+  "src/game/duoHub.ts": "de-a-dos",
+  "src/components/ErrorBoundary.tsx": "ajustes",
+  "src/components/AreaScene.tsx": "obra-lista",
+  "src/game/journey.ts": "viajes",
+  "src/game/voice.ts": "inicio",
+  "public/sw.js": "aviso-tarde",
+  "src/components/HabitPicker.tsx": "editar",
+  "src/components/HabitSheets.tsx": "editar",
+  "src/screens/PlanScreens.tsx": "plan",
+  "src/screens/Onboarding.tsx": "presentacion",
+  "src/screens/DayOne.tsx": "mate-diario",
+  "src/screens/Encargos.tsx": "encargos",
+  "src/screens/FullTalk.tsx": "barra",
+  "src/screens/PauchoTab.tsx": "paucho",
+  "src/screens/AreasTab.tsx": "estancia",
+  "src/screens/AventurasTab.tsx": "viajes",
+  "src/game/encargos.ts": "encargos",
+  "src/game/content.ts": "habitos",
+  "src/game/shop.ts": "tienda",
+  "src/game/room.ts": "tienda",
+  "src/game/aboutYou.ts": "plan"
+ }
+}

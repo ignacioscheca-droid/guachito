@@ -1,0 +1,39 @@
+# Editor de Gauchito
+
+El Editor (https://claude.ai/artifact/7rXwqykYcuKpaXBkJSfi9m, slug `378158fb-a66b-44ae-963b-76b1609daea0`)
+muestra todas las pantallas de la app con sus textos editables. Se genera desde el código: nada se copia a mano.
+
+    node app/editor/generar.mjs --previo DIR --salida DIR [--app DIR] [--solo id,id] [--foto DIR] [--sin-novedades]
+
+- `--previo`: los `fields.json`, `screens.json`, `tabs.json` y `archivos.json` publicados. Conservan las claves de los
+  textos (las ediciones del dueño están guardadas por clave) y dicen qué cambió.
+- `--app`: otro checkout de `app/` (el de main), con `npm ci` hecho. Tarda un minuto y medio.
+- Al lado de la salida deja `DIR.informe.json` (qué pasó) y `DIR.publicar.json` (los `files` para `publish_files`).
+
+| Archivo | Qué es |
+|---|---|
+| `pagina.html` | la página del Editor (se publica como `index.html`) |
+| `pantallas.json` | flujos y pantallas: título, cuándo sale, textos extra; `archivos`: a qué pantalla van los textos de cada archivo que no salen en ninguna captura |
+| `recetas.mjs` | cómo llegar a cada pantalla en la app: una partida guardada y qué tocar |
+| `catalogo.mjs` | lee todos los textos del código |
+| `capturar.mjs` | abre la app con el reloj y el azar fijos y copia cada pantalla |
+| `sin-pantalla.json` | textos del código que no son para la persona |
+
+## Ponerlo al día
+
+Lo hace la tarea programada «Editor de Gauchito: comprobar la app» cada vez que se abre el Editor (la página la
+dispara con `fire_trigger`). También hay que hacerlo en la misma tarea en que se cambia una pantalla.
+
+1. Bajar del artefacto los cuatro archivos de `--previo` (`read_file` con `paths`). Si `tabs.json` ya tiene el commit
+   de `origin/main`, no hay nada que hacer.
+2. Generar con el `app/` de `origin/main`.
+3. Leer el informe antes de publicar:
+   - **`fallas`**: una receta no llegó a su pantalla. Mirar el código: si la pantalla ya no existe, sacarla de
+     `pantallas.json` y `recetas.mjs`; si cambió el camino, corregir la receta. Nunca publicar una pantalla como
+     quitada solo porque falló su receta.
+   - **Pantallas nuevas**: buscar en `git diff <commit publicado> origin/main -- app/src` los componentes de pantalla
+     nuevos y darles su entrada en `pantallas.json` y su receta. Los textos sin lugar aparecen en «textos nuevos sin pantalla».
+4. `publish_files` con `DIR.publicar.json`, `remove` con «archivos para sacar» y `base_version` la versión en vivo.
+   Conserva el título. Nunca tocar `textos` ni `pantallas` en su base de datos: son las ediciones del dueño.
+5. Escribir `app/estado` en la base del artefacto: `{estado, commit, revisado, hora, detalle}` (fechas ISO). `estado`:
+   `al-dia`, `actualizando` (mientras se genera, solo con `hora`), `actualizado` o `error`. La página lo muestra.
