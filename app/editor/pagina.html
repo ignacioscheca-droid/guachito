@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Editor de Gauchito</title>
+<meta name="claude:search" content="Editor de textos de toda la app Gauchito, con una tab por flujo: onboarding, inicio, obras, racha, encargos, mapa, Paucho, casita, novedades, ajustes, avisos y frases. Muestra cada pantalla en un teléfono y al lado sus textos, que se editan y se ven en vivo. Tiene buscador, permite quitar pantallas, dejar notas y revisar los cambios guardados. Funciona en el celular y en la computadora, y al abrirse comprueba si la app cambió. Parecido a una herramienta de revisión de copy o un prototipo editable.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:Nunito;font-weight:600;src:url(fonts/nunito-600.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:700;src:url(fonts/nunito-700.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:800;src:url(fonts/nunito-800.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:900;src:url(fonts/nunito-900.woff2) format("woff2")}
+:root{color-scheme:light;--card:#fffdf8;--soft:#fff1d6;--earth:#5b3a24;--deep:#3f2716;--ink:#3a2417;--muted:#7a6552;--line:#eadcc4;--sky:#8cc6f2;--gold:#f2b33d;--red:#b8322b;--green:#2f7a34}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--card);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;display:grid;grid-template-rows:auto auto auto minmax(0,1fr);overflow:hidden}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{background:var(--earth);color:#fff7e9;padding:12px 20px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between}
+h1{font-size:24px;font-weight:900;line-height:1.1;margin:0}
+#status{font-size:14px;font-weight:700}
+#status.bad{background:#fff1d6;color:var(--red);border-radius:999px;padding:3px 12px}
+#flows{background:var(--earth);display:flex;gap:4px;overflow-x:auto;padding:0 20px;scrollbar-width:none}
+#flows button{flex:none;border:0;background:none;color:#f3dfc2;font-weight:800;font-size:15px;min-height:44px;padding:4px 14px;border-radius:14px 14px 0 0}
+#flows button[aria-selected=true]{background:var(--deep);color:#ffd75e}
+#flows i{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--gold);color:var(--ink);font-style:normal;font-size:13px;line-height:20px;text-align:center}
+#find{width:min(300px,100%);min-height:40px;border:0;border-radius:999px;padding:4px 16px;background:#fff7e9;color:var(--ink);font:700 15px Nunito,system-ui,sans-serif}
+#strip{background:var(--deep);display:flex;align-items:flex-start;gap:8px;overflow-x:auto;padding:12px 20px 8px}
+.th{flex:none;width:74px;border:0;background:none;padding:0;color:#fff7e9;font-size:13px;line-height:1.2;font-weight:700;text-align:center}
+.th .mini{display:block;width:52px;height:112px;margin:0 auto 6px;border-radius:9px;overflow:hidden;position:relative;border:2px solid transparent;background:#fbf3e4}
+.th .mini>.in{display:block;width:390px;height:844px;transform:scale(.1334);transform-origin:0 0}
+.th[aria-current=true] .mini{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.th[aria-current=true]{color:#ffd75e}
+.th.off .mini{opacity:.35}
+.th.off span{text-decoration:line-through}
+.th.say{width:auto;max-width:170px;min-height:44px;padding:6px 14px;border-radius:14px;background:#ffffff1f;align-self:center}
+.th.say[aria-current=true]{box-shadow:0 0 0 2px var(--gold)}
+.th.ed span::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-left:4px;vertical-align:middle}
+main{display:grid;grid-template-columns:minmax(290px,46%) minmax(0,1fr);min-height:0}
+#stage{background:var(--sky);display:flex;flex-direction:column;align-items:center;padding:14px;gap:12px;overflow:hidden}
+#states{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#states button{border:0;border-radius:999px;background:#ffffffa6;min-height:40px;padding:4px 14px;font-size:14px;font-weight:800;color:var(--deep)}
+#states button[aria-pressed=true]{background:var(--deep);color:#fff7e9}
+#fit{flex:1;width:100%;min-height:0;display:flex;justify-content:center;align-items:center}
+#box{position:relative;flex:none}
+#phone{width:390px;height:844px;transform-origin:0 0;border-radius:44px;overflow:hidden;box-shadow:0 0 0 9px #2a1a10,0 24px 50px #3f271655;background:#fbf3e4}
+#gone{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+#gone b{background:var(--red);color:#fff;border-radius:999px;padding:8px 20px;font-weight:900}
+#panel{overflow-y:auto;padding:20px clamp(16px,3vw,36px) 60px}
+#tabs{display:flex;gap:8px;margin-bottom:18px}
+#tabs button{border:2px solid var(--line);background:none;border-radius:999px;min-height:44px;padding:4px 18px;font-weight:800}
+#tabs button[aria-pressed=true]{background:var(--earth);border-color:var(--earth);color:#fff7e9}
+h2{font-size:28px;font-weight:900;line-height:1.1;margin:0 0 4px}
+h3{font-size:18px;font-weight:900;margin:28px 0 4px}
+p{margin:0 0 10px;max-width:62ch}
+.mut{color:var(--muted);font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 18px}
+.b{border:2px solid var(--line);background:#fff;border-radius:14px;min-height:44px;padding:6px 16px;font-weight:800}
+.b:disabled{opacity:.45;cursor:default}
+.b.red{color:var(--red);border-color:#e6b8b0}
+.b.go{background:var(--gold);border-color:var(--gold)}
+.warn{background:#fbe3de;color:#74201b;border-radius:14px;padding:12px 16px;max-width:none}
+.f{display:block;padding:12px 0;border-top:1px solid var(--line)}
+.f>.top{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;justify-content:space-between;font-size:14px;color:var(--muted);font-weight:700}
+.f .top button,.link{border:0;background:none;padding:6px 0;color:var(--red);font-weight:800;font-size:14px;text-decoration:underline}
+textarea{display:block;width:100%;resize:none;border:2px solid var(--line);border-radius:14px;background:#fff;padding:10px 14px;font-weight:700;font-size:16px;line-height:1.4;overflow:hidden}
+textarea:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 3px #f2b33d55}
+.f.ed textarea{background:#fff4d9;border-color:var(--gold)}
+.f small{display:block;font-size:14px;color:var(--muted);margin-top:4px}
+.f small.no{color:var(--red);font-weight:800}
+.ch{border-top:1px solid var(--line);padding:12px 0}
+.ch del{color:var(--muted);display:block}
+.ch ins{text-decoration:none;font-weight:800;display:block}
+.ch .go2{border:0;background:none;padding:6px 0;font-weight:800;font-size:14px;color:var(--earth);text-decoration:underline;margin-right:16px}
+.done{margin-top:32px;border-top:1px solid var(--line)}.done summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:900}
+#mtop,#mbar{display:none}
+#ver{border:0;background:#ffffff1f;color:#fff7e9;border-radius:999px;min-height:44px;padding:4px 16px;font-weight:800;font-size:14px;display:flex;align-items:center;gap:8px}
+#ver::before,.dot{content:"";width:10px;height:10px;border-radius:50%;background:#c9b79f;flex:none}
+#ver[data-e=ok]::before{background:#8fd07f}#ver[data-e=va]::before{background:var(--gold);animation:late 1.2s ease-in-out infinite alternate}#ver[data-e=mal]::before{background:#ff9c8f}#ver[data-e=hay]{background:var(--gold);color:var(--ink)}#ver[data-e=hay]::before{background:var(--red)}
+@keyframes late{to{opacity:.25}}
+.th em,.tag{display:inline-block;font-style:normal;background:var(--gold);color:var(--ink);border-radius:999px;padding:1px 8px;font-size:12px;font-weight:900}
+dialog{border:0;border-radius:24px;padding:24px;width:min(460px,calc(100vw - 32px));max-height:min(80vh,680px);overflow-y:auto;background:var(--card);color:var(--ink);box-shadow:0 24px 60px #3f271680}
+dialog::backdrop{background:#2a1a10a6}
+dialog h2{font-size:24px}dialog ul{list-style:none;margin:0 0 12px;padding:0}dialog li{border-top:1px solid var(--line);padding:4px 0}dialog li button{border:0;background:none;min-height:44px;width:100%;text-align:left;font-weight:800;padding:4px 0}dialog li button small{display:block;color:var(--muted);font-weight:700;font-size:14px}
+@media(prefers-reduced-motion:reduce){#ver::before{animation:none!important}}
+@media(max-width:760px){
+html{overflow:hidden}body{position:fixed;inset:0 0 auto;height:var(--alto,100%);display:flex;flex-direction:column;background:var(--sky)}
+header{display:none;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top))}
+#mtop{display:flex;gap:8px;align-items:center;background:var(--earth);color:#fff7e9;padding:8px max(12px,env(safe-area-inset-left));padding-top:max(8px,env(safe-area-inset-top))}
+#mtop button{border:0;background:#ffffff1f;border-radius:16px;min-height:48px;padding:4px 14px;font-weight:800;text-align:left}
+#donde{flex:1;display:flex;align-items:center;gap:10px}#donde span{flex:1}#donde small{display:block;font-size:13px;color:#f3dfc2;line-height:1.2}#donde b{display:block;font-weight:900;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mbar{display:grid;grid-template-columns:52px 1fr 1fr 52px;gap:8px;background:var(--earth);color:#fff7e9;padding:8px 12px max(8px,env(safe-area-inset-bottom))}
+#mbar button{border:0;background:#ffffff1f;border-radius:16px;min-height:48px;font-weight:800;padding:4px}
+#mbar button:disabled{opacity:.35}#mbar button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto;flex:none}
+#flows,#strip{display:none}
+main{flex:1;min-height:0;display:flex;flex-direction:column;grid-template-columns:none}
+#stage{flex:1;min-height:0;padding:8px 12px;gap:8px}
+#states{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;max-width:100%;scrollbar-width:none}#states button{flex:none;min-height:44px}
+#panel{display:none;background:var(--card);border-radius:24px 24px 0 0;padding:16px 16px 32px;margin-top:-16px;position:relative;z-index:1;box-shadow:0 -6px 24px #3f271640;overscroll-behavior:contain}
+#tabs{display:none}
+body[data-m=textos] #panel{display:block;flex:0 0 56%}
+body[data-m=cambios] #panel,body[data-m=buscar] #panel{display:block;flex:1;margin:0;border-radius:0}
+body[data-m=cambios] #stage,body[data-m=buscar] #stage{display:none}
+body[data-m=textos].escribe #panel{flex-basis:58%}body.escribe #mbar,body.escribe #states{display:none}
+body[data-m=buscar] #mtop,body[data-m=buscar] #mbar{display:none}
+body[data-m=buscar] header{display:flex;flex-wrap:nowrap}body[data-m=buscar] h1,body[data-m=buscar] header>#status,body[data-m=buscar] header>#ver{display:none}#find{flex:1;min-height:48px;font-size:16px}
+#cerrar{display:block;border:0;background:none;color:#fff7e9;font-weight:800;min-height:48px;padding:4px 8px}
+body[data-m=lista] main,body[data-m=lista] #mbar{display:none}
+body[data-m=lista] #estado,body.hay:not(.escribe) #estado{display:flex}#ver{white-space:nowrap;flex:none}.nav2,#view>.row:not(:has(.red,.go)){display:none}
+body[data-m=lista] #flows{display:flex;padding:0 12px}
+body[data-m=lista] #strip{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));align-content:start;gap:16px 8px;overflow:hidden auto;padding:16px 12px max(24px,env(safe-area-inset-bottom));overscroll-behavior:contain}
+.th{width:auto;font-size:14px}.th .mini{width:78px;height:169px;border-radius:12px}.th .mini>.in{transform:scale(.2)}
+.th.say{grid-column:1/-1;max-width:none;text-align:left;font-size:16px;min-height:48px;padding:8px 16px}
+h2{font-size:24px}#fit{overflow:hidden}
+}
+#estado{display:none;background:var(--earth);color:#fff7e9;padding:0 12px 8px;gap:8px;align-items:center;justify-content:space-between;font-size:14px}
+@media(min-width:761px){#cerrar{display:none}}
+</style>
+</head>
+<body>
+<header><h1>Editor de Gauchito</h1><input id="find" type="search" placeholder="Buscar un texto" aria-label="Buscar un texto en toda la app"><button id="cerrar">Cerrar</button><button id="ver">Comprobando la app…</button><div id="status" role="status">Cargando tus cambios…</div></header>
+<div id="mtop"><button id="donde" aria-expanded="false"><span><small></small><b></b></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><button id="lupa" aria-label="Buscar un texto"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>
+<div id="estado"></div>
+<div id="flows" role="tablist" aria-label="Flujos"></div>
+<nav id="strip" aria-label="Pantallas"></nav>
+<main>
+<section id="stage" aria-label="Vista previa"><div id="states"></div><div id="fit"><div id="box"><div id="phone"></div><div id="gone" hidden><b>Pantalla quitada</b></div></div></div></section>
+<section id="panel"><div id="tabs"><button id="t-pantalla" aria-pressed="true">Esta pantalla</button><button id="t-cambios" aria-pressed="false">Cambios</button></div><div id="view"></div></section>
+</main>
+<nav id="mbar" aria-label="Pantalla"><button id="m-antes" aria-label="Pantalla anterior"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="m-textos" aria-pressed="false">Textos</button><button id="m-cambios" aria-pressed="false">Cambios</button><button id="m-luego" aria-label="Pantalla siguiente"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></nav>
+<dialog id="info" aria-labelledby="info-t"></dialog>
+<script>
+{
+const $=i=>document.getElementById(i), el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const SAMPLE={nombre:'Sofi',gauchito:'Paucho'};
+const FREEZE='*,*::before,*::after{animation-delay:-60s!important;animation-play-state:paused!important;transition:none!important;caret-color:transparent}:host{display:block}.app{width:390px;height:844px;min-height:0;overflow:hidden auto;scrollbar-width:none;margin:0}[data-t]{cursor:pointer}.hl{outline:3px solid #f2b33d;outline-offset:3px;border-radius:6px;background:#f2b33d40}';
+let SCREENS=[],F={},TABS=[],TPL={},GONE={},BASE='',COMMIT='',NEWS={nuevas:[],quitadas:[],cambiadas:[]},IN=new Map(),flow='',shown=[],slotKey=null,q='',cur=0,st=0,tab='pantalla',canEdit=false,db=null;
+const edits={},meta={};              // key -> {texto}, screen id -> {quitada,nota}
+const hist={},old={};                // textos and pantallas already worked on, or on something no longer there
+const HTML={},minis=new Map();       // flow -> {screen id: [html]}, screen index -> shadow root
+const sheet=new CSSStyleSheet();
+
+const val=k=>k in edits?edits[k]:F[k].base;
+const fill=(t,v)=>t.replace(/\{(\w+)\}/g,(m,k)=>v?.[k]??SAMPLE[k]??m);
+const keysOf=s=>[...new Set([...s.states.flatMap(x=>x.keys),...s.extra])];
+const isOff=s=>!!meta[s.id]?.quitada;
+const isEd=s=>keysOf(s).some(k=>k in edits)||!!meta[s.id]?.nota;
+
+/* preview */
+function paint(root,key){
+  for(const n of root.querySelectorAll('[data-t]')){
+    if(!F[n.dataset.t]||key&&n.dataset.t!==key)continue;
+    const k=n.dataset.t,v=val(k);n.textContent=fill(v,n.dataset.v?JSON.parse(n.dataset.v):F[k].vars);
+    if(F[k].opt){const c=n.closest('.mq-opt,.pick,.plan-card li,.gen-review,.hrow,.hrowlist');if(c){const own=[...c.querySelectorAll('[data-t]')].filter(x=>F[x.dataset.t]?.opt);c.style.display=own.every(x=>!val(x.dataset.t))?'none':''}}
+  }
+  for(const n of root.querySelectorAll('[data-p]'))if(!key||n.dataset.p===key)n.placeholder=fill(val(n.dataset.p),F[n.dataset.p].vars);
+  const k=slotKey;for(const n of root.querySelectorAll('[data-slot]'))if(k)n.textContent=fill(val(k),F[k].vars);
+}
+const htmlOf=(s,i)=>s.states[i].tpl?TPL[s.states[i].tpl]:HTML[s.flow]?.[s.id]?.[i]??'';
+function mount(host,html){
+  const r=host.shadowRoot||host.attachShadow({mode:'open'});r.adoptedStyleSheets=[sheet];
+  r.innerHTML='<div class="app">'+html+'</div>';
+  r.querySelectorAll('button,input,a').forEach(e=>e.tabIndex=-1);paint(r);return r;
+}
+function light(key){
+  const r=$('phone').shadowRoot;if(!r)return;
+  r.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
+  r.querySelectorAll('input[data-keep]').forEach(i=>{i.value=i.dataset.keep});
+  if(!key)return fit();
+  if(SCREENS[cur].slot&&SCREENS[cur].extra.includes(key)){slotKey=key;paint(r)}
+  for(const n of r.querySelectorAll('[data-t]'))if(n.dataset.t===key)n.classList.add('hl');
+  for(const i of r.querySelectorAll('[data-p]'))if(i.dataset.p===key){i.classList.add('hl');if(i.value){i.dataset.keep=i.value;i.value=''}}
+  const n=r.querySelector('.hl');if(!n)return fit();
+  const row=n.closest('.gen-row');
+  if(row){row.style.setProperty('animation','none','important');row.style.transform=`translateX(${-(n.closest('.gen-review').offsetLeft-row.firstElementChild.offsetLeft)+20}px)`}
+  for(let p=n.parentElement;p;p=p.parentElement)if(p.scrollHeight>p.clientHeight+4&&/auto|scroll/.test(getComputedStyle(p).overflowY)){
+    const s=$('phone').getBoundingClientRect().width/390;p.scrollTop+=(n.getBoundingClientRect().top-p.getBoundingClientRect().top)/s-p.clientHeight/2;break}
+  fit();
+}
+const MQ=matchMedia('(max-width:760px)'),B=document.body;
+function fit(){
+  const b=$('fit').getBoundingClientRect(),hl=MQ.matches&&B.dataset.m==='textos'&&$('phone').shadowRoot?.querySelector('.hl');if(!b.height)return;
+  // with little room, as when typing on a phone, the preview stays readable and shows the text being edited
+  const s=hl?Math.min((b.width-24)/408,1):Math.max(.2,Math.min((b.width-24)/408,(b.height-24)/862,1));
+  $('phone').style.transform=`scale(${s})`;$('box').style.width=390*s+'px';$('box').style.height=844*s+'px';$('box').style.transform='';$('fit').style.alignItems=hl?'flex-start':'';
+  if(hl){const y=hl.getBoundingClientRect(),t=$('phone').getBoundingClientRect().top;$('box').style.transform=`translateY(${Math.max(b.height-844*s-12,Math.min(12,b.height/2-(y.top+y.height/2-t)))}px)`}
+}
+function mode(m){
+  B.dataset.m=m;$('donde').setAttribute('aria-expanded',m==='lista');$('m-textos').setAttribute('aria-pressed',m==='textos');$('m-cambios').setAttribute('aria-pressed',m==='cambios');
+  if(m!=='textos')B.classList.remove('escribe');if(m!=='buscar'&&q){q='';$('find').value='';showPanel()}
+  const t=m==='cambios'?'cambios':'pantalla';if(MQ.matches&&t!==tab){tab=t;showPanel()}
+  if(m==='lista'){const c=$('strip').querySelector('[aria-current=true]');c?.scrollIntoView({block:'center'});$('flows').querySelector('[aria-selected=true]')?.scrollIntoView({inline:'center',block:'nearest'})}
+  $('view').querySelectorAll('textarea').forEach(grow);fit();
+}
+function showPhone(){
+  const s=SCREENS[cur];slotKey=s.slot?(s.extra.includes(slotKey)?slotKey:s.extra[0]):null;const r=mount($('phone'),htmlOf(s,st));
+  if(s.states[st].focus){const n=r.querySelector(s.states[st].focus);for(let p=n?.parentElement;p;p=p.parentElement)if(p.scrollHeight>p.clientHeight+4&&/auto|scroll/.test(getComputedStyle(p).overflowY)){p.scrollTop+=(n.getBoundingClientRect().top-p.getBoundingClientRect().top)/($('phone').getBoundingClientRect().width/390)-12;break}}
+  $('phone').style.opacity=isOff(s)?.4:1;$('gone').hidden=!isOff(s);
+  $('states').replaceChildren(...(s.states.length>1?s.states.map((x,i)=>{const b=el('button',{textContent:x.label,onclick:()=>{st=i;showPhone()}});b.setAttribute('aria-pressed',i===st);return b}):[]));
+  fit();
+}
+function strip(){
+  shown.forEach((i,j)=>{const s=SCREENS[i],b=$('strip').children[j];if(!b)return;b.classList.toggle('off',isOff(s));b.classList.toggle('ed',isEd(s));b.setAttribute('aria-current',i===cur)});
+  const all=changes(),n=all.length;TABS.forEach((t,j)=>{const c=all.filter(x=>x.s.flow===t.id).length,b=$('flows').children[j];b.setAttribute('aria-selected',t.id===flow);b.replaceChildren(t.name,...(c?[el('i',{textContent:c})]:[]))});
+  $('t-cambios').textContent=$('m-cambios').textContent=n?`Cambios (${n})`:'Cambios';
+  const s=SCREENS[cur];$('donde').querySelector('small').textContent=TABS.find(t=>t.id===s.flow).name;$('donde').querySelector('b').textContent=s.title;$('m-antes').disabled=!cur;$('m-luego').disabled=cur===SCREENS.length-1;
+}
+
+/* saving: one write at a time per document */
+const want=new Map(),busy=new Set(),timers=new Map();let failed=null;
+const has=p=>want.has(p)||busy.has(p);
+function status(t,bad){$('status').textContent=t;$('status').className=bad?'bad':''}
+function save(path,data,wait=500){want.set(path,data);status('Guardando…');clearTimeout(timers.get(path));timers.set(path,setTimeout(()=>push(path),wait))}
+async function push(path){
+  if(busy.has(path)||!want.has(path)||!db)return;
+  const data=want.get(path);want.delete(path);busy.add(path);
+  try{const d=db.doc(path);data?await d.set(data):await d.delete();failed=null}
+  catch(e){if(!want.has(path))want.set(path,data);failed=e?.code||'error'}
+  busy.delete(path);
+  if(failed){status(failed==='invalid_argument'?'No tenés permiso para guardar':'No se pudo guardar. Reintento en 5 segundos.',true);if(failed!=='invalid_argument')timers.set(path,setTimeout(()=>push(path),5000));return}
+  if(want.has(path))return push(path);
+  if(!want.size&&!busy.size)status('Guardado a las '+new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false}));
+}
+const flush=()=>{for(const p of [...want.keys()])push(p)};
+addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>document.hidden&&flush());
+
+function setText(k,v,wait){
+  if(v===F[k].base)delete edits[k];else edits[k]=v;
+  save('textos/'+k,k in edits?{texto:v,original:F[k].base,archivo:F[k].src}:hist[k]??null,wait);
+  minis.forEach(r=>paint(r,k));paint($('phone').shadowRoot,k);strip();
+}
+function setMeta(id,p,wait){
+  const m={quitada:false,nota:'',...meta[id],...p};if(m.quitada||m.nota)meta[id]=m;else delete meta[id];
+  const a=old[id]?.antes;save('pantallas/'+id,meta[id]||a?{quitada:m.quitada,nota:m.nota,...(a?{antes:a}:{})}:null,wait);strip();
+}
+
+/* panel */
+const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+4+'px'};
+function field(k,s){
+  const f=F[k],box=el('div',{className:'f'}),ta=el('textarea',{id:'f-'+k,rows:1,value:val(k),disabled:!canEdit}),back=el('button',{type:'button',textContent:'Volver al original'}),msg=el('small');
+  const where=(IN.get(k)||[]).filter(x=>x!==s).map(x=>x.title),others=where.length>3?[]:where;
+  const draw=()=>{
+    box.classList.toggle('ed',k in edits);back.hidden=!(k in edits);
+    const bad=!ta.value.trim()&&!f.opt&&f.kind!=='texto',m=[];
+    if(bad)m.push('Este texto no puede quedar vacío: no se guarda así.');
+    else if(!ta.value.trim())m.push(f.opt?'Vacío: se quita de la lista.':'Vacío: se quita este texto.');
+    const lost=[...new Set(f.base.match(/\{\w+\}/g)||[])].filter(x=>!ta.value.includes(x)),odd=(ta.value.match(/\{\w+\}/g)||[]).filter(x=>!f.base.includes(x)&&x!=='{nombre}'&&x!=='{gauchito}');
+    if(ta.value.trim()&&lost.length)m.push('Sacaste '+lost.join(' y ')+': ese dato no se va a ver.');
+    if(odd.length)m.push(odd.join(' y ')+' no existe en este texto.');
+    if(/\{nombre\}/.test(f.base))m.push('{nombre} es el nombre de la persona.');
+    const ex=Object.entries(f.vars||{}).filter(([a,b])=>b!=='…'&&f.base.includes('{'+a+'}')).map(([a,b])=>`{${a}} es un dato, por ejemplo «${b}».`);m.push(...ex);
+    if(where.length>3)m.push('También se usa en otras '+where.length+' pantallas.');
+    if(/\{gauchito\}/.test(f.base))m.push('{gauchito} es el nombre que le puso a su Gauchito.');
+    if(k.startsWith('habit-')&&!where.length)m.push('Este hábito cambia en toda la app'+(others.length?', también en «'+others.join('» y «')+'».':'.'));
+    else if(others.length)m.push('También cambia en «'+others.join('» y «')+'».');
+    msg.textContent=m.join(' ');msg.className=bad?'no':'';msg.hidden=!m.length;return !bad;
+  };
+  ta.oninput=()=>{ta.value=ta.value.replace(/\n/g,' ');grow(ta);const v=ta.value.trim();if(ta.value.trim()||f.opt||f.kind==='texto')setText(k,v);draw()};
+  ta.onfocus=()=>{const i=s.states.findIndex(x=>x.keys.includes(k));if(i>=0&&!s.states[st].keys.includes(k)){st=i;showPhone()}B.classList.add('escribe');light(k);if(MQ.matches)setTimeout(()=>box.scrollIntoView({block:'nearest'}),350)};
+  ta.onblur=()=>{B.classList.remove('escribe');light()};
+  back.onclick=()=>{ta.value=f.base;setText(k,f.base,0);grow(ta);draw();ta.focus()};
+  const lab=el('label',{textContent:f.label,htmlFor:ta.id});
+  box.append(el('div',{className:'top'},lab,back),ta,msg);draw();box._sync=()=>{if(document.activeElement!==ta){ta.value=val(k);grow(ta);draw()}};return box;
+}
+let synced=[];
+function showPanel(){
+  $('t-pantalla').setAttribute('aria-pressed',tab==='pantalla');$('t-cambios').setAttribute('aria-pressed',tab==='cambios');
+  synced=[];const v=$('view');
+  $('tabs').hidden=!!q;if(q)return v.replaceChildren(...findView());
+  if(tab==='cambios')return v.replaceChildren(...changesView());
+  const s=SCREENS[cur],off=isOff(s),all=keysOf(s).filter(k=>!s.extra.includes(k)),out=[];
+  out.push(el('h2',{textContent:s.title}));if(s.when)out.push(el('p',{className:'mut',textContent:s.when}));
+  const rm=el('button',{className:off?'b go':'b red',id:'quitar',textContent:off?'Volver a ponerla':'Quitar esta pantalla',disabled:!canEdit,onclick:()=>{setMeta(s.id,{quitada:!off},0);showPhone();showPanel();$('quitar').focus()}});
+  const go=(d,t)=>el('button',{className:'b nav2',textContent:t,disabled:SCREENS[cur+d]?.flow!==flow,onclick:()=>open(cur+d)});
+  out.push(el('div',{className:'row'},go(-1,'Anterior'),go(1,'Siguiente'),...(s.removable?[rm]:[])));
+  if(off)out.push(el('p',{className:'warn',textContent:'Qué pasa sin ella: '+s.removed}));
+  const add=k=>{const f=field(k,s);synced.push(f._sync);out.push(f)};
+  const rep=s.states.some(x=>x.tpl)?[]:all.filter(k=>IN.get(k).length>6),own=all.filter(k=>!rep.includes(k));own.forEach(add);
+  if(rep.length){const d=el('details',{className:'done',open:!own.length},el('summary',{textContent:`Textos que se repiten en otras pantallas (${rep.length})`}));for(const k of rep){const f=field(k,s);synced.push(f._sync);d.append(f)}d.addEventListener('toggle',()=>d.querySelectorAll('textarea').forEach(grow));out.push(d)}
+  if(s.extra.length){if(s.slot)out.push(el('p',{className:'mut',textContent:'Tocá una para verla en el teléfono. Si la dejás vacía, se quita.'}));else out.push(el('h3',{textContent:s.extraTitle||'Más textos'}),el('p',{className:'mut',textContent:'No se ven en la vista previa.'}));s.extra.forEach(add)}
+  const n=el('textarea',{onfocus:()=>B.classList.add('escribe'),onblur:()=>B.classList.remove('escribe'),id:'nota',rows:2,value:meta[s.id]?.nota||'',disabled:!canEdit,placeholder:'Por ejemplo: que esta pantalla vaya antes, o sumar un botón'});
+  n.oninput=()=>{grow(n);setMeta(s.id,{nota:n.value.trim()})};
+  synced.push(()=>{if(document.activeElement!==n){n.value=meta[s.id]?.nota||'';grow(n)}});
+  (old[s.id]?.antes||[]).forEach(a=>out.push(el('div',{className:'ch'},el('span',{className:'mut',textContent:'Nota ya trabajada'}),el('span',{textContent:a.nota,style:'display:block'}))));
+  out.push(el('h3',{textContent:'Nota para Claude'}),el('label',{htmlFor:'nota',className:'mut',textContent:'Cualquier otro cambio que quieras en esta pantalla.'}),n);
+  v.replaceChildren(...out);v.querySelectorAll('textarea').forEach(grow);
+}
+function changes(){
+  const seen=new Set(),out=[];
+  SCREENS.forEach((s,i)=>{
+    if(isOff(s))out.push({i,s,t:'quitada'});
+    keysOf(s).forEach(k=>{if(k in edits&&IN.get(k)[0]===s&&!seen.has(k)){seen.add(k);out.push({i,s,t:'texto',k})}});
+    if(meta[s.id]?.nota)out.push({i,s,t:'nota'});
+  });return out;
+}
+function changesView(){
+  const c=changes(),out=[el('h2',{textContent:c.length?(c.length===1?'1 cambio guardado':c.length+' cambios guardados'):'Todavía no hay cambios'}),el('p',{className:'mut',textContent:'La app no cambia hasta que le pidas a Claude que los implemente. Los textos originales son los del '+BASE+'.'})];
+  let last=-1;
+  for(const x of c){
+    if(x.i!==last){out.push(el('h3',{textContent:TABS.find(t=>t.id===x.s.flow).name+': '+x.s.title}));last=x.i}
+    const d=el('div',{className:'ch'});
+    if(x.t==='texto')d.append(el('span',{className:'mut',textContent:F[x.k].label}),el('del',{textContent:F[x.k].base}),el('ins',{textContent:edits[x.k]||'(se quita)'}));
+    else if(x.t==='quitada')d.append(el('ins',{textContent:'Se quita la pantalla'}),el('span',{className:'mut',textContent:x.s.removed}),el('br'));
+    else d.append(el('span',{className:'mut',textContent:'Nota'}),el('ins',{textContent:meta[x.s.id].nota}));
+    d.append(el('button',{className:'go2',textContent:'Ver pantalla',onclick:()=>jump(x.i,x.k)}),
+      el('button',{className:'link',textContent:'Deshacer',disabled:!canEdit,onclick:()=>{x.t==='texto'?setText(x.k,F[x.k].base,0):setMeta(x.s.id,x.t==='nota'?{nota:''}:{quitada:false},0);showPhone();showPanel()}}));
+    out.push(d);
+  }
+  const done=[];
+  for(const [k,d] of Object.entries(hist))if(!(k in edits))done.push(el('div',{className:'ch'},el('del',{textContent:d.original}),el('ins',{textContent:F[k]?F[k].base:d.texto||'(se quitó)'})));
+  for(const [id,d] of Object.entries(old)){const t=SCREENS.find(s=>s.id===id)?.title||GONE[id]||id;
+    if(d.ida)done.push(el('div',{className:'ch'},el('ins',{textContent:t+': pantalla quitada'}),...(d.nota?[el('span',{className:'mut',textContent:d.nota})]:[])));
+    for(const a of d.antes||[])done.push(el('div',{className:'ch'},el('span',{className:'mut',textContent:'Nota en «'+t+'»'}),el('ins',{textContent:a.nota})))}
+  if(done.length){const d=el('details',{className:'done'},el('summary',{textContent:`Ya trabajados por Claude (${done.length})`}),...done);out.push(d)}
+  return out;
+}
+const flat=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function findView(){
+  const w=flat(q),hit=Object.keys(F).filter(k=>IN.has(k)&&(flat(val(k)).includes(w)||flat(F[k].base).includes(w)));
+  const out=[el('h2',{textContent:hit.length?(hit.length===1?'1 texto':hit.length+' textos'):'No hay textos con eso'})];
+  if(hit.length>80)out.push(el('p',{className:'mut',textContent:'Se muestran los primeros 80. Escribí un poco más para achicar la lista.'}));
+  for(const k of hit.slice(0,80)){const s=IN.get(k)[0];out.push(el('div',{className:'ch'},el('span',{className:'mut',textContent:TABS.find(t=>t.id===s.flow).name+': '+s.title}),el('ins',{textContent:val(k)||'(se quita)'}),el('button',{className:'go2',textContent:'Editar',onclick:()=>jump(SCREENS.indexOf(s),k)})))}
+  return out;
+}
+async function jump(i,k){q='';$('find').value='';if(B.dataset.m!=='lista')mode(k?'textos':'');await open(i);if(k){reveal(k)}}
+function reveal(k){const t=$('f-'+k);if(!t)return;const d=t.closest('details');if(d&&!d.open){d.open=true;grow(t)}t.focus();t.scrollIntoView({block:'center'})}
+let turn=0,swiped=0;
+const get=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u);return r});
+async function load(id){
+  if(HTML[id])return;const d=await get(`flujos/${id}.json`).then(r=>r.json()),h={};
+  for(const s of d)h[s.id]=s.states.map(x=>x.html||'');HTML[id]=h;
+}
+function drawStrip(){
+  minis.clear();shown=SCREENS.map((s,i)=>i).filter(i=>SCREENS[i].flow===flow);
+  $('strip').replaceChildren(...shown.map(i=>{const s=SCREENS[i],b=el('button',{className:'th',onclick:()=>{open(i);if(MQ.matches)mode(s.slot?'textos':'')}});if(s.slot)b.classList.add('say');else{const m=el('span',{className:'mini'}),h=el('span',{className:'in'});h.inert=true;m.append(h);b.append(m);minis.set(i,mount(h,htmlOf(s,s.id==='mate'?1:0)))}b.append(el('span',{textContent:s.title}));if(NEWS.nuevas.includes(s.id))b.append(' ',el('em',{textContent:'Nueva'}));else if(NEWS.cambiadas.includes(s.id))b.append(' ',el('em',{textContent:'Cambió'}));return b}));
+}
+async function open(i,keep){
+  const s=SCREENS[i],me=++turn;
+  if(!HTML[s.flow]){$('phone').style.opacity=.4;try{await load(s.flow)}catch(e){if(me===turn){$('phone').style.opacity=1;status('No se pudo abrir ese flujo. Probá de nuevo.',true)}return}if(me!==turn)return}
+  cur=i;st=0;slotKey=null;if(!keep)tab='pantalla';if(flow!==s.flow){flow=s.flow;drawStrip()}showPhone();showPanel();strip();$('panel').scrollTop=0;
+  const b=$('strip').children[shown.indexOf(i)],w=$('strip');w.scrollLeft=b.offsetLeft-w.clientWidth/2+40;
+  const t=$('flows').children[TABS.findIndex(t=>t.id===flow)],f=$('flows');if(t.offsetLeft<f.scrollLeft||t.offsetLeft+t.offsetWidth>f.scrollLeft+f.clientWidth)f.scrollLeft=t.offsetLeft-f.clientWidth/2+t.offsetWidth/2;
+  if(location.hash.slice(1)!==s.id)history.replaceState(null,'','#'+s.id);
+}
+const fromHash=()=>Math.max(0,SCREENS.findIndex(s=>s.id===location.hash.slice(1)));
+
+/* stored data */
+function refresh(){strip();minis.forEach(r=>paint(r));paint($('phone').shadowRoot);const o=isOff(SCREENS[cur]);$('phone').style.opacity=o?.4:1;$('gone').hidden=!o;if(tab==='cambios')showPanel();else if(!q)synced.forEach(f=>f())}
+async function connect(){
+  const slow=setTimeout(()=>status('Tus cambios guardados tardan en cargar…',true),10000);
+  db=window.claude?.use?await window.claude.use('db'):null;
+  if(!db){clearTimeout(slow);return status('Solo lectura: acá no se puede guardar',true)}
+  const ready=new Set();
+  // a saved text whose original is no longer in the app was already worked on: it goes to the history
+  const sub=(col,read)=>db.collection(col).onSnapshot(snap=>{
+    read(snap.docs.filter(d=>!has(col+'/'+d.id)));
+    if(!snap.metadata.fromCache)ready.add(col);
+    if(ready.size===2&&!canEdit){canEdit=true;clearTimeout(slow);status('Tus cambios se guardan solos');showPanel()}
+    refresh();
+  },()=>{clearTimeout(slow);canEdit=false;status('Se perdió la conexión. Recargá la página.',true);showPanel()});
+  const clean=(o,col,ids)=>{for(const k of Object.keys(o))if(!ids.has(k)&&!has(col+'/'+k))delete o[k]};
+  sub('textos',docs=>{const on=new Set(),was=new Set();for(const x of docs){const d=x.data(),k=x.id;if(F[k]&&d.original===F[k].base&&d.texto!==F[k].base){on.add(k);edits[k]=String(d.texto??'')}else{was.add(k);hist[k]=d}}clean(edits,'textos',on);clean(hist,'textos',was)});
+  sub('pantallas',docs=>{const on=new Set(),was=new Set();for(const x of docs){const d=x.data(),k=x.id,here=SCREENS.some(s=>s.id===k);if(here&&(d.quitada||d.nota)){on.add(k);meta[k]={quitada:!!d.quitada,nota:String(d.nota??'')}}if(!here||d.antes){was.add(k);old[k]={antes:d.antes,ida:!here&&d.quitada,nota:here?'':d.nota}}}clean(meta,'pantallas',on);clean(old,'pantallas',was)});
+}
+/* is this the live app? a scheduled task of Claude's compares it and republishes this page */
+const TAREA='trig_0169t2hDNhRqVMiXw5QprtZc',CCR='Claude Code Remote',MIN=60e3;let vivo=null,pedido=0,falla='',mcp=null;
+const hace=t=>{const m=Math.round((Date.now()-t)/MIN);return m<1?'recién':m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} días`};
+const visto=()=>vivo?Date.parse(vivo.revisado)||0:0,esperando=()=>pedido>visto()&&Date.now()-pedido<20*MIN;
+function verEstado(){
+  if(vivo&&vivo.commit&&vivo.commit!==COMMIT&&vivo.estado!=='error')return['hay','Hay una versión nueva','La app cambió y el Editor ya se actualizó. Recargá para verla.'];
+  if(esperando())return vivo?.estado==='actualizando'&&Date.parse(vivo.hora)>pedido-MIN?['va','Actualizando pantallas…','La app cambió. Estoy volviendo a sacar todas las pantallas: puede tardar unos minutos y podés seguir editando.']:['va','Comprobando la app…','Claude está comparando este Editor con la app publicada. Tarda menos de un minuto y podés seguir usándolo.'];
+  if(falla)return['mal','No pude comprobar la app',falla];
+  if(pedido>visto()&&pedido)return['mal','No pude comprobar la app','La comprobación no contestó. Probá de nuevo.'];
+  if(vivo?.estado==='error')return['mal','La actualización falló',vivo.detalle||'Pedile a Claude que la revise.'];
+  if(visto())return['ok','Igual a la app',`Comprobado ${hace(visto())}.`];
+  return['','App del '+BASE,'Todavía no se comprobó.'];
+}
+function verDraw(){
+  const [e,t]=verEstado();$('ver').dataset.e=e;B.classList.toggle('hay',e==='hay');$('ver').textContent=t;if($('info').open)verInfo();
+}
+function verInfo(){
+  const [e,t,d]=verEstado(),out=[el('h2',{id:'info-t',textContent:t}),el('p',{textContent:d}),el('p',{className:'mut',textContent:`Estás viendo la app del ${BASE}: ${SCREENS.length} pantallas.`})];
+  const list=(h,l,f)=>{if(l.length)out.push(el('h3',{textContent:h}),el('ul',{},...l.map(f)))};
+  const ir=id=>{const i=SCREENS.findIndex(s=>s.id===id);return el('li',{},el('button',{onclick:()=>{$('info').close();if(MQ.matches)mode('');open(i)}},SCREENS[i].title,el('small',{textContent:TABS.find(t=>t.id===SCREENS[i].flow).name})))};
+  const hay=id=>SCREENS.some(s=>s.id===id);
+  list('Pantallas nuevas',NEWS.nuevas.filter(hay),ir);list('Pantallas que ya no existen',NEWS.quitadas,t=>el('li',{textContent:t}));list('Pantallas con textos nuevos',NEWS.cambiadas.filter(hay),ir);
+  if(!NEWS.nuevas.length&&!NEWS.quitadas.length&&!NEWS.cambiadas.length)out.push(el('p',{className:'mut',textContent:'En la última actualización no hubo pantallas nuevas ni quitadas.'}));
+  const main=e==='hay'?el('button',{className:'b go',textContent:'Recargar',onclick:()=>{flush();location.reload()}}):el('button',{className:'b go',textContent:'Comprobar ahora',disabled:e==='va'||!mcp,onclick:()=>check(true)});
+  out.push(el('div',{className:'row'},main,el('button',{className:'b',textContent:'Cerrar',onclick:()=>$('info').close()})));
+  $('info').replaceChildren(...out);
+}
+async function check(force){
+  if(!mcp||esperando()||(!force&&Date.now()-visto()<15*MIN))return verDraw();
+  falla='';pedido=Date.now();verDraw();
+  try{await db?.doc('app/pedido').set({hora:new Date(pedido).toISOString()});await mcp.callTool(CCR,'fire_trigger',{trigger_id:TAREA})}
+  catch(e){pedido=0;db?.doc('app/pedido').delete().catch(()=>{});falla=({needs_reauth:'Hay que volver a conectar Claude Code Remote en claude.ai.',server_not_connected:'Claude Code Remote no está conectado en tu cuenta.',consent_required:'Falta tu permiso para que el Editor le pida la comprobación a Claude.',not_in_manifest:'Falta tu permiso para que el Editor le pida la comprobación a Claude.'})[e?.code]||'No se pudo pedir la comprobación. Probá de nuevo en un rato.';console.error(e)}
+  verDraw();
+}
+async function watch(){
+  $('ver').onclick=()=>{verInfo();$('info').showModal()};$('info').addEventListener('click',e=>{if(e.target===$('info'))$('info').close()});
+  setInterval(verDraw,30e3);
+  mcp=window.claude?.use?await window.claude.use('mcp'):null;
+  if(!mcp){falla='Desde acá no puedo pedirle la comprobación a Claude. Abrí el Editor en claude.ai o en la app de Claude.';return verDraw()}
+  if(!db)return check(false);
+  let first=true;
+  db.collection('app').onSnapshot(s=>{
+    for(const d of s.docs){const x=d.data();if(d.id==='estado')vivo=x;if(d.id==='pedido')pedido=Math.max(pedido,Date.parse(x.hora)||0)}
+    verDraw();if(first&&!s.metadata.fromCache){first=false;check(false)}
+  },()=>{falla='Se perdió la conexión. Recargá la página.';verDraw()});
+}
+async function start(){
+  const [css,sc,fi,tb]=await Promise.all([get('app.css').then(r=>r.text()),get('screens.json').then(r=>r.json()),get('fields.json').then(r=>r.json()),get('tabs.json').then(r=>r.json())]);
+  sheet.replaceSync(css+FREEZE);SCREENS=sc;fi.forEach(f=>F[f.key]=f);TABS=tb.tabs;TPL=tb.tpl;GONE=tb.antes;BASE=tb.base;COMMIT=tb.commit;NEWS={...NEWS,...tb.novedades};
+  for(const s of SCREENS)for(const k of keysOf(s))IN.has(k)?IN.get(k).push(s):IN.set(k,[s]);
+  // a line of Paucho's belongs to its situation, wherever it was seen
+  for(const [k,l] of IN){const j=l.findIndex(s=>s.id===F[k].enFrases);if(j>0)l.unshift(...l.splice(j,1))}
+  $('flows').append(...TABS.map(t=>{const b=el('button',{textContent:t.name,onclick:()=>jump(SCREENS.findIndex(s=>s.flow===t.id))});b.setAttribute('role','tab');return b}));
+  $('find').oninput=()=>{q=$('find').value.trim();showPanel();$('panel').scrollTop=0};
+  $('phone').addEventListener('mousedown',e=>e.preventDefault());$('phone').style.touchAction='pan-y';
+  $('phone').addEventListener('click',e=>{e.preventDefault();if(Date.now()-swiped<400)return;const n=e.composedPath().find(x=>x.dataset&&(x.dataset.t||x.dataset.p))||e.composedPath()[0]?.closest?.('button')?.querySelector('[data-t]');if(!n||(n.dataset.t||n.dataset.p)&&!F[n.dataset.t||n.dataset.p]||n.dataset.t&&!keysOf(SCREENS[cur]).includes(n.dataset.t))return;if(tab!=='pantalla'){tab='pantalla';showPanel()}if(MQ.matches)mode('textos');reveal(n.dataset.t||n.dataset.p)});
+  $('donde').onclick=()=>mode(B.dataset.m==='lista'?'':'lista');$('lupa').onclick=()=>{mode('buscar');$('find').focus()};$('cerrar').onclick=()=>mode('');
+  $('m-textos').onclick=()=>mode(B.dataset.m==='textos'?'':'textos');$('m-cambios').onclick=()=>mode(B.dataset.m==='cambios'?'':'cambios');
+  const go=d=>async()=>{if(B.dataset.m==='cambios')mode('');await open(cur+d)};$('m-antes').onclick=go(-1);$('m-luego').onclick=go(1);
+  let x0=null;$('stage').addEventListener('pointerdown',e=>{x0=e.target.closest('#states')?null:[e.clientX,e.clientY]});$('stage').addEventListener('pointerup',e=>{if(!x0||!MQ.matches)return;const x=e.clientX-x0[0],y=e.clientY-x0[1];x0=null;if(Math.abs(x)>60&&Math.abs(x)>2*Math.abs(y)&&SCREENS[cur+(x<0?1:-1)]){swiped=Date.now();open(cur+(x<0?1:-1))}});
+  const vv=window.visualViewport,alto=()=>{if(MQ.matches&&vv&&innerHeight-vv.height>80){B.style.setProperty('--alto',vv.height+'px');B.style.top=vv.offsetTop+'px'}else{B.style.removeProperty('--alto');B.style.top=''}fit()};vv?.addEventListener('resize',alto);vv?.addEventListener('scroll',alto);
+  const place=()=>{MQ.matches?$('estado').append($('status'),$('ver')):$('cerrar').after($('ver'),$('status'));if(!MQ.matches)mode('');$('flows').after($('strip'))};MQ.addEventListener('change',place);place();
+  $('t-pantalla').onclick=()=>{tab='pantalla';showPanel()};$('t-cambios').onclick=()=>{tab='cambios';showPanel()};
+  addEventListener('hashchange',()=>open(fromHash()));
+  addEventListener('keydown',e=>{if(/TEXTAREA|INPUT/.test(document.activeElement.tagName))return;const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&SCREENS[cur+d]?.flow===flow)open(cur+d)});
+  const ro=new ResizeObserver(fit);ro.observe($('fit'));
+  verDraw();await open(fromHash());await connect();watch();
+}
+start().catch(e=>{console.error(e);status('No se pudo cargar la página. Recargala.',true)});
+}
+</script>
+</body>
+</html>

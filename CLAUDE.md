@@ -243,9 +243,11 @@ C ceremonias, U interfaz, P ritmo, T técnica), each marked "Automático", "Juez
 
 ## Working with the owner
 
-- **Editor de Gauchito** (https://claude.ai/artifact/7rXwqykYcuKpaXBkJSfi9m): every flow with a tab, where he edits texts, removes
-  screens and leaves notes (its db: `textos`, `pantallas`). Apply them only when he asks, then rebuild it
-  (`design/mockups/onboarding_editor/README.md`, local only).
+- **Editor de Gauchito** (https://claude.ai/artifact/7rXwqykYcuKpaXBkJSfi9m): every flow with a tab, on phone and computer, where he
+  edits texts, removes screens and leaves notes (its db: `textos`, `pantallas`; never overwrite them). Apply them only when he asks.
+  It is generated from the code by `app/editor/` (README there). Any change that adds, removes or changes a screen or its
+  texts rebuilds and republishes it in the same task (a new screen needs its entry in `pantallas.json` and its recipe in
+  `recetas.mjs`). Opening it also fires a scheduled task that compares it with `origin/main` and republishes it if it is behind.
 - Write to him in Rioplatense Spanish (voseo). App copy is also voseo.
 - He tests on his iPhone; the app is installed from the Home Screen (PWA).
 - He judges by looking: after a visual change, check it at 390×844 and show it.
