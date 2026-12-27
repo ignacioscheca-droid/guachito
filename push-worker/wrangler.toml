@@ -26,3 +26,12 @@ class_name = "Hub"
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["Hub"]
+
+# Each habit's own warnings (src/habits.js): one object per phone, with an alarm for the next.
+[[durable_objects.bindings]]
+name = "HABITS"
+class_name = "Habits"
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["Habits"]

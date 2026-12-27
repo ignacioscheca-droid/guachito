@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { addDays, newGame, patch, setTime } from '../test/helpers'
 import { demoReview, lastWeek, markOf, mondayOf, proposalFor, reviewDue, weekRate, weekReview } from './review'
+import type { Goal } from './plans'
 import { actions, DEFAULT_PLAN, findHabit, getState, planOf, type HabitPlan, type ReviewAnswer } from './store'
 
 const START = '2026-03-02' // a Monday
@@ -25,7 +26,8 @@ function weeks(past: Record<string, string>, { plans = {}, log = [], since = {} 
   return getState()
 }
 const daily = (p: Partial<HabitPlan> = {}): HabitPlan => ({ ...DEFAULT_PLAN, ...p })
-const perWeek = (times: number, p: Partial<HabitPlan> = {}) => daily({ when: { kind: 'week', times }, ...p })
+const on = (days: number[], p: Partial<HabitPlan> = {}) => daily({ days, ...p })
+const pages = (n: number): Goal => ({ n, unit: 'pag' })
 const OK = 'xxxxx.. xxxxx..'
 
 beforeEach(() => newGame())
@@ -68,31 +70,39 @@ describe('reading the week', () => {
     expect(weekRate(s, 'agua', START)).toBe(0.5)
     expect(markOf(s, 'agua', START)).toBe('some')
   })
-  it('a habit of N times a week has no missed days', () => {
-    const s = weeks({ ejercicio: '.x.x... .x.....' }, { plans: { ejercicio: perWeek(3) } })
+  it('only its days count, and one done on a free day adds', () => {
+    const s = weeks({ ejercicio: '.x.x... .x.....' }, { plans: { ejercicio: on([2, 4, 6]) } })
     expect(markOf(s, 'ejercicio', START)).toBe('off')
     expect(weekRate(s, 'ejercicio', addDays(START, 7))).toBeCloseTo(1 / 3)
+    expect(markOf(weeks({ ejercicio: 'x...... .......' }, { plans: { ejercicio: on([2]) } }), 'ejercicio', START)).toBe('done')
   })
 })
 
 describe('the proposal', () => {
   it('makes easier what stays under 40 %', () => {
-    const p = proposalFor(weeks({ leer: OK, ejercicio: '.x..... .x.....' }, { plans: { ejercicio: perWeek(3) } }))
-    expect(p).toMatchObject({ kind: 'aflojar', id: 'ejercicio', plan: { when: { kind: 'week', times: 2 } } })
+    // its size first…
+    const sized = { ejercicio: on([1, 2, 4], { goal: { n: 20, unit: 'min' } }) }
+    expect(proposalFor(weeks({ leer: OK, ejercicio: '.x..... .x.....' }, { plans: sized }))).toMatchObject({ kind: 'aflojar', id: 'ejercicio', plan: { days: [1, 2, 4], goal: { n: 15 } } })
+    // …then its days, keeping the ones it was done
+    const p = proposalFor(weeks({ leer: OK, ejercicio: '.x..... ...x...' }, { plans: { ejercicio: on([1, 2, 4]) } }))
+    expect(p).toMatchObject({ kind: 'aflojar', id: 'ejercicio', plan: { days: [2, 4] } })
   })
-  it('halves the times a day, and turns every day into three a week', () => {
+  it('halves the times a day, and turns every day into three days', () => {
     expect(proposalFor(weeks({ leer: OK, agua: '1111111 1111111' }, { plans: { agua: daily({ times: 4 }) } }))).toMatchObject({ kind: 'aflojar', plan: { times: 2 } })
-    expect(proposalFor(weeks({ leer: OK, foco: 'x...... ...x...' }))).toMatchObject({ kind: 'aflojar', id: 'foco', plan: { when: { kind: 'week', times: 3 } } })
+    expect(proposalFor(weeks({ leer: OK, foco: 'x...... ...x...' }))).toMatchObject({ kind: 'aflojar', id: 'foco', plan: { days: [1, 3, 4] } })
   })
   it('leaves free the days that are always missed', () => {
     const p = proposalFor(weeks({ leer: OK.replaceAll('.', 'x'), dormir: 'xxxx... xxxx...' }))
-    expect(p).toMatchObject({ kind: 'dias', id: 'dormir', plan: { when: { kind: 'days', days: [1, 2, 3, 4] } } })
+    expect(p).toMatchObject({ kind: 'dias', id: 'dormir', plan: { days: [1, 2, 3, 4] } })
   })
-  it('raises what goes well both weeks: its size, its times a week, or gives it a size', () => {
+  it('raises what goes well both weeks: its size, its days, or gives it a size', () => {
     const past = { leer: 'xxxxxxx xxxxx.x' }
-    expect(proposalFor(weeks(past, { plans: { leer: daily({ amount: 10 }) } }))).toMatchObject({ kind: 'subir', plan: { amount: 15 } })
-    expect(proposalFor(weeks(past))).toMatchObject({ kind: 'subir', plan: { amount: 10 } })
-    expect(proposalFor(weeks({ ejercicio: 'x.x.x.. x.x.x..' }, { plans: { ejercicio: perWeek(3) } }))).toMatchObject({ kind: 'subir', plan: { when: { times: 4 } } })
+    expect(proposalFor(weeks(past, { plans: { leer: daily({ goal: pages(10) }) } }))).toMatchObject({ kind: 'subir', plan: { goal: pages(15) } })
+    expect(proposalFor(weeks(past))).toMatchObject({ kind: 'subir', plan: { goal: pages(10) } })
+    expect(proposalFor(weeks({ ejercicio: 'x.x.x.. x.x.x..' }, { plans: { ejercicio: on([1, 3, 5]) } }))).toMatchObject({ kind: 'subir', plan: { days: [1, 2, 3, 5] } })
+    // not back to the days you left free with him
+    const log: ReviewAnswer[] = [{ day: addDays(START, -7), id: 'dormir', kind: 'dias', yes: true }]
+    expect(proposalFor(weeks({ dormir: 'xxxx... xxxx...' }, { plans: { dormir: on([1, 2, 3, 4]) }, log }))).toBeNull()
   })
   it('never raises the basics, nor anything while another habit struggles', () => {
     expect(proposalFor(weeks({ dientes: 'xxxxxxx xxxxxxx' }))).toBeNull()
@@ -116,7 +126,7 @@ describe('the proposal', () => {
   })
   it('still stuck after loosening: another of its kind, then a rest', () => {
     const past = { leer: 'xxxxx.. xxxxx..', ejercicio: '....... .......' }
-    const plans = { ejercicio: perWeek(2) }
+    const plans = { ejercicio: on([2, 4]) }
     const loose: ReviewAnswer = { day: START, id: 'ejercicio', kind: 'aflojar', yes: true }
     expect(proposalFor(weeks(past, { plans, log: [loose] }))).toEqual({ kind: 'cambiar', id: 'ejercicio', other: 'estirarme' })
     expect(proposalFor(weeks(past, { plans, log: [loose, { day: START, id: 'ejercicio', kind: 'cambiar', yes: false }] }))).toEqual({ kind: 'pausar', id: 'ejercicio' })
@@ -128,26 +138,27 @@ describe('the proposal', () => {
 
 describe('the answer', () => {
   it('a change accepted starts the habit over: two weeks before the next one', () => {
-    weeks({ leer: 'xxxxxxx xxxxxxx' }, { plans: { leer: daily({ amount: 10 }) } })
+    weeks({ leer: 'xxxxxxx xxxxxxx' }, { plans: { leer: daily({ goal: pages(10) }) } })
     const p = proposalFor(getState())!
     actions.setPlan(p.id, p.plan!)
     actions.answerReview({ id: p.id, kind: p.kind, yes: true })
-    expect(findHabit(getState(), 'leer').name).toBe('Leer 15 páginas')
+    expect(findHabit(getState(), 'leer').name).toBe('Leer')
+    expect(planOf(getState(), 'leer').goal).toEqual(pages(15))
     expect(getState().planSince.leer).toBe(REVIEW)
     expect(proposalFor(getState())).toBeNull()
   })
-  it('swapping keeps the place in the list, its moment and the past', () => {
-    weeks({ leer: OK, ejercicio: '.x..... .......', foco: OK }, { plans: { ejercicio: perWeek(2, { moment: 'night' }) } })
+  it('swapping keeps the place in the list, its days, its hour and the past', () => {
+    weeks({ leer: OK, ejercicio: '.x..... .......', foco: OK }, { plans: { ejercicio: on([2, 4], { hours: ['20:30'], remind: 10 }) } })
     actions.swapHabit('ejercicio', 'estirarme')
     const s = getState()
     expect(s.habits).toEqual(['leer', 'estirarme', 'foco'])
-    expect(planOf(s, 'estirarme')).toMatchObject({ when: { kind: 'week', times: 2 }, moment: 'night' })
+    expect(planOf(s, 'estirarme')).toEqual({ times: 1, days: [2, 4], goal: { n: 5, unit: 'min' }, hours: ['20:30'], remind: 10 })
     expect(s.planSince.estirarme).toBe(REVIEW)
     expect(s.completions[addDays(START, 1)]).toContain('ejercicio')
   })
-  it('changing only the moment is not a new plan', () => {
+  it('changing only the hour, the warning or the name is not a new plan', () => {
     weeks({ leer: OK })
-    actions.setPlan('leer', daily({ moment: 'night' }))
+    actions.setPlan('leer', daily({ hours: ['21:00'], remind: 0, name: 'Leer en la cama' }))
     expect(getState().planSince.leer).toBe(START)
   })
   it('a save from before takes each habit from the first day it was done', () => {

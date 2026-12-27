@@ -52,6 +52,10 @@
   /* the ground shadow under characters in a scene: the warm brown of the art's own shadows */
   --ground-shadow: rgba(70, 38, 14, 0.58);
   --radius: 22px;
+  --radius-sm: 14px;
+  --radius-md: 20px;
+  --radius-pill: 999px;
+  --shadow-chip: 0 3px 8px rgba(60, 35, 15, 0.2);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   font-family: 'Nunito', system-ui, sans-serif;
@@ -1627,36 +1631,6 @@ img {
   font-size: 24px;
   font-weight: 900;
 }
-.newhabit__name {
-  display: flex;
-  gap: 8px;
-}
-.newhabit__name .field {
-  flex: 1;
-  min-width: 0;
-}
-.newhabit__emoji {
-  position: relative;
-  flex: none;
-  width: 56px;
-  border: 2px solid var(--line);
-  border-radius: 16px;
-  background: var(--surface);
-  font-size: 26px;
-}
-.newhabit__emoji i {
-  position: absolute;
-  right: -6px;
-  bottom: -6px;
-  font-size: 15px;
-  font-style: normal;
-}
-.pick__plan {
-  margin-top: -4px;
-  color: var(--brown);
-  font-size: 12px;
-  font-weight: 800;
-}
 .emojis {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -2114,23 +2088,6 @@ img {
 }
 
 /* habits step: smaller Gauchito, the picker gets the room */
-.mi--habits .mi-top {
-  height: 30%;
-}
-.mi--habits .mi-medio {
-  width: min(54%, 230px);
-}
-.mi--habits .mi-bubble {
-  font-size: 16px;
-  min-height: 0;
-}
-.mi-habits {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  margin: 0 -8px;
-  padding: 6px 8px 8px;
-}
 
 @keyframes steam {
   0% {
@@ -2167,25 +2124,16 @@ img {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: calc(var(--safe-top) + 10px) 20px 6px 12px;
+  padding: calc(var(--safe-top) + 10px) 20px 0 12px;
 }
 .mq-back {
   flex: none;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   background: var(--sand-soft);
-}
-.mq-back svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: var(--brown);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 .mq-progress {
   flex: 1;
@@ -2193,58 +2141,53 @@ img {
   gap: 6px;
 }
 .mq-seg {
-  position: relative;
   flex: 1;
   height: 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--line);
+  transition: background 0.35s ease-out;
 }
-.mq-seg i {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: inherit;
-  background: var(--green);
-  transition: width 0.35s ease;
-}
-.mq-seg--done::after {
-  content: '✓';
-  position: absolute;
-  right: -4px;
-  top: 50%;
-  translate: 0 -50%;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--green);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 900;
+.mq-seg--on {
+  background: var(--tick);
 }
 .mq-body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 4px 20px 20px;
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 16px 20px;
 }
-/* the question and its options slide in; Gauchito stays where he is */
-.mq-q {
+/* the area this question is about */
+.mq-chip {
+  flex: none;
+  margin: 8px 0 6px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--icon-well);
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--earth);
   animation: mq-in 0.3s ease-out;
 }
-.mq-section {
-  margin: 4px 0 0;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
+/* what Paucho asks: his bubble, right under him */
+.mq-bubble {
+  width: 100%;
+  margin: -10px 0 0;
+  text-align: center;
+  text-wrap: balance;
+  white-space: pre-line;
+  font-size: 19px;
+  line-height: 1.3;
 }
 .mq-guy {
-  position: relative;
-  width: 132px;
-  margin: 6px auto 4px;
+  flex: none;
+  /* he gives up some size on a short phone, so the answers fit */
+  width: clamp(110px, 100dvh - 640px, 186px);
+}
+.mq-body--areas .mq-guy {
+  width: clamp(84px, 100dvh - 690px, 150px);
 }
 .libreta {
   position: relative;
@@ -2257,44 +2200,84 @@ img {
   width: 100%;
   height: 100%;
 }
-.mq-ask {
-  position: absolute;
-  top: -2px;
-  right: -14px;
-  font-size: 30px;
-  font-weight: 900;
-  color: var(--brown);
-  animation: mq-bob 1.6s ease-in-out infinite;
-}
-.mq-title {
-  margin: 8px 0 0;
-  font-size: 21px;
-  font-weight: 900;
-  line-height: 1.25;
-  color: var(--ink);
-}
 .mq-sub {
-  margin: 6px 0 0;
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--muted);
+  margin: 14px 8px 0;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--brown);
+}
+/* the eight areas, two by two; the number says in which order you chose them */
+.mq-areas {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  padding: 0 4px;
+  margin-top: 16px;
+}
+.mq-area {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 76px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--line);
+  background: var(--card);
+  text-align: left;
+  font-size: 15.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--ink);
+  transition:
+    transform 0.15s,
+    border-color 0.2s,
+    background 0.2s;
+}
+.mq-area:active {
+  transform: scale(0.97);
+}
+.mq-area--on {
+  border-color: var(--brown);
+  background: var(--sand-soft);
+}
+.mq-area__n {
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--brown);
+  color: var(--cream);
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 900;
+  animation: pop 0.35s cubic-bezier(0.3, 1.8, 0.5, 1) both;
 }
 .mq-options {
+  width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  margin-top: 18px;
+  gap: 11px;
+  padding: 0 4px;
+  margin-top: 22px;
+  animation: mq-in 0.3s ease-out;
 }
 .mq-opt {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 54px;
-  padding: 10px 14px;
-  border-radius: 16px;
+  min-height: 70px;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
   background: var(--card);
   border: 2px solid var(--line);
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 800;
   line-height: 1.25;
   text-align: left;
@@ -2317,8 +2300,8 @@ img {
 }
 .mq-opt__emoji {
   flex: none;
-  width: 30px;
-  font-size: 26px;
+  width: 32px;
+  font-size: 27px;
   text-align: center;
 }
 .mq-opt__text {
@@ -2346,12 +2329,9 @@ img {
   font-size: 17px;
   font-weight: 900;
 }
-.mq-opt--plain .mq-opt__mark {
-  position: absolute;
-  right: 14px;
-}
-.mq-opt--plain {
-  position: relative;
+.mq-opt__mark .line-icon {
+  stroke: var(--cream);
+  stroke-width: 4;
 }
 .mq-opt--on .mq-opt__mark {
   background: var(--brown);
@@ -2360,7 +2340,7 @@ img {
 .mq-foot {
   flex: none;
   padding: 10px 20px calc(var(--safe-bottom) + 16px);
-  background: linear-gradient(180deg, rgba(251, 243, 228, 0), var(--paper) 30%);
+  background: linear-gradient(180deg, transparent, var(--paper) 14px);
 }
 
 @keyframes mq-in {
@@ -2494,121 +2474,6 @@ img {
   overflow: hidden;
 }
 
-.plan {
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
-  background: var(--paper);
-}
-.plan-top {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: calc(var(--safe-top) + 16px);
-}
-.plan-bubble {
-  position: relative;
-  padding: 10px 18px;
-  border-radius: 18px;
-  background: var(--card);
-  box-shadow: var(--shadow);
-  font-size: 18px;
-  font-weight: 900;
-  color: var(--ink);
-  animation: mi-pop 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
-}
-.plan-bubble::after {
-  content: '';
-  position: absolute;
-  bottom: -8px;
-  left: 50%;
-  width: 16px;
-  height: 16px;
-  background: var(--card);
-  transform: translateX(-50%) rotate(45deg);
-  border-radius: 3px;
-}
-.plan-guy {
-  width: 136px;
-  margin-top: 4px;
-}
-.plan-guy .mi-medio {
-  width: 100%;
-  margin: 0;
-}
-.plan-card {
-  position: relative;
-  margin: 0 18px;
-  padding: 24px 18px 6px;
-  border-radius: 20px;
-  background: var(--cream);
-  border: 2px solid var(--sand);
-  text-align: center;
-}
-.plan-card__rings {
-  position: absolute;
-  top: -13px;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: space-between;
-  padding: 0 34px;
-}
-.plan-card__rings i {
-  width: 12px;
-  height: 26px;
-  border-radius: 8px;
-  background: var(--gold);
-  box-shadow: inset 0 -3px 0 rgba(160, 100, 20, 0.35);
-}
-.plan-card h2 {
-  margin: 0;
-  font-size: 21px;
-  font-weight: 900;
-  color: var(--ink);
-}
-.plan-card p {
-  margin: 2px 0 8px;
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--muted);
-}
-.plan-card ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  text-align: left;
-}
-.plan-card li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 2px;
-  border-bottom: 1px solid var(--line);
-  font-size: 16px;
-  font-weight: 800;
-  color: var(--ink);
-  animation: plan-in 0.35s ease-out both;
-}
-.plan-card li:last-child {
-  border-bottom: 0;
-}
-.plan-card li .habit-icon {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  font-size: 22px;
-  object-fit: contain;
-}
-.plan-foot {
-  position: sticky;
-  bottom: 0;
-  margin-top: auto;
-  padding: 14px 20px calc(var(--safe-bottom) + 16px);
-  background: linear-gradient(180deg, rgba(251, 243, 228, 0), var(--paper) 35%);
-}
 
 @keyframes gen-fill {
   to {
@@ -3525,12 +3390,6 @@ img {
 }
 .ogoal__pick {
   min-height: 50px;
-}
-.plan-card li small {
-  display: block;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--muted);
 }
 
 /* ---------- from the onboarding into Home ---------- */
@@ -7272,9 +7131,11 @@ img.apiece[style*='bottom'] {
   line-height: 1.15;
   color: var(--ink);
 }
+.hcard__text:has(small, .hcard__drops) {
+  gap: 3px;
+}
 .hcard__text:has(small, .hcard__drops) b {
-  -webkit-line-clamp: 1;
-  font-size: 16px;
+  font-size: 15.5px;
 }
 .hcard__text small {
   font-size: 13px;
@@ -7361,7 +7222,7 @@ img.apiece[style*='bottom'] {
 .bsheet__lead {
   margin-top: -6px;
   font-weight: 700;
-  color: var(--muted);
+  color: var(--brown);
 }
 .bsheet__scroll {
   min-height: 0;
@@ -7398,7 +7259,7 @@ img.apiece[style*='bottom'] {
 .hrowlist__text small {
   font-size: 13px;
   font-weight: 800;
-  color: var(--muted);
+  color: var(--brown);
 }
 .hrowlist__go {
   font-size: 22px;
@@ -7406,7 +7267,7 @@ img.apiece[style*='bottom'] {
   color: var(--muted);
 }
 
-/* ---- Segmented and Stepper ---- */
+/* ---- Segmented ---- */
 .seg {
   display: flex;
   gap: 4px;
@@ -7428,85 +7289,494 @@ img.apiece[style*='bottom'] {
   color: var(--earth);
   box-shadow: 0 2px 4px rgba(60, 35, 15, 0.15);
 }
-.stepper {
+
+.line-icon {
+  flex: none;
+  fill: none;
+  stroke: var(--brown);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- la ficha del hábito (components/Ficha.tsx) and its fields ---- */
+.ficha__head {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-.stepper button {
+.ficha__head .bsheet__title {
+  flex: 1;
+  line-height: 1.15;
+}
+.ficha__icon {
+  width: 48px;
+  height: 48px;
+}
+.ficha__pencil {
+  flex: none;
   width: 44px;
   height: 44px;
-  border-radius: 14px;
+  display: grid;
+  place-items: center;
+}
+.ficha__name {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 2px solid var(--gold);
+  border-radius: var(--radius-sm);
+  outline: 0;
+  background: var(--surface);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.ficha__name::placeholder {
+  color: var(--muted);
+}
+.ficha {
+  min-height: 0;
+  overflow-y: auto;
+  /* room for the ledges, which the scroll would cut */
+  margin: 0 -20px;
+  padding: 0 20px 5px;
+  display: flex;
+  flex-direction: column;
+}
+.ficha section {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 13px 0 14px;
+  border-top: 1px solid var(--line);
+}
+.ficha section:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.ficha section:last-child {
+  padding-bottom: 0;
+}
+.ficha h3 {
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--earth);
+}
+.ficha__title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ficha__title span,
+.ficha__warn span {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--brown);
+}
+.ficha__hint {
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--brown);
+}
+.ficha__hint--gap {
+  margin-top: 8px;
+}
+.ficha__warn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+.ficha__foot {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ficha__foot .btn + .btn {
+  margin-top: 4px;
+}
+.ficha__more {
+  display: flex;
+  justify-content: center;
+  gap: 26px;
+}
+/* a quiet action under the buttons */
+.textbtn {
+  align-self: center;
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--earth);
+}
+.textbtn--soft {
+  font-weight: 800;
+  color: var(--brown);
+}
+.ficha__emojis {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.daypicker {
+  display: flex;
+  justify-content: space-between;
+}
+.daypicker button {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--icon-well);
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--brown);
+  transition: transform 0.15s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.daypicker button:active {
+  transform: scale(0.92);
+}
+.daypicker .on {
+  background: var(--gold);
+  box-shadow: 0 3px 0 var(--gold-deep);
+  color: var(--ink);
+}
+
+.amount {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.amount__step {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
   background: var(--surface);
   box-shadow: 0 3px 0 var(--line);
   font-size: 24px;
   font-weight: 900;
   color: var(--brown);
 }
-.stepper button:disabled {
+.amount__step:disabled {
   opacity: 0.4;
 }
-.stepper strong {
-  min-width: 30px;
+.amount__n {
+  flex: none;
+  width: 54px;
+  height: 48px;
+  padding: 0;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-sm);
+  outline: 0;
+  background: var(--card);
   text-align: center;
-  font-size: 26px;
+  font: inherit;
+  font-size: 22px;
   font-weight: 900;
   color: var(--earth);
 }
-.stepper span {
-  font-weight: 800;
-  color: var(--brown);
+.amount__n::placeholder {
+  color: var(--muted);
+}
+.amount__n:focus {
+  border-color: var(--gold);
+}
+.amount__n--long {
+  width: 74px;
+  font-size: 20px;
+}
+.amount .selectfield {
+  margin-left: 3px;
 }
 
-/* ---- a habit's plan ---- */
-.habitplan {
+/* a field that opens a sheet, and the ones that look like it */
+.selectfield,
+.hours__one {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  overflow-y: auto;
-  /* room for the button's ledge and shadow, which the scroll would cut */
-  margin: 0 -20px;
-  padding: 0 20px 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: 0 3px 0 var(--line);
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--earth);
 }
-.habitplan__label {
-  margin-top: 4px;
+.selectfield {
+  padding: 0 12px 0 16px;
+}
+.hours {
+  display: flex;
+  gap: 10px;
+}
+.hours__time {
+  flex: 1;
+  min-height: 48px;
+  padding-left: 12px;
+  text-align: left;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--earth);
+}
+.hours__one:only-child .hours__time {
+  padding-left: 16px;
+}
+.hours__off {
+  flex: none;
+  width: 44px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+}
+/* something to add: dashed */
+.addline {
+  flex: 1;
+  min-height: 48px;
+  border: 2px dashed var(--sand);
+  border-radius: var(--radius-sm);
   font-size: 15px;
   font-weight: 900;
   color: var(--earth);
 }
-.habitplan__hint {
-  margin-top: -4px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--brown);
-}
-.habitplan__days {
-  display: flex;
-  justify-content: space-between;
-}
-.habitplan__days button {
-  width: 44px;
+.switch {
+  flex: none;
+  width: 60px;
   height: 44px;
-  border-radius: 50%;
-  background: var(--icon-well);
+  display: grid;
+  place-items: center;
+}
+.switch .toggle {
+  display: block;
+}
+
+.choices {
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 -20px;
+  padding: 0 20px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.choices .ficha__hint {
+  margin-top: -3px;
+}
+.choices .ficha__hint--gap {
+  margin-top: 6px;
+}
+.choices__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px 10px;
+}
+.choice {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 50px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: 0 3px 0 var(--line);
+  text-align: left;
+  font-size: 16px;
   font-weight: 900;
+  color: var(--ink);
+}
+.choice--on {
+  background: var(--sand-soft);
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.choice .line-icon {
+  stroke: var(--earth);
+}
+
+/* the hour: two wheels that stop on a number, five rows in view */
+.wheels {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.wheels::before {
+  content: '';
+  position: absolute;
+  inset: 88px 0;
+  border-radius: var(--radius-sm);
+  background: var(--sand-soft);
+}
+.wheels b {
+  position: relative;
+  font-size: 26px;
+  font-weight: 900;
+  color: var(--ink);
+}
+.wheel {
+  position: relative;
+  width: 84px;
+  height: 220px;
+  padding: 88px 0;
+  overflow-y: scroll;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  outline: 0;
+}
+.wheel::-webkit-scrollbar {
+  display: none;
+}
+.wheel span {
+  height: 44px;
+  display: grid;
+  place-items: center;
+  scroll-snap-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--muted);
+  transition: font-size 0.15s ease-out;
+}
+.wheel .far {
+  opacity: 0.5;
+}
+.wheel .on {
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+/* ---- the plan from your answers (screens/StarterPlan.tsx) ---- */
+.splan {
+  height: 100dvh;
+  padding: calc(var(--safe-top) + 6px) 16px 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--paper);
+}
+.splan__back {
+  position: absolute;
+  top: calc(var(--safe-top) + 10px);
+  left: 12px;
+  z-index: 1;
+}
+.splan__guy {
+  flex: none;
+  width: clamp(84px, 100dvh - 736px, 124px);
+}
+.splan .mq-bubble {
+  flex: none;
+}
+.splan__card {
+  flex: none;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.splan__card h2 {
+  margin: 0 0 1px 8px;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--tick-deep);
+}
+.splan__card .addline {
+  min-height: 46px;
+}
+.splan__row {
+  width: 100%;
+  min-height: 46px;
+  padding: 1px 8px 2px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border-radius: var(--radius-sm);
+  text-align: left;
+  color: var(--ink);
+}
+.splan__row .hcard__icon {
+  width: 38px;
+  height: 38px;
+}
+.splan__row .line-icon {
+  stroke-width: 2.6;
+}
+.splan__row em {
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 900;
+  color: var(--earth);
+}
+.splan__row--new {
+  background: var(--sand-soft);
+  box-shadow: inset 0 0 0 2px var(--gold);
+  animation: pop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.splan__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.splan__text b {
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.splan__text small {
+  font-size: 13px;
+  font-weight: 800;
   color: var(--brown);
 }
-.habitplan__days button.on {
-  background: var(--gold);
-  color: var(--ink);
-  box-shadow: 0 3px 0 var(--gold-deep);
+.splan__foot {
+  position: sticky;
+  bottom: 0;
+  align-self: stretch;
+  margin: auto -16px 0;
 }
-.habitplan .btn {
-  margin-top: 4px;
+.splan__chips {
+  display: flex;
+  gap: 8px;
 }
-.habitplan__remove {
-  align-self: center;
+.splan__chips button {
+  flex: 1;
   min-height: 44px;
-  padding: 8px 16px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  white-space: nowrap;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 900;
   color: var(--earth);
+}
+.splan__chips .on {
+  background: var(--gold);
+}
+.hcard__drops small {
+  margin-left: 5px;
+  line-height: 8px;
+}
+.addhabit__idea small {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--brown);
 }
 /* while Paucho talks up close the tab bar waits (Home's talks sit inside the tab's layer, under it) */
 .app:has(.ptalk) .nav,

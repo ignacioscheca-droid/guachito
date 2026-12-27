@@ -36,7 +36,6 @@ import {
   TERMOS_MAX,
   timesDone,
   todayKey,
-  weekCount,
   workRemainingMs,
 } from './store'
 import { addDays, DAY0, HABIT_IDS, HOUR, newGame, patch, setTime, tick, timeOf } from '../test/helpers'
@@ -420,7 +419,7 @@ describe('streak goals: 7 → 14 → 30 → 50 → 100 → 365', () => {
   })
 })
 
-describe('habit plans: times a day, some days, N a week', () => {
+describe('habit plans: times a day, a goal, some days', () => {
   it('a habit with a plan of 3 times is ticked 3 times, each a whole habit with its 10 energy', () => {
     patch({ energy: 0, work: { status: 'charging', startedAt: null }, completions: {}, lastFullDay: null })
     actions.setPlan('agua', { ...DEFAULT_PLAN, times: 3 })
@@ -452,7 +451,7 @@ describe('habit plans: times a day, some days, N a week', () => {
     expect(s().habitPlans.agua.times).toBe(1)
   })
   it('a habit on some days only shows up on those days (0 = Sunday)', () => {
-    actions.setPlan('agua', { ...DEFAULT_PLAN, when: { kind: 'days', days: [1, 3] } }) // Monday, Wednesday
+    actions.setPlan('agua', { ...DEFAULT_PLAN, days: [1, 3] }) // Monday, Wednesday
     setTime(addDays(DAY0, 0)) // Monday
     expect(habitsToday(s())).toContain('agua')
     setTime(addDays(DAY0, 1)) // Tuesday
@@ -460,14 +459,9 @@ describe('habit plans: times a day, some days, N a week', () => {
     setTime(addDays(DAY0, 2)) // Wednesday
     expect(habitsToday(s())).toContain('agua')
   })
-  it('a habit N times a week stops being due once the week has them (Monday first)', () => {
-    actions.setPlan('agua', { ...DEFAULT_PLAN, when: { kind: 'week', times: 2 } })
-    patch({ completions: { [addDays(DAY0, 0)]: ['agua'], [addDays(DAY0, 1)]: ['agua'] } })
-    setTime(addDays(DAY0, 2)) // Wednesday
-    expect(habitsToday(s())).not.toContain('agua')
-    expect(weekCount(s(), 'agua')).toBe(2)
-    setTime(addDays(DAY0, 7)) // next Monday: a new week
-    expect(habitsToday(s())).toContain('agua')
+  it('a goal is ticked once, and a plan never ends up without days', () => {
+    actions.setPlan('leer', { times: 3, days: [], goal: { n: 10, unit: 'pag' } })
+    expect(planOf(s(), 'leer')).toEqual({ ...DEFAULT_PLAN, goal: { n: 10, unit: 'pag' } })
   })
 })
 

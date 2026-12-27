@@ -92,13 +92,13 @@ export function BottomNav({
   )
 }
 
-/** A sheet that comes up from the bottom over a dimmed screen: editing, lists, choices. */
-export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+/** A sheet that comes up from the bottom over a dimmed screen: editing, lists, choices. `head` stands in for the title. */
+export function Sheet({ title, head, onClose, children }: { title: string; head?: ReactNode; onClose: () => void; children: ReactNode }) {
   return (
     <div className="bsheet-back" onClick={onClose}>
       <div className="bsheet" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <i className="bsheet__grip" aria-hidden />
-        <h2 className="bsheet__title">{title}</h2>
+        {head ?? <h2 className="bsheet__title">{title}</h2>}
         {children}
       </div>
     </div>
@@ -118,19 +118,44 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
   )
 }
 
-/** − N + for a small count. */
-export function Stepper({ value, min, max, unit, onChange }: { value: number; min: number; max: number; unit: string; onChange: (v: number) => void }) {
+/** On or off. */
+export function Switch({ on, label, onChange }: { on: boolean; label: string; onChange: (on: boolean) => void }) {
   return (
-    <div className="stepper">
-      <button onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min} aria-label="Menos">
-        −
-      </button>
-      <strong>{value}</strong>
-      <button onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} aria-label="Más">
-        +
-      </button>
-      <span>{unit}</span>
-    </div>
+    <button className="switch" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)}>
+      <span className={`toggle${on ? ' toggle--on' : ''}`}>
+        <i />
+      </span>
+    </button>
+  )
+}
+
+/** The system's line icons. */
+const PATHS = { pencil: 'M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19zM13.5 7l3.5 3.5', down: 'M6 9.5l6 6 6-6', right: 'M9 5.5l6.5 6.5L9 18.5', back: 'M15 5l-7 7 7 7', close: 'M7 7l10 10M17 7L7 17', check: 'M5.5 12.5l4.2 4.2L18.5 7.5' }
+export function Icon({ name, size = 20 }: { name: keyof typeof PATHS; size?: number }) {
+  return (
+    <svg className="line-icon" viewBox="0 0 24 24" width={size} height={size} aria-hidden>
+      <path d={PATHS[name]} />
+    </svg>
+  )
+}
+
+/** A field that opens a choice in a sheet. */
+export function SelectField({ value, label, icon = 'down', onClick }: { value: string; label: string; icon?: 'down' | 'right'; onClick: () => void }) {
+  return (
+    <button className="selectfield" aria-label={`${label}: ${value}`} onClick={onClick}>
+      {value}
+      <Icon name={icon} />
+    </button>
+  )
+}
+
+/** One of a list of choices in a sheet. */
+export function ChoiceRow({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button className={`choice${on ? ' choice--on' : ''}`} role="radio" aria-checked={on} onClick={onClick}>
+      {children}
+      {on && <Icon name="check" />}
+    </button>
   )
 }
 

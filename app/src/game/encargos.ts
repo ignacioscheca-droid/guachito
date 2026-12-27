@@ -8,7 +8,8 @@
 import { now } from './clock'
 import { areaName, ENERGY_PER_HABIT, EXTRA_HABIT_COINS, FULL_ENERGY_COINS, JOURNEY, jobInfo } from './journey'
 import { FIRST_BED } from './room'
-import type { GameState, Moment } from './store'
+import { momentAt, type Moment } from './plans'
+import type { GameState } from './store'
 import { canBuySomething, chargeTarget, dueOn, finished, nextJob, planOf, workRemainingMs } from './store'
 
 /** How much an encargo asks of you; that sets what it pays. */
@@ -55,7 +56,13 @@ const filled = (s: GameState, day: string) => (gains(s, day).includes(FULL_ENERG
 /** Habits after the bar was full (or with Paucho away working): they paid the extra herraduras. */
 const afterBar = (s: GameState, day: string) => gains(s, day).filter((c) => c === EXTRA_HABIT_COINS).length
 const ticks = (s: GameState, day: string) => (s.completions[day] ?? []).length
-const inMoment = (s: GameState, day: string, m: Moment) => (s.completions[day] ?? []).filter((id) => planOf(s, id).moment === m).length
+/** The moment of each tick of the day (a habit with several hours has one for each time). */
+function tickMoments(s: GameState, day: string): Moment[] {
+  const done: Record<string, number> = {}
+  return (s.completions[day] ?? []).map((id) => momentAt(planOf(s, id), (done[id] = (done[id] ?? 0) + 1) - 1))
+}
+const momentsOf = (s: GameState, id: string) => [...new Set((planOf(s, id).hours ?? ['']).map((_, i) => momentAt(planOf(s, id), i)))]
+const inMoment = (s: GameState, day: string, m: Moment) => tickMoments(s, day).filter((x) => x === m).length
 
 /** The day's habits (set-aside ones out). */
 function dueList(s: GameState, day: string) {
@@ -66,8 +73,12 @@ const wholePlan = (s: GameState, day: string) => {
   const due = dueList(s, day)
   return due.length > 0 && due.every((id) => finished(s, id, day)) ? 1 : 0
 }
-const moments = (s: GameState, day: string) => new Set(dueList(s, day).map((id) => planOf(s, id).moment))
-const allMoments = (s: GameState, day: string) => (['morning', 'any', 'night'] as Moment[]).every((m) => inMoment(s, day, m) > 0) ? 1 : 0
+const moments = (s: GameState, day: string) => new Set(dueList(s, day).flatMap((id) => momentsOf(s, id)))
+/** A habit in each moment the day has, when it has three or more. */
+const allMoments = (s: GameState, day: string) => {
+  const has = moments(s, day)
+  return has.size >= 3 && [...has].every((m) => inMoment(s, day, m) > 0) ? 1 : 0
+}
 
 /** Habit-times left today after the ones the bar still needs: what "con Paucho trabajando" can ask. */
 function leftAfterBar(s: GameState, day: string) {
@@ -143,9 +154,9 @@ export const DAILY: Record<string, DailyDef> = {
   habito: { id: 'habito', icon: '✍️', level: lv('chico'), text: () => 'Agregá un hábito tuyo', count: (s, d) => Math.min(1, logged(s, d, 'habit')) },
   paucho: { id: 'paucho', icon: 'g_avatar', level: lv('toque'), text: () => 'Pasá a verme a mi pestaña', count: (s, d) => Math.min(1, logged(s, d, 'paucho')), ok: (s) => s.unlocked.includes('paucho') },
   plan: { id: 'plan', icon: '✏️', level: lv('toque'), text: () => 'Ajustá el plan de un hábito', count: (s, d) => Math.min(1, logged(s, d, 'plan')), ok: (s) => !Object.values(s.log).some((ks) => ks.includes('plan')) },
-  manana: { id: 'manana', icon: 'habit_sol', level: lv('toque'), text: () => 'Hacé un hábito «Al arrancar»', count: (s, d) => Math.min(1, inMoment(s, d, 'morning')), ok: (s, d) => moments(s, d).has('morning') },
-  noche: { id: 'noche', icon: 'habit_dormir', level: lv('chico'), text: () => 'Hacé un hábito «A la noche»', count: (s, d) => Math.min(1, inMoment(s, d, 'night')), ok: (s, d) => moments(s, d).has('night') },
-  momentos: { id: 'momentos', icon: '🕰️', level: lv('medio'), text: () => 'Hacé un hábito en cada momento del día', count: allMoments, ok: (s, d) => moments(s, d).size === 3 },
+  manana: { id: 'manana', icon: 'habit_sol', level: lv('toque'), text: () => 'Hacé un hábito a la mañana', count: (s, d) => Math.min(1, inMoment(s, d, 'morning')), ok: (s, d) => moments(s, d).has('morning') },
+  noche: { id: 'noche', icon: 'habit_dormir', level: lv('chico'), text: () => 'Hacé un hábito a la noche', count: (s, d) => Math.min(1, inMoment(s, d, 'night')), ok: (s, d) => moments(s, d).has('night') },
+  momentos: { id: 'momentos', icon: '🕰️', level: lv('medio'), text: () => 'Hacé un hábito en cada momento del día', count: allMoments, ok: (s, d) => moments(s, d).size >= 3 },
   todo: { id: 'todo', icon: '⭐', level: lv('medio'), text: () => 'Hacé todos los hábitos de hoy', count: wholePlan, ok: (s, d) => leftAfterBar(s, d) >= 1 },
   doble: {
     id: 'doble',
@@ -242,9 +253,9 @@ export const LINES: Record<string, LineDef> = {
     icon: 'habit_dormir',
     steps: [2, 4, 7],
     coins: [10, 15, 20],
-    text: (_s, n) => `Hacé ${n} hábitos «A la noche»`,
+    text: (_s, n) => `Hacé ${n} hábitos a la noche`,
     count: sum((s, d) => inMoment(s, d, 'night')),
-    ok: (s) => s.habits.some((id) => planOf(s, id).moment === 'night'),
+    ok: (s) => s.habits.some((id) => momentsOf(s, id).includes('night')),
   },
   momentos: {
     id: 'momentos',
@@ -254,7 +265,7 @@ export const LINES: Record<string, LineDef> = {
     days: true,
     text: (_s, n) => (n === 1 ? 'Un día, hacé hábitos en cada momento' : `${n} días, hacé hábitos en cada momento`),
     count: sum(allMoments),
-    ok: (s) => new Set(s.habits.map((id) => planOf(s, id).moment)).size === 3,
+    ok: (s) => new Set(s.habits.flatMap((id) => momentsOf(s, id))).size >= 3,
   },
   casita: {
     id: 'casita',

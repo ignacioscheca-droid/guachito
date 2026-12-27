@@ -5,14 +5,19 @@
 // It also sends the three daily notifications, from a cron (daily.js).
 // Secrets: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, and PUSH_SUBSCRIPTION (the phone that gets the daily ones).
 //
+// Each habit's own warnings: POST /habits (habits.js).
+//
 // Rachas de a dos (Gauchito 2, doc 09): POST /f { id, key, name, sub, o } runs one operation
 // of duoHub.js (the rules, compiled from the app) on a single Durable Object, `Hub`, that keeps
 // every player, invite and racha. What the friend should hear goes to their inbox and an empty
 // push wakes their phone; its service worker asks POST /f/inbox { id, key } for the text.
 
 import { sendDaily } from './daily.js'
+import { Habits, readClock } from './habits.js'
 import { emptyHub, hello, HubError, run } from './duoHub.js'
 import { sendPush } from './webpush.js'
+
+export { Habits }
 
 const ALLOWED = ['https://ignacioscheca-droid.github.io', 'http://localhost:5173']
 const DAY = 86_400_000
@@ -87,6 +92,13 @@ export default {
       const hub = env.HUB.get(env.HUB.idFromName('hub'))
       const res = await hub.fetch(`https://hub${url.pathname === '/f' ? '/op' : '/inbox'}`, { method: 'POST', body: await req.text() })
       return new Response(res.body, { status: res.status, headers: { ...cors, 'Content-Type': 'application/json' } })
+    }
+    if (req.method === 'POST' && url.pathname === '/habits') {
+      const clock = readClock(await req.json().catch(() => null))
+      if (!clock) return new Response('bad request', { status: 400, headers: cors })
+      const stub = env.HABITS.get(env.HABITS.idFromName(clock.sub.endpoint))
+      await stub.fetch('https://habits/set', { method: 'POST', body: JSON.stringify(clock) })
+      return new Response('ok', { headers: cors })
     }
     if (req.method !== 'POST' || url.pathname !== '/done') return new Response('Gauchito', { status: 404, headers: cors })
     let body

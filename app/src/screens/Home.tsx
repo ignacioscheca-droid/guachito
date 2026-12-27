@@ -22,9 +22,9 @@ import {
   timesDone,
   todayKey,
   useGame,
-  weekCount,
   type GameState,
 } from '../game/store'
+import { daysText, goalText, hourAt, hoursText, isDaily, minutesOf, momentAt } from '../game/plans'
 import { haptic, sfx } from '../game/sound'
 import { AddHabit } from '../components/AddHabit'
 import { PauchoFace } from '../components/Paucho'
@@ -244,8 +244,9 @@ export function Home(p: Props) {
   const skipped = skippedToday(s)
   const open = today.filter((h) => !finished(s, h) && !skipped.includes(h))
   const doneIds = today.filter((h) => finished(s, h))
-  // Finch's groups: by the moment of the day, shown only when there's more than one
-  const groups = MOMENTS.map(([m, label]) => ({ label, ids: open.filter((id) => planOf(s, id).moment === m) })).filter((g) => g.ids.length)
+  // Finch's groups: by the hour of what's left of each, shown only when there's more than one
+  const due = (id: string) => minutesOf(hourAt(planOf(s, id), timesDone(s, id)) ?? '00:00')
+  const groups = MOMENTS.map(([m, label]) => ({ label, ids: open.filter((id) => momentAt(planOf(s, id), timesDone(s, id)) === m).sort((a, b) => due(a) - due(b)) })).filter((g) => g.ids.length)
   // the streak gone cold, which today's habits can recalentar
   const rescue = s.dayStart?.day === todayKey(s) && s.dayStart.rescue?.offered ? s.dayStart.rescue : null
   const job = nextJob(s)
@@ -504,14 +505,12 @@ function obraGreeting(key: string, obra: string) {
   return obraGreetings.get(key) ?? null
 }
 
-const WEEK_LETTERS = ['D', 'L', 'M', 'M', 'J', 'V', 'S']
-
 /** How far a card slides to show «Hoy no puedo». */
 const SWIPE_OPEN = 112
 
 /**
- * A habit, Finch-sized: its name, what's left of it (drops for one of several times, the
- * week's count, its days), what it gives, and the tick (a gold "+1" until its last time).
+ * A habit, Finch-sized: its name, what's left of it (drops for one of several times) or its
+ * size, its hour (or its days), what it gives, and the tick (a gold "+1" until its last time).
  * Slid to the left it shows «Hoy no puedo».
  */
 function HabitCard({
@@ -538,7 +537,8 @@ function HabitCard({
   const drag = useRef<{ x: number; y: number; from: number; moved: boolean } | null>(null)
   const swiped = useRef(false)
   const many = plan.times > 1
-  const sub = many ? null : plan.when.kind === 'week' ? `${weekCount(s, id)} de ${plan.when.times} esta semana` : plan.when.kind === 'days' ? WEEK_LETTERS.filter((_, d) => (plan.when as { days: number[] }).days.includes(d)).join(' · ') : null
+  const hour = many ? hourAt(plan, n) : hoursText(plan)
+  const sub = [plan.goal && goalText(plan.goal), hour].filter(Boolean).join(' · ') || (many || isDaily(plan) ? '' : daysText(plan.days))
   return (
     <div className={`hrow${leaving ? ` hrow--leaving${leaving.folding ? ' hcard--folding' : ''}` : ''}`}>
       <button className="hrow__skip" onClick={onSkip} tabIndex={dx ? 0 : -1}>
@@ -586,9 +586,10 @@ function HabitCard({
               {Array.from({ length: plan.times }, (_, i) => (
                 <i key={i} className={i < n ? 'on' : i === n && counted ? 'on hcard__drop--new' : ''} />
               ))}
+              {sub && <small>{sub}</small>}
             </span>
           )}
-          {sub && <small>{sub}</small>}
+          {!many && sub && <small>{sub}</small>}
         </span>
         <em className="hcard__reward">
           +{charging ? ENERGY_PER_HABIT : EXTRA_HABIT_COINS}

@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react'
-import { planLine } from '../components/HabitPlanFields'
 import { Medio } from '../components/Medio'
 import { PauchoTalk } from '../components/PauchoTalk'
-import { Button, HabitIcon } from '../components/ui'
+import { Button } from '../components/ui'
 import { art } from '../game/content'
-import { findHabit, useGame, type HabitPlan } from '../game/store'
 
 /** How long "armando tus metas" takes: the ring fills up in this time. */
 const GENERATING_MS = 4500
@@ -62,70 +60,6 @@ export function Generating({ companion, onDone }: { companion: string; onDone: (
             ))}
           </div>
         ))}
-      </div>
-    </div>
-  )
-}
-
-/** Finch's "starter plan": Gauchito cheering and the plan in a notebook. */
-export function StarterPlan({
-  player,
-  companion,
-  plan,
-  notes = {},
-  habitPlans = {},
-  onAccept,
-}: {
-  player: string
-  companion: string
-  plan: string[]
-  /** Why a goal is there, under its name (the calm ones). */
-  notes?: Record<string, string>
-  /** How many times and which days, for the ones you picked. */
-  habitPlans?: Record<string, HabitPlan>
-  onAccept: () => void
-}) {
-  const state = useGame((s) => s)
-  const [talking, setTalking] = useState(true)
-  useEffect(() => {
-    const t = window.setTimeout(() => setTalking(false), 900)
-    return () => clearTimeout(t)
-  }, [])
-
-  const you = player.trim()
-  return (
-    <div className="screen plan">
-      <div className="plan-top">
-        <div className="plan-bubble">¡Vos podés{you ? `, ${you}` : ''}!</div>
-        <div className="plan-guy">
-          <Medio pose="b2_habla" talking={talking} />
-        </div>
-      </div>
-      <div className="plan-card">
-        <div className="plan-card__rings" aria-hidden>
-          {[0, 1, 2, 3, 4].map((k) => (
-            <i key={k} />
-          ))}
-        </div>
-        <h2>Tu plan</h2>
-        <p>¡Probá estas metas con {companion}!</p>
-        <ul>
-          {plan.map((id, k) => {
-            const h = findHabit(state, id)
-            return (
-              <li key={id} style={{ animationDelay: `${200 + k * 90}ms` }}>
-                <HabitIcon habit={h} className="plan-icon" />
-                <span>
-                  {h.name}
-                  {(habitPlans[id] || notes[id]) && <small>{habitPlans[id] ? planLine(habitPlans[id], h) : notes[id]}</small>}
-                </span>
-              </li>
-            )
-          })}
-        </ul>
-      </div>
-      <div className="plan-foot">
-        <Button onClick={onAccept}>¡Vamos!</Button>
       </div>
     </div>
   )

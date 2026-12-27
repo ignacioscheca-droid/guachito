@@ -169,6 +169,43 @@ function compose(kind, s, now = new Date()) {
 }
 self.compose = compose // exposed for tests
 
+// ---- a habit's own warning («Avisarme» in its ficha) -----------------------
+// The push brings which habits and for what hour ({ id, at: '18:30', lead: minutes before });
+// their names are only here. Ones already done or set aside today are left out.
+function composeHabits(items, s, now = new Date()) {
+  const day = dayKey(now)
+  const off = s ? [...((s.completions || {})[day] || []), ...((s.skips || {})[day] || [])] : []
+  const all = (s && s.all) || []
+  const known = items.map((i) => ({ ...i, h: all.find((h) => h.id === i.id) })).filter((i) => i.h)
+  const due = known.filter((i) => !off.includes(i.id))
+  const name = (s && s.name) || 'Gauchito'
+  const you = ((s && s.playerName) || '').trim()
+  const toYou = you ? `, ${you}` : ''
+  if (!due.length) {
+    // (the phone asks for something to be shown with every push)
+    if (known.length) return { title: `${name} 🧉`, body: `${label(known[0].h)}: eso ya está${toYou}. ¡Qué bien venimos!` }
+    return { title: `${name} 🧉`, body: `Es la hora de tu hábito${toYou}.` }
+  }
+  const { h, at, lead } = due[0]
+  if (due.length > 1) return { title: lead ? `A las ${at}, ${due.length} hábitos` : `Es la hora de ${due.length} hábitos`, body: `${list(due.map((d) => d.h))}. ¿Vamos${toYou}?` }
+  const amount = h.amount ? `${h.amount}. ` : ''
+  const variants = lead
+    ? [`A las ${at} nos toca. ${name} ya va preparando el mate.`, `${amount}Arrancamos a las ${at}${toYou}.`, `Falta poquito: a las ${at}. ¿Te vas acomodando${toYou}?`]
+    : [`Es la hora${toYou}. ${amount}¿Vamos?`, `${amount}${name} te acompaña con unos mates.`, `¿Lo hacemos ahora${toYou}? ${amount}Después lo marcás y listo.`]
+  return { title: label(h), body: pick(variants, now) }
+}
+self.composeHabits = composeHabits // exposed for tests
+
+async function showHabits(items) {
+  const msg = composeHabits(items, await readSnapshot())
+  return self.registration.showNotification(msg.title, {
+    body: msg.body,
+    icon: 'icon-192.png',
+    badge: 'icon-192.png',
+    tag: `gauchito2-habit-${items.map((i) => i.id).join('-')}`,
+  })
+}
+
 async function showReminder(kind = 'reminder', fallback = {}) {
   const snapshot = await readSnapshot()
   const msg = snapshot || GREETINGS[kind] ? compose(kind, snapshot) : { ...FALLBACK, ...fallback }
@@ -190,7 +227,8 @@ self.addEventListener('push', (event) => {
   } catch {
     /* plain-text payload: ignore */
   }
-  const { kind, title, body } = payload
+  const { kind, title, body, items } = payload
+  if (kind === 'habit' && Array.isArray(items) && items.length) return event.waitUntil(showHabits(items))
   // an empty push may be news from a racha de a dos: the text waits on the server
   event.waitUntil(
     (kind ? Promise.resolve(false) : showDuoNews()).then((shown) => shown || showReminder(kind, title && body ? { title, body } : {})),

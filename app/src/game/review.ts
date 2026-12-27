@@ -1,7 +1,8 @@
 // The weekly review: what last week looked like, and the ONE change Paucho proposes. Once a week,
 // on the first open of a new week, after the mate and the streak's celebration.
 // Everything here is read from the save; the answers are written by store.ts (`answerReview`).
-import { BASICS, HABIT_FAMILIES, LADDERS } from './content'
+import { BASICS, FIRST_SIZE, HABIT_FAMILIES } from './content'
+import { EVERY_DAY, isDaily, sortDays, UNITS, type Goal } from './plans'
 import { addDays, finished, MAX_TIMES, planOf, timesDone, todayKey, weekday, type GameState, type HabitPlan, type ReviewKind } from './store'
 
 /** Under this, two weeks in a row, a habit is asking to be made easier. */
@@ -37,8 +38,7 @@ export function markOf(s: GameState, id: string, day: string): Mark {
   if (finished(s, id, day)) return 'done'
   if (s.skips[day]?.includes(id)) return 'skip'
   if (timesDone(s, id, day)) return 'some'
-  const { when } = planOf(s, id)
-  if (day < (s.planSince[id] ?? day) || when.kind === 'week' || (when.kind === 'days' && !when.days.includes(weekday(day)))) return 'off'
+  if (day < (s.planSince[id] ?? day) || !planOf(s, id).days.includes(weekday(day))) return 'off'
   return 'miss'
 }
 
@@ -64,18 +64,12 @@ export function weekRate(s: GameState, id: string, monday: string): number | nul
   if (days.length < MIN_WEEK_DAYS) return null
   const plan = planOf(s, id)
   const marks = days.map((d) => markOf(s, id, d))
-  if (plan.when.kind === 'week') {
-    const free = days.length - marks.filter((m) => m === 'skip').length
-    const target = Math.min(free, Math.max(1, Math.round((plan.when.times * days.length) / 7)))
-    return target > 0 ? Math.min(1, marks.filter((m) => m === 'done').length / target) : null
-  }
   const due = days.filter((_, i) => marks[i] !== 'skip' && marks[i] !== 'off')
   return due.length ? due.reduce((n, d) => n + Math.min(1, timesDone(s, id, d) / plan.times), 0) / due.length : null
 }
 
 /** The days it always happens, when the misses are always on the others. */
 function goodDays(s: GameState, id: string, mondays: string[]): number[] | null {
-  if (planOf(s, id).when.kind === 'week') return null
   const never: number[] = []
   const always: number[] = []
   const mixed: number[] = []
@@ -91,30 +85,47 @@ function goodDays(s: GameState, id: string, mondays: string[]): number[] | null 
 }
 
 const half = (n: number) => Math.max(1, Math.ceil(n / 2))
+/** Days well spread, for when the past doesn't say which are the good ones. */
+const SPREAD = [1, 3, 5, 2, 4, 6, 0]
+
+/** The rung under or over a size. */
+function rung(goal: Goal, dir: 1 | -1): Goal | null {
+  const { rungs } = UNITS[goal.unit]
+  const n = dir > 0 ? rungs.find((x) => x > goal.n) : rungs.findLast((x) => x < goal.n)
+  return n ? { ...goal, n } : null
+}
+
+/** `n` of its days: the ones it was done most in the last two weeks. */
+function bestDays(s: GameState, id: string, days: number[], n: number) {
+  const monday = mondayOf(todayKey(s))
+  const done = (wd: number) => [-14, -7].filter((w) => finished(s, id, addDays(monday, w + EVERY_DAY.indexOf(wd)))).length
+  return sortDays(SPREAD.filter((d) => days.includes(d)).sort((a, b) => done(b) - done(a)).slice(0, n))
+}
 
 function easier(s: GameState, id: string): HabitPlan | null {
   const plan = planOf(s, id)
   if (plan.times > 1) return { ...plan, times: half(plan.times) }
-  const ladder = LADDERS[id]
-  const step = ladder ? ladder.steps.indexOf(plan.amount ?? ladder.start ?? -1) : -1
-  if (step > 0) return { ...plan, amount: ladder.steps[step - 1] }
-  const week = plan.when.kind === 'daily' ? 7 : plan.when.kind === 'days' ? plan.when.days.length : plan.when.times
-  if (week <= 1) return null
-  return { ...plan, when: { kind: 'week', times: week === 7 ? 3 : half(week) } }
+  const goal = plan.goal && rung(plan.goal, -1)
+  if (goal) return { ...plan, goal }
+  if (plan.days.length <= 1) return null
+  return { ...plan, days: bestDays(s, id, plan.days, isDaily(plan) ? 3 : half(plan.days.length)) }
 }
 
 function harder(s: GameState, id: string): HabitPlan | null {
   const plan = planOf(s, id)
-  const ladder = LADDERS[id]
-  const amount = plan.amount ?? ladder?.start
-  if (ladder && amount) {
-    const next = ladder.steps.find((n) => n > amount)
-    if (next) return { ...plan, amount: next }
+  if (plan.goal) {
+    const goal = rung(plan.goal, 1)
+    if (goal) return { ...plan, goal }
   }
   if (plan.times > 1) return plan.times < TIMES_TOP ? { ...plan, times: plan.times + 1 } : null
-  if (plan.when.kind === 'week') return plan.when.times < 6 ? { ...plan, when: { kind: 'week', times: plan.when.times + 1 } } : null
+  // a day more, unless he and you already chose which ones it goes well on
+  if (!isDaily(plan)) {
+    const chosen = s.review.log.some((a) => a.yes && a.id === id && a.kind === 'dias')
+    const more = SPREAD.find((d) => !plan.days.includes(d))
+    return !chosen && more != null && plan.days.length < 6 ? { ...plan, days: sortDays([...plan.days, more]) } : null
+  }
   // no size yet: give it one
-  return ladder && !amount ? { ...plan, amount: ladder.steps[1] } : null
+  return !plan.goal && FIRST_SIZE[id] ? { ...plan, goal: FIRST_SIZE[id] } : null
 }
 
 /**
@@ -145,7 +156,7 @@ export function proposalFor(s: GameState): Proposal | null {
       continue
     }
     const days = goodDays(s, id, mondays)
-    if (days && !refused(id, 'dias')) return { kind: 'dias', id, plan: { ...planOf(s, id), when: { kind: 'days', days } } }
+    if (days && !refused(id, 'dias')) return { kind: 'dias', id, plan: { ...planOf(s, id), days: sortDays(days) } }
     const plan = low ? easier(s, id) : null
     if (plan && !refused(id, 'aflojar')) return { kind: 'aflojar', id, plan }
   }
@@ -168,7 +179,7 @@ export function demoReview(s: GameState, kind: DemoKind): GameState {
     leer: kind === 'subir' ? 'xxxzxxxxxxxx.x' : 'xx.xx..xx.xx.x',
     agua: 'xxx.x.x.xxxx.x',
     dormir: kind === 'dias' ? 'xxxx...xxxx...' : 'x.xxx.xxx.xx.x',
-    ejercicio: kind === 'aflojar' ? '.x......x.....' : 'x..x...x.x....',
+    ejercicio: kind === 'aflojar' ? '.x............' : '.x.x....x.x...',
   }
   const habits = Object.keys(past)
   const start = addDays(mondayOf(todayKey(s)), -14)
@@ -180,7 +191,6 @@ export function demoReview(s: GameState, kind: DemoKind): GameState {
       if (c === 'x') (completions[day] ??= []).push(...Array<string>(id === 'agua' ? 4 : 1).fill(id))
       if (c === 'z') (skips[day] ??= []).push(id)
     })
-  const daily = { kind: 'daily' as const }
   return {
     ...s,
     habits,
@@ -188,9 +198,9 @@ export function demoReview(s: GameState, kind: DemoKind): GameState {
     skips,
     planSince: Object.fromEntries(habits.map((id) => [id, start])),
     habitPlans: {
-      leer: { times: 1, when: daily, moment: 'any', amount: 10 },
-      agua: { times: 4, when: daily, moment: 'any' },
-      ejercicio: { times: 1, when: { kind: 'week', times: kind === 'aflojar' ? 3 : 2 }, moment: 'any', amount: kind === 'aflojar' ? undefined : 20 },
+      leer: { times: 1, days: EVERY_DAY, goal: { n: 10, unit: 'pag' } },
+      agua: { times: 4, days: EVERY_DAY },
+      ejercicio: { times: 1, days: kind === 'aflojar' ? [1, 2, 4, 5] : [2, 4], goal: { n: kind === 'aflojar' ? 20 : 30, unit: 'min' } },
     },
     review: { week: null, log: [] },
   }

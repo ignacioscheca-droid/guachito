@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { AboutYou } from './aboutYou'
 import { now } from './clock'
-import { FIRST_HABIT_GIFT, HABITS, LADDERS, STARTER_GOALS, type HabitDef } from './content'
+import { FIRST_HABIT_GIFT, HABITS, PROPOSED, SIZE_IN_NAME, STARTER_GOALS, type HabitDef } from './content'
 import { renew, toCobrar, dailyView, lineView, type Encargos } from './encargos'
 import { dayKey, daysTogether, streak } from './friendship'
 import {
@@ -15,6 +15,7 @@ import {
   TRIP_JOB,
   WORK_MS,
 } from './journey'
+import { DEFAULT_PLAN, fromOld, isOld, MAX_TIMES, samePlan, tidy, type HabitPlan } from './plans'
 import { friendDays, LEGACY_ROOM, priceOf, ROOM_SLOTS, roomOption, type RoomOption } from './room'
 import { CLOTHES, clothesById, type Slot } from './shop'
 
@@ -60,7 +61,7 @@ export type GameState = {
   mates: string[]
   /** Completed habit ids per local day (YYYY-MM-DD); a habit done several times a day is in it once per time. */
   completions: Record<string, string[]>
-  /** How each habit is done: times a day, which days, the moment (no entry: once, every day, whenever). */
+  /** How each habit is done (plans.ts): days, how much, hours, warning (no entry: once, every day, whenever). */
   habitPlans: Record<string, HabitPlan>
   /** The day each habit of the list began as it is now (added, or its plan changed): the weekly review only judges from there. */
   planSince: Record<string, string>
@@ -107,25 +108,13 @@ export type GameState = {
   workSkipMs: number
 }
 
-/** Times a day, days of the week (0 = Sunday) or times a week, and the moment of the day. */
-export type HabitPlan = {
-  times: number
-  when: { kind: 'daily' } | { kind: 'days'; days: number[] } | { kind: 'week'; times: number }
-  moment: Moment
-  /** Its size, for habits with a ladder (LADDERS): 15 of «Leer 15 páginas». */
-  amount?: number
-}
 export type ReviewKind = 'aflojar' | 'dias' | 'subir' | 'cambiar' | 'pausar'
 export type ReviewAnswer = { day: string; id: string; kind: ReviewKind; yes: boolean }
-export type Moment = 'morning' | 'any' | 'night'
-export const MAX_TIMES = 10
-export const DEFAULT_PLAN: HabitPlan = { times: 1, when: { kind: 'daily' }, moment: 'any' }
-/** Where picking one of these in the onboarding starts from; the person changes it right there. */
-const FIRST_PLANS: Record<string, HabitPlan> = {
-  agua: { ...DEFAULT_PLAN, times: 4 },
-  ejercicio: { ...DEFAULT_PLAN, when: { kind: 'week', times: 3 } },
-}
-export const firstPlan = (id: string) => FIRST_PLANS[id] ?? DEFAULT_PLAN
+export { DEFAULT_PLAN, MAX_TIMES, type HabitPlan, type Moment } from './plans'
+const proposed = Object.fromEntries(Object.entries(PROPOSED).map(([id, p]) => [id, tidy({ ...DEFAULT_PLAN, ...p })]))
+/** The plan a habit is proposed with; the person changes it in its sheet. */
+export const firstPlan = (id: string): HabitPlan => proposed[id] ?? DEFAULT_PLAN
+const sized = Object.fromEntries(Object.entries(SIZE_IN_NAME).map(([id, goal]) => [id, tidy({ ...DEFAULT_PLAN, goal })]))
 
 /**
  * What the morning found: missed days a termo covered, or a streak gone cold that today's
@@ -187,7 +176,7 @@ const initial = (): GameState => ({
 function parse(raw: string): GameState {
   const data = JSON.parse(raw)
   if (typeof data !== 'object' || data == null || data.version !== 2) throw new Error('not a Gauchito save')
-  return withSince(migrateRoom({ ...initial(), ...data, planSince: data.planSince ?? sinceFromHistory(data) }))
+  return withSince(migratePlans(migrateRoom({ ...initial(), ...data, planSince: data.planSince ?? sinceFromHistory(data) })))
 }
 
 /** A save from before `planSince`: each habit began the first day it was done. */
@@ -195,6 +184,23 @@ function sinceFromHistory(data: Partial<GameState>) {
   const since: Record<string, string> = {}
   for (const day of Object.keys(data.completions ?? {}).sort()) for (const id of data.completions![day]) since[id] ??= day
   return since
+}
+
+/**
+ * Plans from before 2026-12-27 («N veces por semana», a moment instead of an hour, the size in
+ * the name). A habit that was N times a week starts over today for the weekly review: its past
+ * weeks were never tied to days.
+ */
+function migratePlans(s: GameState): GameState {
+  const planSince = { ...s.planSince }
+  const habitPlans = Object.fromEntries(
+    Object.entries(s.habitPlans).map(([id, p]) => {
+      if (!isOld(p)) return [id, tidy(p)]
+      if ((p as { when?: { kind: string } }).when?.kind === 'week' && planSince[id]) planSince[id] = todayKey(s)
+      return [id, fromOld(id, p as object, sized[id] ?? DEFAULT_PLAN)]
+    }),
+  )
+  return { ...s, habitPlans, planSince }
 }
 
 /** Keeps `planSince` in step with the list: a new habit begins today, one taken off is forgotten. */
@@ -265,9 +271,8 @@ export function subscribe(l: () => void) {
 
 export function findHabit(s: GameState, id: string): HabitDef {
   const h = catalogHabit(s, id)
-  // its size, once the plan has one: «Leer» → «Leer 15 páginas»
-  const amount = s.habitPlans[id]?.amount
-  return amount && LADDERS[id] ? { ...h, name: LADDERS[id].name(amount) } : h
+  const name = s.habitPlans[id]?.name
+  return name ? { ...h, name } : h
 }
 function catalogHabit(s: GameState, id: string): HabitDef {
   return (
@@ -343,7 +348,7 @@ export function todayKey(s: GameState = state) {
 /** Every tick of the day, a habit done three times being in it three times. */
 export const doneToday = (s: GameState) => s.completions[todayKey(s)] ?? []
 
-export const planOf = (s: GameState, id: string): HabitPlan => s.habitPlans[id] ?? DEFAULT_PLAN
+export const planOf = (s: GameState, id: string): HabitPlan => s.habitPlans[id] ?? sized[id] ?? DEFAULT_PLAN
 /** Times a habit was done on a day. */
 export const timesDone = (s: GameState, id: string, day = todayKey(s)) => (s.completions[day] ?? []).filter((h) => h === id).length
 /** Done all its times that day. */
@@ -352,22 +357,8 @@ export const finished = (s: GameState, id: string, day = todayKey(s)) => timesDo
 export const finishedOn = (s: GameState, day: string) => [...new Set(s.completions[day] ?? [])].filter((id) => finished(s, id, day))
 
 export const weekday = (day: string) => new Date(`${day}T12:00:00`).getDay()
-/** Days of the week `day` is in, Monday first, up to the day before it. */
-function weekBefore(day: string) {
-  const back = (weekday(day) + 6) % 7
-  return Array.from({ length: back }, (_, i) => addDays(day, i - back))
-}
-
-/** Its day: every day, one of its days, or (so many times a week) until the week's are done. */
-export function dueOn(s: GameState, id: string, day: string) {
-  const { when } = planOf(s, id)
-  if (when.kind === 'days') return when.days.includes(weekday(day))
-  if (when.kind === 'week') return weekBefore(day).filter((d) => finished(s, id, d)).length < when.times
-  return true
-}
-
-/** Times a week-habit was done this week (today included), for "2 de 3 esta semana". */
-export const weekCount = (s: GameState, id: string) => [...weekBefore(todayKey(s)), todayKey(s)].filter((d) => finished(s, id, d)).length
+/** It is one of its days. */
+export const dueOn = (s: GameState, id: string, day: string) => planOf(s, id).days.includes(weekday(day))
 
 /** Today's habits: the everyday ones due today and the ones added for today only (set-aside ones too). */
 export const habitsToday = (s: GameState) => {
@@ -455,9 +446,13 @@ export const PAUCHO_TAB_DAYS = 3
 
 // ---- actions ----------------------------------------------------------
 
+/** For a habit of your own; the count keeps two made in the same millisecond apart. */
+let made = 0
+export const newHabitId = () => `c${now().toString(36)}${(made++).toString(36)}`
+
 export const actions = {
-  finishOnboarding(o: { name: string; playerName: string; habits: string[]; aboutYou: AboutYou; streakGoal: number; habitPlans?: Record<string, HabitPlan> }) {
-    set({ ...state, ...o, onboarded: true, name: o.name.trim() || 'Paucho', playerName: o.playerName.trim(), mates: [todayKey()] })
+  finishOnboarding(o: { name: string; playerName: string; habits: string[]; aboutYou: AboutYou; streakGoal: number; habitPlans?: Record<string, HabitPlan>; /** Habits of your own in the plan. */ customHabits?: HabitDef[] }) {
+    set({ ...state, ...o, customHabits: [...state.customHabits, ...(o.customHabits ?? [])], onboarded: true, name: o.name.trim() || 'Paucho', playerName: o.playerName.trim(), mates: [todayKey()] })
     // the first habit is a gift: already done on day 1, so the bar starts with its energy
     if (o.habits.includes(FIRST_HABIT_GIFT)) actions.completeHabit(FIRST_HABIT_GIFT)
   },
@@ -584,36 +579,35 @@ export const actions = {
     if (!state.mates.includes(day)) set({ ...state, mates: [...state.mates, day] })
   },
 
-  /** Creates a habit of the player's own and returns its id. */
-  addCustomHabit(name: string, emoji: string): string {
-    const id = `c${now().toString(36)}`
-    set({ ...state, customHabits: [...state.customHabits, { id, name: name.trim(), emoji }] })
-    return id
-  },
-
-  /** A new habit of your own: for today only, or (`everyDay`) added to the daily ones. */
-  addHabit(name: string, emoji: string, everyDay: boolean) {
-    const id = `c${now().toString(36)}`
+  /**
+   * A new habit of your own: for today only (`plan` null or just its size), or, with its
+   * `plan`, in the list.
+   */
+  addHabit(name: string, emoji: string, plan: HabitPlan | null, goal?: HabitPlan['goal']) {
+    const id = newHabitId()
     const day = todayKey()
     const customHabits = [...state.customHabits, { id, name: name.trim(), emoji }]
     const s = addLog(state, 'habit')
-    if (everyDay) set({ ...s, customHabits, habits: [...s.habits, id] })
-    else set({ ...s, customHabits, extras: { ...s.extras, [day]: [...(s.extras[day] ?? []), id] } })
+    const own = plan ? tidy(plan) : goal ? tidy({ ...DEFAULT_PLAN, goal }) : null
+    const habitPlans = own ? { ...s.habitPlans, [id]: own } : s.habitPlans
+    if (plan) set({ ...s, customHabits, habitPlans, habits: [...s.habits, id] })
+    else set({ ...s, customHabits, habitPlans, extras: { ...s.extras, [day]: [...(s.extras[day] ?? []), id] } })
     return id
   },
 
+  /** The list as picked from the catalog; what's new comes with its proposed plan. */
   setHabits(habits: string[]) {
-    set({ ...state, habits })
+    const fresh = habits.filter((id) => !state.habits.includes(id) && !state.habitPlans[id] && proposed[id])
+    set({ ...state, habits, habitPlans: { ...state.habitPlans, ...Object.fromEntries(fresh.map((id) => [id, proposed[id]])) } })
   },
 
-  /** How a habit is done: times a day, its days, its moment. */
+  /** How a habit is done (its sheet). */
   setPlan(id: string, plan: HabitPlan) {
-    const times = Math.max(1, Math.min(MAX_TIMES, plan.times))
-    const old = planOf(state, id)
-    // (its moment only groups Home's cards: the plan is the same)
-    const same = old.times === times && old.amount === plan.amount && JSON.stringify(old.when) === JSON.stringify(plan.when)
+    const next = tidy(plan)
+    // (its name, hour and warning don't make it another plan)
+    const same = samePlan(planOf(state, id), next)
     const planSince = same || !state.habits.includes(id) ? state.planSince : { ...state.planSince, [id]: todayKey() }
-    set({ ...addLog(state, 'plan'), habitPlans: { ...state.habitPlans, [id]: { ...plan, times } }, planSince })
+    set({ ...addLog(state, 'plan'), habitPlans: { ...state.habitPlans, [id]: next }, planSince })
   },
 
   /** The weekly review was shown (or left for later): the next one comes with the next week. */
@@ -626,14 +620,15 @@ export const actions = {
     set({ ...state, review: { ...state.review, log: [...state.review.log, { ...answer, day: todayKey() }].slice(-60) } })
   },
 
-  /** One habit in another's place in the list, as often and at its moment. */
+  /** One habit in another's place in the list, on its days (unless the new one has its own) and at its hour. */
   swapHabit(id: string, other: string) {
     if (!state.habits.includes(id) || state.habits.includes(other)) return
     const { [id]: old, ...habitPlans } = state.habitPlans
+    const first = firstPlan(other)
     set({
       ...addLog(state, 'plan'),
       habits: state.habits.map((h) => (h === id ? other : h)),
-      habitPlans: { ...habitPlans, [other]: { ...firstPlan(other), when: old?.when ?? DEFAULT_PLAN.when, moment: old?.moment ?? 'any' } },
+      habitPlans: { ...habitPlans, [other]: tidy({ ...first, days: PROPOSED[other]?.days ?? old?.days ?? first.days, hours: old?.hours, remind: old?.remind }) },
     })
   },
 

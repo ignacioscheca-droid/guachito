@@ -1,11 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { daysLine, planLine } from '../components/HabitPlanFields'
 import { PlanSheet } from '../components/HabitSheets'
 import { Libreta, type Reaction } from '../components/Libreta'
 import { PauchoTalk } from '../components/PauchoTalk'
 import { Button, HabitIcon } from '../components/ui'
-import { LADDERS, type HabitDef } from '../game/content'
 import type { Situacion } from '../game/lines'
+import { amountText, daysText, goalText, planLine, sortDays } from '../game/plans'
 import { haptic, sfx } from '../game/sound'
 import { actions, addDays, findHabit, getState, planOf, todayKey, type GameState, type HabitPlan } from '../game/store'
 import { mondayOf, proposalFor, weekReview, type Mark, type Proposal, type ReviewRow } from '../game/review'
@@ -52,14 +51,9 @@ function Marks({ marks }: { marks: Mark[] }) {
 }
 
 /** What changes, in two words: the size, the times or the days. */
-function changeLabel(plan: HabitPlan, other: HabitPlan, h: HabitDef) {
-  const ladder = LADDERS[h.id]
-  const amount = plan.amount ?? ladder?.start
-  if (amount !== (other.amount ?? ladder?.start)) return amount ? `${amount} ${ladder.unit[1]}` : 'Sin contar'
-  if (plan.times !== other.times) return `${plan.times} ${(h.unit ?? ['vez', 'veces'])[plan.times === 1 ? 0 : 1]} por día`
-  if (plan.when.kind === 'daily') return 'Todos los días'
-  if (plan.when.kind === 'days') return daysLine(plan.when.days)
-  return `${plan.when.times} ${plan.when.times === 1 ? 'vez' : 'veces'} por semana`
+function changeLabel(plan: HabitPlan, other: HabitPlan) {
+  if (sortDays(plan.days).join() !== sortDays(other.days).join()) return daysText(plan.days)
+  return amountText(plan) || (other.goal ? 'Sin contar' : 'Una vez por día')
 }
 
 /** A page of his libreta: Paucho on top saying the line, what it's about below, the buttons at the foot. */
@@ -88,9 +82,8 @@ function Page({ line, mood, full, children, actions: foot }: { line: string; /**
 
 /** «60 páginas»: what a habit with a size added up to in the week. */
 function totalOf(s: GameState, row: ReviewRow | undefined) {
-  const ladder = row && LADDERS[row.id]
-  const amount = row && (planOf(s, row.id).amount ?? ladder?.start)
-  return ladder && amount && row.done >= 3 ? `${amount * row.done} ${ladder.unit[1]}` : ''
+  const goal = row && planOf(s, row.id).goal
+  return goal && row.done >= 3 ? goalText(goal, goal.n * row.done) : ''
 }
 
 /**
@@ -222,7 +215,6 @@ export function Review({ demo, onDone }: { demo?: GameState; onDone: (refused: b
 
   if (step === 'proposal' && proposal && h) {
     const plan = planOf(s, h.id)
-    const weekly = plan.when.kind === 'week' ? plan.when.times : 0
     const monday = mondayOf(todayKey(s))
     const past = [-14, -7].map((n) => {
       const start = addDays(monday, n)
@@ -231,8 +223,8 @@ export function Review({ demo, onDone }: { demo?: GameState; onDone: (refused: b
     })
     // two weeks of nothing: his line says it, no row of holes
     const tried = past.some(({ row }) => row.marks.some((m) => m !== 'miss' && m !== 'off'))
-    const from = proposal.other ? h.name : proposal.plan ? changeLabel(plan, proposal.plan, h) : 'En tu lista'
-    const to = proposal.other ? findHabit(s, proposal.other).name : proposal.plan ? changeLabel(proposal.plan, plan, h) : 'Descansa'
+    const from = proposal.other ? h.name : proposal.plan ? changeLabel(plan, proposal.plan) : 'En tu lista'
+    const to = proposal.other ? findHabit(s, proposal.other).name : proposal.plan ? changeLabel(proposal.plan, plan) : 'Descansa'
     return (
       <>
         <Page
@@ -266,7 +258,7 @@ export function Review({ demo, onDone }: { demo?: GameState; onDone: (refused: b
               </span>
               <h2>{h.name}</h2>
             </div>
-            {!weekly && tried && (
+            {tried && (
               <div className="review__past" aria-hidden>
                 <span />
                 <Letters />
@@ -275,7 +267,7 @@ export function Review({ demo, onDone }: { demo?: GameState; onDone: (refused: b
             {tried && past.map(({ label, row }) => (
               <div className="review__past" key={label}>
                 <span>{label}</span>
-                <Marks marks={weekly ? Array.from({ length: weekly }, (_, i) => (i < row.done ? 'done' : 'miss')) : row.marks} />
+                <Marks marks={row.marks} />
               </div>
             ))}
             <div className="review__change">
@@ -324,7 +316,7 @@ export function Review({ demo, onDone }: { demo?: GameState; onDone: (refused: b
               </span>
               <span className="review__text">
                 <b>{habit.name}</b>
-                <small>{planLine(planOf(now, id), habit)}</small>
+                <small>{planLine(planOf(now, id))}</small>
               </span>
               {id === changed && <em>{s.habits.includes(id) ? 'Cambió' : 'Nuevo'}</em>}
             </div>

@@ -1,8 +1,9 @@
 // The daily notifications are composed on the phone, by the service worker (public/sw.js),
 // from what you have done today. The SW can't read localStorage, so the app keeps a
 // small copy of the relevant state in IndexedDB. Nothing leaves the phone.
+import { amountText } from './plans'
 import { ENERGY_PER_HABIT, jobInfo, WORK_MS } from './journey'
-import { findHabit, finishedOn, getState, goalOf, habitsToday, nextJob, skippedToday, subscribe, type GameState } from './store'
+import { findHabit, finishedOn, getState, goalOf, habitsToday, nextJob, planOf, skippedToday, subscribe, type GameState } from './store'
 
 /** Emoji for catalog habits, which use artist icons in the app. */
 const CATALOG_EMOJI: Record<string, string> = {
@@ -33,6 +34,15 @@ export type ReminderSnapshot = {
   resting: boolean
   /** Habits still needed today for the day's job (0 once the bar is full). */
   toGo: number
+  /** Every habit of the list, for the ones with a warning (the server only knows their ids). */
+  all: { id: string; name: string; emoji: string; amount: string }[]
+  /** Set aside per day («Hoy no puedo»), the last days. */
+  skips: Record<string, string[]>
+}
+
+const named = (s: GameState, id: string) => {
+  const h = findHabit(s, id)
+  return { id, name: h.name, emoji: h.emoji ?? CATALOG_EMOJI[id] ?? '⭐' }
 }
 
 function build(s: GameState): ReminderSnapshot {
@@ -42,15 +52,14 @@ function build(s: GameState): ReminderSnapshot {
     v: 3,
     name: s.name,
     playerName: s.playerName,
-    habits: habitsToday(s).filter((id) => !skippedToday(s).includes(id)).map((id) => {
-      const h = findHabit(s, id)
-      return { id, name: h.name, emoji: h.emoji ?? CATALOG_EMOJI[id] ?? '⭐' }
-    }),
+    habits: habitsToday(s).filter((id) => !skippedToday(s).includes(id)).map((id) => named(s, id)),
     // a habit counts as done once all its times are
     completions: Object.fromEntries(days.map((d) => [d, finishedOn(s, d)])),
     work: { status: s.work.status, doneAt: s.work.startedAt != null ? s.work.startedAt + WORK_MS : null, job: job ? jobInfo(job).the : null, trip: job?.kind === 'trip' },
     resting: false,
     toGo: s.work.status === 'charging' ? Math.ceil((goalOf(s) - s.energy) / ENERGY_PER_HABIT) : 0,
+    all: s.habits.map((id) => ({ ...named(s, id), amount: amountText(planOf(s, id)) })),
+    skips: Object.fromEntries(Object.entries(s.skips).sort().slice(-3)),
   }
 }
 

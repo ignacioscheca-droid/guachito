@@ -1,66 +1,54 @@
 import { useState } from 'react'
+import { planLine, type Moment } from '../game/plans'
 import { sfx } from '../game/sound'
-import { actions, findHabit, finished, habitsToday, planOf, skippedToday, timesDone, useGame, type HabitPlan, type Moment } from '../game/store'
-import { AmountField, HabitPlanFields, planLine } from './HabitPlanFields'
+import { actions, findHabit, finished, habitsToday, planOf, skippedToday, timesDone, useGame } from '../game/store'
+import { Ficha } from './Ficha'
 import { HabitPicker } from './HabitPicker'
-import { Button, HabitIcon, Segmented, Sheet } from './ui'
+import { Button, HabitIcon, Sheet } from './ui'
 
+/** Home's groups, by the habit's hour (momentAt in plans.ts). */
 export const MOMENTS: [Moment, string][] = [
-  ['morning', 'Al arrancar'],
+  ['morning', 'A la mañana'],
   ['any', 'Cuando sea'],
+  ['afternoon', 'A la tarde'],
   ['night', 'A la noche'],
 ]
 
-
-/**
- * One habit's sheet: how many times a day, which days, and its moment (the groups on Home).
- * From here too: «Hoy no puedo», and taking it off the list.
- */
+/** One of your habits, in its ficha. From here too: «Hoy no puedo», and taking it off the list. */
 export function PlanSheet({ id, onClose, onSkip }: { id: string; onClose: () => void; onSkip?: () => void }) {
   const s = useGame((g) => g)
-  const h = findHabit(s, id)
-  const [plan, setPlan] = useState<HabitPlan>(planOf(s, id))
   const canSkip = onSkip && habitsToday(s).includes(id) && !finished(s, id) && !skippedToday(s).includes(id)
   return (
-    <Sheet title={h.name} onClose={onClose}>
-      <div className="habitplan">
-        <AmountField plan={plan} habit={h} onChange={setPlan} />
-        <HabitPlanFields plan={plan} habit={h} onChange={setPlan} />
-        <p className="habitplan__label">¿En qué momento?</p>
-        <Segmented value={plan.moment} options={MOMENTS} onChange={(moment) => setPlan({ ...plan, moment })} />
+    <Ficha
+      habit={findHabit(s, id)}
+      plan={planOf(s, id)}
+      onClose={onClose}
+      onSave={(plan) => {
+        actions.setPlan(id, plan)
+        onClose()
+      }}
+    >
+      {canSkip && (
         <Button
-          variant="gold"
+          variant="light"
           onClick={() => {
-            actions.setPlan(id, plan)
-            sfx('place')
+            onSkip()
             onClose()
           }}
         >
-          Guardar
+          💤 Hoy no puedo
         </Button>
-        {canSkip && (
-          <Button
-            variant="light"
-            onClick={() => {
-              onSkip()
-              onClose()
-            }}
-          >
-            💤 Hoy no puedo
-          </Button>
-        )}
-        <button
-          className="habitplan__remove"
-          onClick={() => {
-            if (!confirm(`¿Sacar «${h.name}» de tus hábitos?`)) return
-            actions.removeHabit(id)
-            onClose()
-          }}
-        >
-          Sacar este hábito
-        </button>
-      </div>
-    </Sheet>
+      )}
+      <button
+        className="textbtn textbtn--soft"
+        onClick={() => {
+          actions.removeHabit(id)
+          onClose()
+        }}
+      >
+        Sacar este hábito
+      </button>
+    </Ficha>
   )
 }
 
@@ -91,7 +79,7 @@ export function HabitsSheet({ onClose, onSkip }: { onClose: () => void; onSkip: 
     )
   return (
     <Sheet title="Tus hábitos" onClose={onClose}>
-      <p className="bsheet__lead">Tocá uno para elegir cuántas veces, qué días y en qué momento.</p>
+      <p className="bsheet__lead">Tocá uno para elegir qué días, cuánto y a qué hora.</p>
       <div className="bsheet__scroll">
         {s.habits.map((id) => {
           const h = findHabit(s, id)
@@ -102,7 +90,7 @@ export function HabitsSheet({ onClose, onSkip }: { onClose: () => void; onSkip: 
               </span>
               <span className="hrowlist__text">
                 <b>{h.name}</b>
-                <small>{planLine(planOf(s, id), h)}</small>
+                <small>{planLine(planOf(s, id))}</small>
               </span>
               <span className="hrowlist__go" aria-hidden>
                 ›

@@ -26,6 +26,7 @@ import {
   type GameState,
 } from './store'
 import { setClock } from './clock'
+import { DEFAULT_PLAN, EVERY_DAY } from './plans'
 import { addDays, DAY0, newGame, timeOf } from '../test/helpers'
 
 // ---- tunable constants --------------------------------------------------
@@ -344,13 +345,15 @@ function play(profile: Profile, seed: number, days = DAYS): Run {
     }
     else if (r < 0.3) {
       const id = g.habits[between(rng, 0, g.habits.length - 1)]
-      const kind = between(rng, 0, 2)
+      const hours = [between(rng, 0, 23), between(rng, 0, 23)].map((h) => `${String(h).padStart(2, '0')}:30`)
       actions.setPlan(id, {
         times: between(rng, 0, 12),
-        moment: 'any',
-        when: kind === 0 ? { kind: 'daily' } : kind === 1 ? { kind: 'days', days: [0, 1, 2, 3, 4, 5, 6].filter(() => chance(rng, 0.6)) } : { kind: 'week', times: between(rng, 1, 5) },
+        days: chance(rng, 0.4) ? EVERY_DAY : EVERY_DAY.filter(() => chance(rng, 0.6)),
+        goal: chance(rng, 0.3) ? { n: between(rng, 0, 40), unit: 'min' } : undefined,
+        hours: chance(rng, 0.5) ? hours : undefined,
+        remind: 0,
       })
-    } else if (r < 0.4) actions.addHabit('Extra', '⭐', chance(rng, 0.3))
+    } else if (r < 0.4) actions.addHabit('Extra', '⭐', chance(rng, 0.3) ? DEFAULT_PLAN : null)
     else if (r < 0.5 && g.habits.length > 3) actions.removeHabit(g.habits[between(rng, 1, g.habits.length - 1)])
     else if (r < 0.6) undoOne()
     check('chaos')

@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { HabitPicker } from '../components/HabitPicker'
 import { BLINKS, Medio, MEDIO } from '../components/Medio'
 import { Button } from '../components/ui'
-import { buildPlan, calmPicks, CALM_NOTE, type AboutYou } from '../game/aboutYou'
-import { art, HABITS_TO_PICK, PLAN_SIZE } from '../game/content'
-import { actions, type HabitPlan } from '../game/store'
+import { areasOf, buildPlan, type AboutYou, type PlanItem } from '../game/aboutYou'
+import { art, type HabitDef } from '../game/content'
+import { actions } from '../game/store'
 import { StreakDay } from './DayOne'
-import { Generating, StarterPlan, StreakGoal } from './PlanScreens'
+import { Generating, StreakGoal } from './PlanScreens'
+import { StarterPlan } from './StarterPlan'
 import { Questionnaire } from './Questionnaire'
 
 // First open, after the video (Intro.tsx): Gauchito te charla in front of the old family home (see CLAUDE.md).
 // The only mate is the streak's: you cebás it ('mate'), and that is day 1 of the streak.
-type TalkStep = 'name' | 'purpose' | 'player' | 'about' | 'habits'
+type TalkStep = 'name' | 'purpose' | 'player' | 'about'
 type Step = TalkStep | 'mate' | 'quiz' | 'generating' | 'plan' | 'goal'
 
 const PURPOSE = 'Soy tu compañero para mejorar tus hábitos. ¿Nos ponemos a trabajar?'
@@ -74,11 +74,10 @@ export function Onboarding({ onPreviewDone, afterIntro }: { onPreviewDone?: () =
   const [fromIntro] = useState(afterIntro)
   const [companion, setCompanion] = useState(DEFAULT_NAME)
   const [player, setPlayer] = useState('')
-  const [habits, setHabits] = useState<string[]>([])
-  // how many times and which days, for each habit picked
-  const [habitPlans, setHabitPlans] = useState<Record<string, HabitPlan>>({})
   const [answers, setAnswers] = useState<AboutYou>({})
-  const [plan, setPlan] = useState<string[]>([])
+  // the plan put together from the answers, with what you changed; `from` = those answers
+  const [plan, setPlan] = useState<{ from: string; items: PlanItem[]; own: HabitDef[] }>({ from: '', items: [], own: [] })
+  const [backToQuiz, setBackToQuiz] = useState(false)
 
   useEffect(preload, [])
   // Stable, because Generating times its exit from it: a new function on
@@ -91,25 +90,36 @@ export function Onboarding({ onPreviewDone, afterIntro }: { onPreviewDone?: () =
   }
   if (step === 'quiz') {
     return (
-      <Questionnaire player={player} answers={answers} onChange={setAnswers} onDone={() => setStep('habits')} onBack={() => setStep('about')} />
+      <Questionnaire
+        player={player}
+        answers={answers}
+        atEnd={backToQuiz}
+        onChange={setAnswers}
+        onDone={(a) => {
+          // the same answers again keep the plan as you left it
+          const from = JSON.stringify([a.areas, ...areasOf(a).map((x) => a[x.id])])
+          if (from !== plan.from) setPlan({ from, items: buildPlan(a), own: [] })
+          setStep('generating')
+        }}
+        onBack={() => setStep('about')}
+      />
     )
   }
   const him = companion.trim() || DEFAULT_NAME
   if (step === 'generating') return <Generating companion={him} onDone={toPlan} />
   if (step === 'plan') {
-    const built = buildPlan(habits, answers, PLAN_SIZE)
-    const notes = Object.fromEntries(calmPicks(habits, answers).filter((id) => built.includes(id)).map((id) => [id, CALM_NOTE]))
     return (
       <StarterPlan
         player={player}
-        companion={him}
-        plan={built}
-        notes={notes}
-        habitPlans={habitPlans}
-        onAccept={() => {
-          setPlan(built)
-          setStep('goal')
+        answers={answers}
+        items={plan.items}
+        own={plan.own}
+        onChange={(items, own) => setPlan((p) => ({ ...p, items, own }))}
+        onBack={() => {
+          setBackToQuiz(true)
+          setStep('quiz')
         }}
+        onAccept={() => setStep('goal')}
       />
     )
   }
@@ -118,7 +128,15 @@ export function Onboarding({ onPreviewDone, afterIntro }: { onPreviewDone?: () =
       <StreakGoal
         player={player}
         onCommit={(streakGoal) =>
-          onPreviewDone ? onPreviewDone() : actions.finishOnboarding({ name: companion, playerName: player, habits: plan, aboutYou: answers, streakGoal, habitPlans: Object.fromEntries(Object.entries(habitPlans).filter(([id]) => plan.includes(id))) })
+          onPreviewDone ? onPreviewDone() : actions.finishOnboarding({
+                name: companion,
+                playerName: player,
+                habits: plan.items.map((i) => i.id),
+                aboutYou: answers,
+                streakGoal,
+                habitPlans: Object.fromEntries(plan.items.map((i) => [i.id, i.plan])),
+                customHabits: plan.own,
+              })
         }
       />
     )
@@ -126,7 +144,7 @@ export function Onboarding({ onPreviewDone, afterIntro }: { onPreviewDone?: () =
 
   return (
     <div className={`screen mi mi--${step}${fromIntro && step === 'name' ? ' mi--from-intro' : ''}`}>
-      <Talk step={step} companion={companion} player={player} />
+      <Talk step={step} companion={companion} />
 
       <div className="mi-sheet">
         {step === 'name' && (
@@ -181,23 +199,6 @@ export function Onboarding({ onPreviewDone, afterIntro }: { onPreviewDone?: () =
             </Button>
           </form>
         )}
-
-        {step === 'habits' && (
-          <>
-            <div className="mi-habits">
-              <HabitPicker
-                picked={habits}
-                onChange={setHabits}
-                max={HABITS_TO_PICK}
-                plans={habitPlans}
-                onPlan={(id, plan) => setHabitPlans((all) => ({ ...all, [id]: plan }))}
-              />
-            </div>
-            <Button disabled={habits.length === 0} onClick={() => setStep('generating')}>
-              Armar mi plan
-            </Button>
-          </>
-        )}
       </div>
     </div>
   )
@@ -209,19 +210,15 @@ type Line = { pose: string; text: string; lead?: { pose: string; ms: number } }
 function Talk({
   step,
   companion,
-  player,
 }: {
   step: TalkStep
   companion: string
-  player: string
 }) {
-  const you = player.trim()
   const lines: Record<TalkStep, Line> = {
     name: { pose: 'b1_saluda', text: '¡Hola! Soy el Gauchito' },
     purpose: { pose: 'b2_habla', text: PURPOSE, lead: { pose: 'b4_contento', ms: 900 } },
     player: { pose: 'b3_escucha', text: '¿Cómo te llamás?' },
     about: { pose: 'b2_habla', text: 'Bueno, y ahora contame un poco de vos.' },
-    habits: { pose: 'b2_habla', text: `¡Gracias por contarme, ${you}! Elegí hasta ${HABITS_TO_PICK} hábitos para tu plan.`, lead: { pose: 'b4_contento', ms: 900 } },
   }
   const line = lines[step]
   const leadMs = line.lead?.ms ?? 0

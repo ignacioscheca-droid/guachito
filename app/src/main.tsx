@@ -9,6 +9,7 @@ import App from './App.tsx'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { installErrorLog } from './game/errorLog'
 import { captureInviteFromUrl, shareIdentityWithServiceWorker } from './game/duo'
+import { startHabitPush } from './game/habitPush'
 import { registerServiceWorker } from './game/push'
 import { startReminderSnapshots } from './game/reminderSnapshot'
 import { installTouchFeedback } from './game/sound'
@@ -19,6 +20,8 @@ import { installTouchFeedback } from './game/sound'
 installErrorLog()
 registerServiceWorker()
 startReminderSnapshots()
+// the warnings of each habit («Avisarme» in its ficha): the server is told when, never what
+startHabitPush()
 // a racha de a dos invite (?m=CODE) waits until the player sees it, even past the onboarding
 captureInviteFromUrl()
 shareIdentityWithServiceWorker()

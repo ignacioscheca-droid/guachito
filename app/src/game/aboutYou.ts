@@ -1,145 +1,207 @@
-// "Contame un poco de vos": the onboarding questionnaire, cut down to what the plan uses.
-// The answers stay on the phone; the personalized plan is built from them.
-import { FIRST_HABIT_GIFT } from './content'
+// "Contame un poco de vos": the onboarding questionnaire. You choose three areas, answer one
+// question about each, and every answer proposes a habit: that is the whole plan (buildPlan).
+// Wellness wording only, nothing about symptoms. The answers stay on the phone.
+// The owner edits this table in the «Editor de Gauchito» (tab «Hábitos por respuesta»); what he
+// changes there is brought here when he asks.
+import { FIRST_HABIT_GIFT, PROPOSED } from './content'
+import { DEFAULT_PLAN, tidy, type HabitPlan } from './plans'
 
-/** Question id -> chosen option ids (one for single choice). */
+/** `areas` → the three chosen, in order; an area's id → its answer's id. (Saves from before keep other questions too.) */
 export type AboutYou = Record<string, string[]>
 
-export type Option = {
+export type Answer = { id: string; emoji: string; label: string; /** The habit it proposes… */ habit: string; /** …when it isn't with its usual plan. */ plan?: Partial<HabitPlan> }
+export type Area = {
   id: string
+  emoji: string
   label: string
-  emoji?: string
-  /** Small second line, e.g. what an acronym means. */
-  hint?: string
-  /** "None of these": picking it clears the rest, and the other way round. */
-  none?: boolean
+  /** The heading of its habits in the plan. */
+  goal: string
+  /** «También son para…», in the sheets that offer others. */
+  short: string
+  question: string
+  answers: Answer[]
+  /** The one that joins the answer's when this is the first area. */
+  extra: string
+  /** More to offer when you swap or add one. */
+  more: string[]
 }
 
-export type Question = {
-  id: string
-  /** Index in SECTIONS. */
-  section: number
-  title: (you: string) => string
-  subtitle?: string
-  /** Several answers, with a "Siguiente" button; otherwise a tap answers and moves on. */
-  multi?: boolean
-  options: Option[]
-  skip?: (answers: AboutYou) => boolean
-}
-
-export const SECTIONS = ['En qué te ayudo', 'Cómo viene tu día']
-
-const you = (name: string) => (name ? `, ${name}` : '')
-
-// Only what the plan uses (buildPlan): four questions, wellness wording, nothing about symptoms.
-export const QUESTIONS: Question[] = [
+export const AREAS_TO_PICK = 3
+export const AREAS: Area[] = [
   {
-    id: 'areas',
-    section: 0,
-    title: (name) => `¿Qué te trae por acá${you(name)}?`,
-    subtitle: 'Elegí todo lo que quieras.',
-    multi: true,
-    options: [
-      { id: 'familia', emoji: '🏡', label: 'Pasar más tiempo en familia' },
-      { id: 'vinculos', emoji: '🤝', label: 'Conectar más con la gente' },
-      { id: 'foco', emoji: '🎯', label: 'Ganar foco y productividad' },
-      { id: 'rutina', emoji: '🌱', label: 'Armar y sostener una rutina' },
-      { id: 'dormir', emoji: '😴', label: 'Dormir mejor' },
-      { id: 'cuerpo', emoji: '💪', label: 'Moverme más y cuidar el cuerpo' },
-      { id: 'calma', emoji: '🍃', label: 'Quiero sentirme más tranquilo/a' },
-      { id: 'confianza', emoji: '🌻', label: 'Quererme y confiar más en mí' },
+    id: 'dormir',
+    emoji: '😴',
+    label: 'Dormir mejor',
+    goal: 'Para dormir mejor',
+    short: 'Dormir',
+    question: '¿Qué te corre la hora de dormir?',
+    answers: [
+      { id: 'celular', emoji: '📱', label: 'Me quedo con el celular', habit: 'mate' },
+      { id: 'hora', emoji: '🕐', label: 'Se me pasa la hora', habit: 'mi-hora' },
+      { id: 'cena', emoji: '🍝', label: 'Ceno tarde', habit: 'cenar' },
+      { id: 'cosas', emoji: '🧺', label: 'Sigo con cosas hasta tarde', habit: 'lo-que-falta' },
     ],
+    extra: 'ultimo-mate',
+    more: ['cargar-lejos'],
   },
   {
-    id: 'sueno',
-    section: 1,
-    title: () => '¿Cuántas horas solés dormir por noche?',
-    options: [
-      { id: 'menos-5', emoji: '😴', label: 'Menos de 5 horas' },
-      { id: '5-7', emoji: '🛏️', label: 'Entre 5 y 7 horas' },
-      { id: '7-9', emoji: '🌙', label: 'Entre 7 y 9 horas' },
-      { id: 'mas-9', emoji: '🌞', label: 'Más de 9 horas' },
+    id: 'cuerpo',
+    emoji: '💪',
+    label: 'Moverme más',
+    goal: 'Para moverte más',
+    short: 'Moverme',
+    question: '¿Cuánto te movés en un día común?',
+    answers: [
+      { id: 'poco', emoji: '🪑', label: 'Poco, casi siempre en la silla', habit: 'ejercicio' },
+      { id: 'algo', emoji: '🚶', label: 'Camino un poco, nada más', habit: 'caminar' },
+      { id: 'bastante', emoji: '🧹', label: 'Bastante, de acá para allá', habit: 'estirarme' },
+      { id: 'mucho', emoji: '🏃', label: 'Mucho, ya entreno', habit: 'ejercicio', plan: { goal: { n: 20, unit: 'min' }, days: [1, 3, 5] } },
     ],
+    extra: 'escalera',
+    more: ['bailar', 'sol'],
   },
   {
-    id: 'actividad',
-    section: 1,
-    title: () => '¿Cuánto te movés durante el día?',
-    options: [
-      { id: 'mucho', emoji: '🏃', label: 'Estoy en movimiento casi todo el día' },
-      { id: 'mezcla', emoji: '🚶', label: 'Combino ratos sin moverme con algo de movimiento' },
-      { id: 'poco', emoji: '🪑', label: 'Poco y quiero moverme más' },
+    id: 'calma',
+    emoji: '🍃',
+    label: 'Andar más tranqui',
+    goal: 'Para andar más tranqui',
+    short: 'Tranqui',
+    question: '¿Qué te ayuda a bajar un cambio?',
+    answers: [
+      { id: 'aire', emoji: '🌳', label: 'Salir a tomar aire', habit: 'aire' },
+      { id: 'silencio', emoji: '🤫', label: 'Un rato de silencio', habit: 'silencio' },
+      { id: 'musica', emoji: '🎶', label: 'La música', habit: 'cancion' },
+      { id: 'mate', emoji: '🧉', label: 'Un mate a solas', habit: 'mate-tranqui' },
     ],
+    extra: 'ducha',
+    more: ['respirar', 'meditar'],
   },
   {
-    id: 'postergar',
-    section: 1,
-    title: () => '¿Qué cosas solés postergar?',
-    subtitle: 'Elegí todas las que te pasen.',
-    multi: true,
-    options: [
-      { id: 'decisiones', emoji: '🛤️', label: 'Decisiones importantes' },
-      { id: 'mensajes', emoji: '💬', label: 'Responder mensajes' },
-      { id: 'turnos', emoji: '📅', label: 'Sacar turnos' },
-      { id: 'ejercicio', emoji: '👟', label: 'Hacer ejercicio' },
-      { id: 'casa', emoji: '🧹', label: 'Las tareas de la casa' },
-      { id: 'nada', emoji: '✨', label: 'Casi nada, ¡soy re puntual!', none: true },
+    id: 'foco',
+    emoji: '🎯',
+    label: 'Ganar foco',
+    goal: 'Para ganar foco',
+    short: 'Foco',
+    question: '¿Qué te cuesta más hoy?',
+    answers: [
+      { id: 'celular', emoji: '📱', label: 'Soltar el celular', habit: 'sin-celular' },
+      { id: 'ordenar', emoji: '🌀', label: 'Ordenar tantas cosas juntas', habit: 'tres-cosas' },
+      { id: 'arrancar', emoji: '🐢', label: 'Arrancar lo que dejo para después', habit: 'pendiente' },
+      { id: 'leer', emoji: '📚', label: 'Hacerme un rato para leer', habit: 'leer' },
     ],
+    extra: 'silenciar-grupo',
+    more: ['foco'],
+  },
+  {
+    id: 'rutina',
+    emoji: '🌱',
+    label: 'Armar una rutina',
+    goal: 'Para armar tu rutina',
+    short: 'Rutina',
+    question: '¿Qué querés ordenar primero?',
+    answers: [
+      { id: 'manana', emoji: '🌅', label: 'La mañana', habit: 'tender-cama' },
+      { id: 'noche', emoji: '🌙', label: 'La noche', habit: 'ropa-manana' },
+      { id: 'comidas', emoji: '🍳', label: 'Las comidas', habit: 'cocinar' },
+      { id: 'casa', emoji: '🏠', label: 'La casa', habit: 'platos' },
+    ],
+    extra: 'fruta',
+    more: ['agua', 'plantas'],
+  },
+  {
+    id: 'familia',
+    emoji: '🏡',
+    label: 'Estar más en familia',
+    goal: 'Para estar con los tuyos',
+    short: 'Familia',
+    question: '¿Qué te gustaría más con los tuyos?',
+    answers: [
+      { id: 'charlar', emoji: '💬', label: 'Charlar sin apuro', habit: 'sobremesa' },
+      { id: 'presente', emoji: '👀', label: 'Estar más presente', habit: 'los-mios' },
+      { id: 'lejos', emoji: '📞', label: 'Hablar más, los tengo lejos', habit: 'llamar-familia' },
+      { id: 'chicos', emoji: '🧸', label: 'Jugar más con los chicos', habit: 'jugar-chicos' },
+    ],
+    extra: 'foto-grupo',
+    more: [],
+  },
+  {
+    id: 'vinculos',
+    emoji: '🤝',
+    label: 'Ver más a mis amigos',
+    goal: 'Para ver más a tus amigos',
+    short: 'Amigos',
+    question: '¿Qué te gustaría hacer más?',
+    answers: [
+      { id: 'persona', emoji: '📅', label: 'Verme en persona', habit: 'juntada' },
+      { id: 'escribir', emoji: '💌', label: 'Escribirles', habit: 'escribirle' },
+      { id: 'contestar', emoji: '💬', label: 'Contestar los mensajes', habit: 'mensaje' },
+      { id: 'nueva', emoji: '👋', label: 'Conocer gente nueva', habit: 'vecino' },
+    ],
+    extra: 'audio',
+    more: [],
+  },
+  {
+    id: 'confianza',
+    emoji: '🌻',
+    label: 'Confiar más en mí',
+    goal: 'Para confiar más en vos',
+    short: 'Confianza',
+    question: '¿Por dónde te gustaría arrancar?',
+    answers: [
+      { id: 'bien', emoji: '🏅', label: 'Ver lo que hago bien', habit: 'algo-bien' },
+      { id: 'tiempo', emoji: '🎸', label: 'Tener tiempo para mí', habit: 'gusto' },
+      { id: 'no', emoji: '🙅', label: 'Decir que no más seguido', habit: 'decir-no' },
+      { id: 'agradecer', emoji: '🙏', label: 'Agradecer más', habit: 'agradecer' },
+    ],
+    extra: 'ponerme-algo',
+    more: ['feliz'],
   },
 ]
+export const areaById = (id: string) => AREAS.find((a) => a.id === id)
 
-/** Finch's starter plan, in its order. */
-const FINCH_PLAN = ['levantarme', 'dientes', 'cara', 'vaso-agua', 'estirarme', 'feliz', 'respirar']
-/** At most this many goals come from the answers, so the plan stays mostly Finch's. */
-const FROM_ANSWERS = 2
-/** A picked habit makes its smaller twin redundant. */
-const COVERS: Record<string, string[]> = {
-  agua: ['vaso-agua'],
-  ejercicio: ['caminar', 'estirarme'],
-  meditar: ['respirar'],
-  mate: ['los-mios'],
-  pantallas: ['los-mios'],
-}
-/** «Quiero sentirme más tranquilo/a» adds two of these, in this order. */
-const CALM = ['respirar', 'mate', 'estirarme']
-export const CALM_NOTE = 'Para sentirte con más calma'
+/** The two everyday ones that close every plan, so there's always something easy to tick. */
+export const SIMPLE = 'simples'
+const SIMPLE_WINS = [FIRST_HABIT_GIFT, 'dientes']
+const MORE_WINS = ['cara', 'agua', 'tender-cama', 'feliz', 'fruta']
+/** The heading for a group of the plan. */
+export const groupTitle = (group: string) => areaById(group)?.goal ?? 'Victorias simples'
 
-/** The calm habits the plan adds, if that goal was chosen. */
-export function calmPicks(picked: string[], a: AboutYou): string[] {
-  if (!(a.areas ?? []).includes('calma')) return []
-  const skip = new Set(picked.flatMap((id) => COVERS[id] ?? []))
-  return CALM.filter((id) => !skip.has(id)).slice(0, 2)
-}
+/** One habit of the plan being put together; `group` = an area's id or SIMPLE. */
+export type PlanItem = { id: string; group: string; plan: HabitPlan }
+
+const planFor = (id: string, over?: Partial<HabitPlan>) => tidy({ ...DEFAULT_PLAN, ...PROPOSED[id], ...over })
+
+/** The areas chosen, in order. */
+export const areasOf = (a: AboutYou) => (a.areas ?? []).map(areaById).filter((x): x is Area => !!x)
 
 /**
- * The starter plan: the first goal (FIRST_HABIT_GIFT: it comes already done),
- * the habits you picked, the calm ones, goals your answers point to, then Finch's,
- * up to PLAN_SIZE in all.
+ * The starter plan, always six: the first area gives two (its answer's habit and its extra), the
+ * other two give one each, and the simple wins close it.
  */
-export function buildPlan(picked: string[], a: AboutYou, size: number): string[] {
-  const has = (q: string, ...ids: string[]) => (a[q] ?? []).some((id) => ids.includes(id))
-  const fromAnswers = [
-    has('areas', 'familia') && 'los-mios',
-    has('areas', 'dormir') && 'dormir',
-    has('areas', 'cuerpo') && 'caminar',
-    has('areas', 'vinculos') && 'escribirle',
-    has('areas', 'confianza') && 'algo-bien',
-    has('areas', 'rutina') && 'tender-cama',
-    has('sueno', 'menos-5', '5-7') && 'dormir',
-    has('actividad', 'poco') && 'caminar',
-    has('postergar', 'mensajes') && 'mensaje',
-    has('postergar', 'decisiones', 'turnos', 'ejercicio', 'casa') && 'pendiente',
-  ].filter((id): id is string => !!id)
-
-  const skip = new Set(picked.flatMap((id) => COVERS[id] ?? []))
-  const plan: string[] = []
-  const add = (id: string) => {
-    if (plan.length < size && !plan.includes(id) && !skip.has(id)) plan.push(id)
+export function buildPlan(a: AboutYou): PlanItem[] {
+  const plan: PlanItem[] = []
+  const add = (id: string, group: string, over?: Partial<HabitPlan>) => {
+    if (!plan.some((p) => p.id === id)) plan.push({ id, group, plan: planFor(id, over) })
   }
-  add(FIRST_HABIT_GIFT)
-  picked.forEach(add)
-  calmPicks(picked, a).forEach(add)
-  fromAnswers.filter((id) => !plan.includes(id) && !skip.has(id)).slice(0, FROM_ANSWERS).forEach(add)
-  FINCH_PLAN.forEach(add)
+  areasOf(a).forEach((area, i) => {
+    const answer = area.answers.find((x) => x.id === a[area.id]?.[0]) ?? area.answers[0]
+    add(answer.habit, area.id, answer.plan)
+    if (i === 0) add(area.extra, area.id)
+  })
+  SIMPLE_WINS.forEach((id) => add(id, SIMPLE))
   return plan
 }
+
+/** Up to four others of the same kind that aren't in the plan, to swap or to add. */
+export function othersOf(group: string, taken: string[]): PlanItem[] {
+  const area = areaById(group)
+  const from = area ? [...area.answers, { habit: area.extra, plan: undefined }, ...area.more.map((habit) => ({ habit, plan: undefined }))] : MORE_WINS.map((habit) => ({ habit, plan: undefined }))
+  const seen = new Set(taken)
+  return from
+    .filter(({ habit }) => !seen.has(habit) && seen.add(habit))
+    .slice(0, 4)
+    .map(({ habit, plan }) => ({ id: habit, group, plan: habit === 'agua' && !area ? planFor(habit, { times: 1 }) : planFor(habit, plan) }))
+}
+
+/** (for the tests) every habit the table can propose. */
+export const proposable = () => [...new Set([...AREAS.flatMap((a) => [...a.answers.map((x) => x.habit), a.extra, ...a.more]), ...SIMPLE_WINS, ...MORE_WINS])]
