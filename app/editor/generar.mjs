@@ -30,7 +30,7 @@ const prevKeys = new Map(antesS.map((s) => [s.id, new Set([...s.states.flatMap((
 
 // ── the app, from its source
 const vite = await import(pathToFileURL(createRequire(path.join(app, 'package.json')).resolve('vite')).href.replace(/index\.cjs$/, 'dist/node/index.js'))
-const server = await vite.createServer({ root: app, configFile: path.join(app, 'vite.config.ts'), logLevel: 'error', server: { port: 0, host: '127.0.0.1', hmr: false, watch: null } })
+const server = await vite.createServer({ root: app, configFile: path.join(app, 'vite.config.ts'), logLevel: 'error', server: { port: 0, host: '127.0.0.1', hmr: false, watch: null, fs: { strict: false } } })
 await server.listen()
 const url = `http://127.0.0.1:${server.httpServer.address().port}/`
 const { browser, abrir } = await navegador(url)

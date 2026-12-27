@@ -371,7 +371,7 @@ const hace=t=>{const m=Math.round((Date.now()-t)/MIN);return m<1?'recién':m<60?
 const visto=()=>vivo?Date.parse(vivo.revisado)||0:0,esperando=()=>pedido>visto()&&Date.now()-pedido<20*MIN;
 function verEstado(){
   if(vivo&&vivo.commit&&vivo.commit!==COMMIT&&vivo.estado!=='error')return['hay','Hay una versión nueva','La app cambió y el Editor ya se actualizó. Recargá para verla.'];
-  if(esperando())return vivo?.estado==='actualizando'&&Date.parse(vivo.hora)>pedido-MIN?['va','Actualizando pantallas…','La app cambió. Estoy volviendo a sacar todas las pantallas: puede tardar unos minutos y podés seguir editando.']:['va','Comprobando la app…','Claude está comparando este Editor con la app publicada. Tarda unos minutos y podés seguir usándolo.'];
+  if(esperando())return vivo?.estado==='actualizando'&&Date.parse(vivo.hora)>pedido-MIN?['va','Actualizando pantallas…','La app cambió. Estoy volviendo a sacar todas las pantallas: puede tardar unos minutos y podés seguir editando.']:['va','Comprobando la app…','Claude está comparando este Editor con la app publicada. Tarda menos de un minuto y podés seguir usándolo.'];
   if(falla)return['mal','No pude comprobar la app',falla];
   if(pedido>visto()&&pedido)return['mal','No pude comprobar la app','La comprobación no contestó. Probá de nuevo.'];
   if(vivo?.estado==='error')return['mal','La actualización falló',vivo.detalle||'Pedile a Claude que la revise.'];
