@@ -8274,3 +8274,257 @@ img.apiece[style*='bottom'] {
   height: 56px;
   object-fit: contain;
 }
+
+/* ---------- the weekly review (screens/Review.tsx): pages of Paucho's libreta ---------- */
+.review {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  max-width: 430px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  animation: fade 0.25s both;
+}
+.review__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(var(--safe-top) + 16px) 16px 16px;
+}
+.review__guy {
+  flex: none;
+  /* he gives up some size on a short phone, so the week fits */
+  width: clamp(120px, 100dvh - 640px, 196px);
+}
+.review--full .review__guy {
+  width: clamp(104px, 100dvh - 704px, 140px);
+}
+.review--full .review__card {
+  gap: 7px;
+}
+.review__bubble {
+  width: 100%;
+  margin: -14px 0 0;
+  text-align: center;
+  text-wrap: balance;
+}
+.review__card {
+  flex: none;
+  width: 100%;
+  margin-top: 14px;
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: say-in 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) 0.15s both;
+}
+.review__card h2 {
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.2;
+  color: var(--earth);
+}
+.review__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.review__head span {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--tick-deep);
+}
+.review__row,
+.review__habit,
+.review__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.review__icon {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--icon-well);
+  font-size: 21px;
+}
+.review__icon .habit-icon:not(.habit-icon--emoji) {
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
+}
+.review__icon--none {
+  height: 0;
+}
+.review__icon--big {
+  width: 48px;
+  height: 48px;
+  font-size: 27px;
+}
+.review__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.review__text b {
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.review__text small,
+.review__past > span:first-child,
+.review__change small {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--brown);
+}
+.review__row > .wmarks {
+  flex: 1;
+}
+.wmarks {
+  display: flex;
+  justify-content: space-between;
+}
+.wmark {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-style: normal;
+  background: var(--icon-well);
+}
+.wmark svg {
+  width: 16px;
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.wmark--done {
+  background: var(--tick-deep);
+}
+.wmark--some {
+  background: linear-gradient(to top, var(--tick) 50%, var(--icon-well) 50%);
+  box-shadow: inset 0 0 0 2px var(--tick-deep);
+}
+.wmark--miss {
+  box-shadow: inset 0 0 0 2px var(--dot-off);
+}
+/* not its day: a dot, never a hole */
+.wmark--off {
+  background: radial-gradient(circle, var(--dot-off) 4px, transparent 4.5px);
+}
+.wmark--letter {
+  height: 15px;
+  background: none;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--brown);
+}
+.review__past {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.review__past > span:first-child {
+  white-space: nowrap;
+}
+.review__past .wmarks {
+  gap: clamp(3px, (100vw - 340px) / 8, 6px);
+}
+.review__change {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 4px;
+}
+.review__change > span {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 12px 6px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: var(--icon-well);
+  text-align: center;
+}
+.review__change b {
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.2;
+  color: var(--earth);
+  text-wrap: balance;
+}
+.review__change > .review__new {
+  background: var(--sand-soft);
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.review__change svg {
+  flex: none;
+  width: 22px;
+  fill: none;
+  stroke: var(--brown);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.review__card--list {
+  gap: 4px;
+  padding: 14px 10px;
+}
+.review__card--list h2 {
+  margin: 0 10px 6px;
+}
+.review__item {
+  padding: 7px 10px;
+  border-radius: 14px;
+}
+.review__item .review__text {
+  gap: 1px;
+}
+.review__item--new {
+  background: var(--sand-soft);
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.review__item em {
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 900;
+  color: var(--earth);
+}
+.review__foot {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 16px calc(var(--safe-bottom) + 22px);
+  position: relative;
+}
+/* a long week runs under the foot: it fades, so you can tell there's more */
+.review__foot::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 100%;
+  height: 18px;
+  background: linear-gradient(transparent, var(--paper));
+  pointer-events: none;
+}

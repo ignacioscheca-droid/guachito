@@ -1,4 +1,4 @@
-import type { HabitDef } from '../game/content'
+import { LADDERS, type HabitDef } from '../game/content'
 import { MAX_TIMES, type HabitPlan } from '../game/store'
 import { Segmented, Stepper } from './ui'
 
@@ -31,6 +31,32 @@ export function planLine(plan: HabitPlan, habit?: HabitDef) {
           ? ''
           : 'Todos los días'
   return [times, when].filter(Boolean).join(' · ')
+}
+
+/** «Lunes a jueves», or «Lun · Mié · Vie» when they don't follow each other. */
+export function daysLine(days: number[]) {
+  const LONG = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
+  const at = WEEK.map(([d], i) => (days.includes(d) ? i : -1)).filter((i) => i >= 0)
+  const run = at.length > 2 && at[at.length - 1] - at[0] === at.length - 1
+  const text = run ? `${LONG[WEEK[at[0]][0]]} a ${LONG[WEEK[at[at.length - 1]][0]]}` : at.map((i) => SHORT[WEEK[i][0]]).join('\u00a0· ')
+  return text[0].toUpperCase() + text.slice(1)
+}
+
+/** Its size, for a habit with a ladder: «Leer 10 / 15 / 20 páginas». */
+export function AmountField({ plan, habit, onChange }: { plan: HabitPlan; habit: HabitDef; onChange: (plan: HabitPlan) => void }) {
+  const ladder = LADDERS[habit.id]
+  if (!ladder) return null
+  const amount = plan.amount ?? ladder.start
+  return (
+    <>
+      <p className="habitplan__label">{ladder.unit[1] === 'páginas' ? '¿Cuántas páginas?' : '¿Cuántos minutos?'}</p>
+      <Segmented
+        value={String(amount ?? '')}
+        options={[...(ladder.start ? [] : [['', 'Sin contar'] as [string, string]]), ...ladder.steps.map((n) => [String(n), String(n)] as [string, string])]}
+        onChange={(v) => onChange({ ...plan, amount: v && Number(v) !== ladder.start ? Number(v) : undefined })}
+      />
+    </>
+  )
 }
 
 /** How many times a day and which days: in the ✏️ sheet and when you pick a habit. */

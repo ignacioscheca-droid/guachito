@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { PauchoFace, preloadPaucho } from './components/Paucho'
 import { BottomNav } from './components/ui'
-import { actions, canBuySomething, encargosToCobrar, finished, getState, habitsToday, keptDays, skippedToday, mateDue, navOpen, nextJob, todayKey, useGame, workRemainingMs, type TabId, type Unlock } from './game/store'
+import { actions, canBuySomething, encargosToCobrar, finished, getState, habitsToday, keptDays, skippedToday, mateDue, navOpen, nextJob, todayKey, useGame, workRemainingMs, type GameState, type TabId, type Unlock } from './game/store'
 import { streak } from './game/friendship'
 import { areaView, WORK_MS } from './game/journey'
 import { now } from './game/clock'
@@ -19,6 +19,8 @@ import { PauchoTab } from './screens/PauchoTab'
 import { AreaDone, Reveal } from './screens/Reveal'
 import { Settings } from './screens/Settings'
 import { StreakDay } from './screens/DayOne'
+import { Review } from './screens/Review'
+import { demoReview, reviewDue } from './game/review'
 import { GoalDone, Rescue, WelcomeBack } from './screens/Racha'
 import { TestMenu } from './screens/TestMenu'
 import { TripRun } from './screens/TripRun'
@@ -120,6 +122,15 @@ export default function App() {
   const morning = mateDue(s) && view === 'tabs' && !replayOnboarding
   // a streak goal reached this morning: its celebration comes after the mate
   const [goalDone, setGoalDone] = useState<number | null>(null)
+  // the weekly review: once a week, after the mate and the streak's celebration. It stays up
+  // until it's done (its answer already counts it as seen); a made-up one from the test menu
+  const [reviewing, setReviewing] = useState<{ demo?: GameState } | null>(null)
+  const canReview = s.onboarded && !replayOnboarding && !replayStreak && !replayRescue && !replayArea && !morning && goalDone == null && view === 'tabs' && intro !== 'playing'
+  const review = canReview && (reviewing || (reviewDue(s) && !talk && !fullPending)) ? (reviewing ?? {}) : null
+  const reviewOn = review != null
+  useEffect(() => {
+    if (reviewOn) setReviewing((v) => v ?? {})
+  }, [reviewOn])
   // the morning works out the streak first: termos for the days missed, or a rescue
   useEffect(() => {
     if (morning) actions.openDay()
@@ -144,7 +155,7 @@ export default function App() {
   }, [s.onboarded, today, tab])
 
   // what is on screen, for the error log (Ajustes → Errores)
-  const where = !s.onboarded || replayOnboarding ? 'onboarding' : morning ? 'racha' : view !== 'tabs' ? view : tab
+  const where = !s.onboarded || replayOnboarding ? 'onboarding' : morning ? 'racha' : reviewOn ? 'repaso' : view !== 'tabs' ? view : tab
   useEffect(() => setErrorScreen(settings ? `${where}+ajustes` : testMenu ? `${where}+prueba` : where), [where, settings, testMenu])
 
   // Out of the onboarding into Home: the blue of the last screen fades away, the panel
@@ -298,7 +309,7 @@ export default function App() {
               remainingMs={remaining}
               onCompleteHabit={completeHabit}
               fullPending={fullPending}
-              hidePaucho={talk != null || lockedTap != null || (s.dog.arrived && !s.dog.name)}
+              hidePaucho={reviewOn || talk != null || lockedTap != null || (s.dog.arrived && !s.dog.name)}
               say={fieldSay}
               onAreaDone={() => {
                 setRevealAt('area')
@@ -350,7 +361,7 @@ export default function App() {
     )
   }
 
-  const welcome = intro !== 'playing' && view === 'tabs' && s.onboarded && !replayOnboarding && !replayStreak && !replayArea && !replayRescue && !morning
+  const welcome = intro !== 'playing' && view === 'tabs' && s.onboarded && !replayOnboarding && !replayStreak && !replayArea && !replayRescue && !morning && !reviewOn
 
   // Paucho greets you once per session, in the field, when you land on Home with nothing else
   // going on (a finished obra has its own up-close greeting, so that session skips this one).
@@ -372,6 +383,16 @@ export default function App() {
     <div className="app">
       {content}
       {arriving && <div className="arrive-veil" aria-hidden />}
+      {review && (
+        <Review
+          demo={review.demo}
+          onDone={(refused) => {
+            setReviewing(null)
+            setTab('inicio')
+            if (refused) say(voice.say('repaso_igual'), 3500)
+          }}
+        />
+      )}
       {talk && <FullTalk start={talk} onCoinsLanded={() => setFullPending(false)} onDone={talkDone} />}
       {welcome && s.dog.arrived && !s.dog.name && <DogArrival />}
       {welcome && !(s.dog.arrived && !s.dog.name) && s.unlockQueue.length > 0 && <UnlockWelcome tab={s.unlockQueue[0]} onGo={goTo} />}
@@ -410,6 +431,10 @@ export default function App() {
           onStreak={() => setReplayStreak(true)}
           onArea={() => setReplayArea(true)}
           onRescue={() => setReplayRescue(true)}
+          onReview={(kind) => {
+            setTab('inicio')
+            setReviewing({ demo: demoReview(getState(), kind) })
+          }}
           onGreet={() => {
             // the menu closes and Paucho greets again, in the mood just forced
             setTestMenu(false)
@@ -419,7 +444,7 @@ export default function App() {
           }}
         />
       )}
-      {testMode && s.onboarded && !testMenu && !replayOnboarding && !replayStreak && !replayArea && !replayRescue && view === 'tabs' && (
+      {testMode && s.onboarded && !testMenu && !reviewOn && !replayOnboarding && !replayStreak && !replayArea && !replayRescue && view === 'tabs' && (
         <button className="testfab" onClick={() => setTestMenu(true)} aria-label="Menú de prueba">
           🛠
         </button>

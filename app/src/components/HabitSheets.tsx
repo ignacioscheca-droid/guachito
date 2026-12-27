@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { sfx } from '../game/sound'
 import { actions, findHabit, finished, habitsToday, planOf, skippedToday, timesDone, useGame, type HabitPlan, type Moment } from '../game/store'
-import { HabitPlanFields, planLine } from './HabitPlanFields'
+import { AmountField, HabitPlanFields, planLine } from './HabitPlanFields'
 import { HabitPicker } from './HabitPicker'
 import { Button, HabitIcon, Segmented, Sheet } from './ui'
 
@@ -24,6 +24,7 @@ export function PlanSheet({ id, onClose, onSkip }: { id: string; onClose: () => 
   return (
     <Sheet title={h.name} onClose={onClose}>
       <div className="habitplan">
+        <AmountField plan={plan} habit={h} onChange={setPlan} />
         <HabitPlanFields plan={plan} habit={h} onChange={setPlan} />
         <p className="habitplan__label">¿En qué momento?</p>
         <Segmented value={plan.moment} options={MOMENTS} onChange={(moment) => setPlan({ ...plan, moment })} />

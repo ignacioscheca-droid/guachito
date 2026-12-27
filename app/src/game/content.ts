@@ -126,3 +126,31 @@ export const MAX_HABITS = PLAN_SIZE
  * squashed, like a rug), z = draw order override (default: lower on screen = in front).
  */
 export type Spot = { x: number; y: number; h: number; w?: number; z?: number }
+
+/**
+ * Habits with a size of their own («Leer 10 páginas»): the steps the weekly review moves along,
+ * and the size its catalog name already says, if any. A plan's `amount` picks the step.
+ */
+export type Ladder = { unit: [string, string]; steps: number[]; start?: number; name: (n: number) => string }
+export const LADDERS: Record<string, Ladder> = {
+  leer: { unit: ['página', 'páginas'], steps: [5, 10, 15, 20, 30], name: (n) => `Leer ${n} páginas` },
+  ejercicio: { unit: ['minuto', 'minutos'], steps: [10, 20, 30, 45], name: (n) => `Hacer ${n} minutos de ejercicio` },
+  meditar: { unit: ['minuto', 'minutos'], steps: [3, 5, 10, 15], name: (n) => `Meditar ${n} minutos` },
+  caminar: { unit: ['minuto', 'minutos'], steps: [5, 10, 15, 20, 30], start: 10, name: (n) => `Salir a caminar ${n} minutos` },
+  sol: { unit: ['minuto', 'minutos'], steps: [5, 10, 15, 20], start: 10, name: (n) => `Salir al sol ${n} minutos` },
+}
+
+/** Habits that stand in for each other (the weekly review's swaps), the easiest first. */
+export const HABIT_FAMILIES: string[][] = [
+  ['estirarme', 'sol', 'caminar', 'ejercicio'],
+  ['pantallas', 'dormir'],
+  ['respirar', 'mate', 'meditar'],
+  ['escribirle', 'mensaje', 'los-mios'],
+  ['vaso-agua', 'fruta', 'agua', 'cocinar'],
+  ['algo-bien', 'feliz'],
+  ['leer', 'pendiente', 'foco'],
+  ['tender-cama', 'plantas'],
+]
+
+/** The day's basics: the weekly review never touches them. */
+export const BASICS = ['levantarme', 'dientes', 'cara']

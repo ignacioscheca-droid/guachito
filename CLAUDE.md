@@ -106,6 +106,18 @@ and only "¡Sí, avisame!" opens the phone's dialog. Its design is the owner's, 
   week, and its moment (Al arrancar / Cuando sea / A la noche), which groups Home's cards like Finch's.
   Sliding a card left shows «Hoy no puedo» (`skips`): no energy, no harm to the streak, back from the "💤 N" chip.
   Lists and editing are bottom sheets (`Sheet` in ui.tsx); Paucho cheers each habit in the field (no toasts).
+- **The weekly review (`screens/Review.tsx`, rules in `game/review.ts`, since 2026-12-27):** once a week, on the first
+  open of a new week (Monday on), right after the mate and `GoalDone`; it needs 3 days with habits last week. Paucho
+  invites you up close, shows the week in his libreta (habits × L–D) and proposes ONE change at most, from the last two
+  weeks: under 40 % → easier (`aflojar`); misses always on the same days → only the good ones (`dias`); 85 % both weeks →
+  a step more (`subir`), never while another habit struggles; still stuck after loosening → another of `HABIT_FAMILIES`
+  (`cambiar`) or off the list (`pausar`). `BASICS` are never touched; what you turn down waits 4 weeks. No guilt, no red.
+  - **The save:** `planSince` (the day each habit began as it is now; kept in step by `withSince` in store.ts, and a
+    changed plan starts over, so it is only judged two weeks later) and `review` (`week`, `log` of answers).
+  - **Sizes:** `LADDERS` in content.ts (leer, ejercicio, meditar, caminar, sol): a plan's `amount` renames the habit
+    («Leer 15 páginas»); also in the ✏️ sheet. The test menu shows three made-up reviews without saving.
+  - The history per habit is on hold (owner, 2026-12-27; mockups in https://claude.ai/artifact/KV1Ae3FYvhvLcqbNkU3tR6).
+    The new questionnaire is only designed: https://claude.ai/artifact/32jVdDuVd8KjJDGkbVZh3E.
 - **Ceremonies in order:** obra → Paucho's comment → what it unlocked (no «Más tarde») → the next obra's
   invite (Home holds it while `unlockQueue` or the dog's name waits). A locked tab makes Paucho say what it
   waits for and how far you are (`LockedTab` in Welcomes.tsx).

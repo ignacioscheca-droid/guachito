@@ -3,6 +3,7 @@ import { resetIntro } from './Intro'
 import { logNote } from '../game/errorLog'
 import { nextJob, actions, todayKey, useGame } from '../game/store'
 import { jobInfo } from '../game/journey'
+import type { DemoKind } from '../game/review'
 import { forceMood, resetVoice, type Mood } from '../game/voice'
 import { demoAcceptMine, demoFriendMate, demoIncomingInvite, setDemo, useDuo } from '../game/duo'
 
@@ -16,6 +17,7 @@ export function TestMenu({
   onStreak,
   onArea,
   onRescue,
+  onReview,
   onGreet,
 }: {
   onClose: () => void
@@ -26,6 +28,7 @@ export function TestMenu({
   onStreak: () => void
   onArea: () => void
   onRescue: () => void
+  onReview: (kind: DemoKind) => void
   /** Close the menu and have Paucho greet again (in the mood just forced). */
   onGreet: () => void
 }) {
@@ -65,6 +68,9 @@ export function TestMenu({
         <button onClick={run(onStreak)}>Ver la racha del día 1</button>
         <button onClick={run(onArea)}>Ver «¡Área completada!» (no suma nada)</button>
         <button onClick={run(onRescue)}>Ver «Se nos enfrió el mate» (no cambia nada)</button>
+        <button onClick={run(() => onReview('aflojar'))}>Ver el repaso semanal: aflojar (no cambia nada)</button>
+        <button onClick={run(() => onReview('dias'))}>Ver el repaso semanal: cambiar los días</button>
+        <button onClick={run(() => onReview('subir'))}>Ver el repaso semanal: subir</button>
         <button onClick={run(onAskPush)}>Ver el «¿Te aviso?» de Paucho</button>
         <button onClick={run(() => void setDemo(!demo))}>Rachas de a dos de prueba: {demo ? 'sí (sacarlas)' : 'no (con 4 amigos inventados)'}</button>
         {demo && (

@@ -47,10 +47,21 @@ export type Situacion =
   | 'cobrado' // just cobró {coins} herraduras
   | 'casita' // Casita: something just bought and placed
   | 'ropa' // Casita: he just put on new clothes
+  // the weekly review, all up close but the last
+  | 'repaso_invita' // a new week: shall we look at the last one?
+  | 'repaso_semana' // the week at a glance ({n} days of {habito}, {total}: «60 páginas»)
+  | 'repaso_aflojar' // proposal: make it easier
+  | 'repaso_dias' // proposal: only on the days it happens
+  | 'repaso_subir' // proposal: a bit more
+  | 'repaso_cambiar' // proposal: another habit in its place
+  | 'repaso_pausar' // proposal: off the list for now
+  | 'repaso_anotado' // you said yes
+  | 'repaso_descansa' // you said yes, and the habit left the list
+  | 'repaso_igual' // field: you said no, all stays
   | 'casita_tip' // Casita: where herraduras come from ({extra} per habit, {area_coins} per area)
 
 /** The variables a line may use; a line whose variable is missing or empty is never chosen. */
-export type Var = 'nombre' | 'habito' | 'perro' | 'meta' | 'dias' | 'hora' | 'obra' | 'area' | 'n' | 'coins' | 'extra' | 'area_coins'
+export type Var = 'nombre' | 'habito' | 'perro' | 'meta' | 'dias' | 'hora' | 'obra' | 'area' | 'n' | 'coins' | 'extra' | 'area_coins' | 'total'
 
 export type Line = {
   /** Unique and stable (rest is kept by id): situation prefix + number, e.g. 'hab-07'. */

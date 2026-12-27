@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { AboutYou } from './aboutYou'
 import { now } from './clock'
-import { FIRST_HABIT_GIFT, HABITS, STARTER_GOALS, type HabitDef } from './content'
+import { FIRST_HABIT_GIFT, HABITS, LADDERS, STARTER_GOALS, type HabitDef } from './content'
 import { renew, toCobrar, dailyView, lineView, type Encargos } from './encargos'
 import { dayKey, daysTogether, streak } from './friendship'
 import {
@@ -62,6 +62,10 @@ export type GameState = {
   completions: Record<string, string[]>
   /** How each habit is done: times a day, which days, the moment (no entry: once, every day, whenever). */
   habitPlans: Record<string, HabitPlan>
+  /** The day each habit of the list began as it is now (added, or its plan changed): the weekly review only judges from there. */
+  planSince: Record<string, string>
+  /** Paucho's weekly review: the last week (its Monday) it was offered, and what he proposed. */
+  review: { week: string | null; log: ReviewAnswer[] }
   /** Habits set aside for the day («Hoy no puedo»), by local day. */
   skips: Record<string, string[]>
   /** Energy each completion gave, per day (`gainKey`), so a mistaken tick can be undone. */
@@ -108,7 +112,11 @@ export type HabitPlan = {
   times: number
   when: { kind: 'daily' } | { kind: 'days'; days: number[] } | { kind: 'week'; times: number }
   moment: Moment
+  /** Its size, for habits with a ladder (LADDERS): 15 of «Leer 15 páginas». */
+  amount?: number
 }
+export type ReviewKind = 'aflojar' | 'dias' | 'subir' | 'cambiar' | 'pausar'
+export type ReviewAnswer = { day: string; id: string; kind: ReviewKind; yes: boolean }
 export type Moment = 'morning' | 'any' | 'night'
 export const MAX_TIMES = 10
 export const DEFAULT_PLAN: HabitPlan = { times: 1, when: { kind: 'daily' }, moment: 'any' }
@@ -150,6 +158,8 @@ const initial = (): GameState => ({
   mates: [],
   completions: {},
   habitPlans: {},
+  planSince: {},
+  review: { week: null, log: [] },
   skips: {},
   energyGains: {},
   coinGains: {},
@@ -177,7 +187,22 @@ const initial = (): GameState => ({
 function parse(raw: string): GameState {
   const data = JSON.parse(raw)
   if (typeof data !== 'object' || data == null || data.version !== 2) throw new Error('not a Gauchito save')
-  return migrateRoom({ ...initial(), ...data })
+  return withSince(migrateRoom({ ...initial(), ...data, planSince: data.planSince ?? sinceFromHistory(data) }))
+}
+
+/** A save from before `planSince`: each habit began the first day it was done. */
+function sinceFromHistory(data: Partial<GameState>) {
+  const since: Record<string, string> = {}
+  for (const day of Object.keys(data.completions ?? {}).sort()) for (const id of data.completions![day]) since[id] ??= day
+  return since
+}
+
+/** Keeps `planSince` in step with the list: a new habit begins today, one taken off is forgotten. */
+function withSince(s: GameState): GameState {
+  const ids = Object.keys(s.planSince)
+  if (ids.length === s.habits.length && s.habits.every((id) => s.planSince[id])) return s
+  const today = todayKey(s)
+  return { ...s, planSince: Object.fromEntries(s.habits.map((id) => [id, s.planSince[id] ?? today])) }
 }
 
 /** A save from before the room had places: the bed becomes the catre, the rest is refunded. */
@@ -207,7 +232,7 @@ let state = load()
 const listeners = new Set<() => void>()
 
 function set(next: GameState) {
-  state = next
+  state = withSince(next)
   try {
     localStorage.setItem(KEY, JSON.stringify(state))
   } catch {
@@ -239,6 +264,12 @@ export function subscribe(l: () => void) {
 // ---- lookups ----------------------------------------------------------
 
 export function findHabit(s: GameState, id: string): HabitDef {
+  const h = catalogHabit(s, id)
+  // its size, once the plan has one: «Leer» → «Leer 15 páginas»
+  const amount = s.habitPlans[id]?.amount
+  return amount && LADDERS[id] ? { ...h, name: LADDERS[id].name(amount) } : h
+}
+function catalogHabit(s: GameState, id: string): HabitDef {
   return (
     HABITS.find((h) => h.id === id) ??
     STARTER_GOALS.find((h) => h.id === id) ??
@@ -320,7 +351,7 @@ export const finished = (s: GameState, id: string, day = todayKey(s)) => timesDo
 /** Habits finished on a day (each once). */
 export const finishedOn = (s: GameState, day: string) => [...new Set(s.completions[day] ?? [])].filter((id) => finished(s, id, day))
 
-const weekday = (day: string) => new Date(`${day}T12:00:00`).getDay()
+export const weekday = (day: string) => new Date(`${day}T12:00:00`).getDay()
 /** Days of the week `day` is in, Monday first, up to the day before it. */
 function weekBefore(day: string) {
   const back = (weekday(day) + 6) % 7
@@ -371,7 +402,7 @@ export const RESCUE_HABITS = 3
 /** A longer gap can't be recalentado: the streak starts over. */
 const RESCUE_MAX_GAP = 3
 
-const addDays = (day: string, n: number) => {
+export const addDays = (day: string, n: number) => {
   const d = new Date(`${day}T12:00:00`)
   d.setDate(d.getDate() + n)
   return dayKey(d)
@@ -578,7 +609,32 @@ export const actions = {
   /** How a habit is done: times a day, its days, its moment. */
   setPlan(id: string, plan: HabitPlan) {
     const times = Math.max(1, Math.min(MAX_TIMES, plan.times))
-    set({ ...addLog(state, 'plan'), habitPlans: { ...state.habitPlans, [id]: { ...plan, times } } })
+    const old = planOf(state, id)
+    // (its moment only groups Home's cards: the plan is the same)
+    const same = old.times === times && old.amount === plan.amount && JSON.stringify(old.when) === JSON.stringify(plan.when)
+    const planSince = same || !state.habits.includes(id) ? state.planSince : { ...state.planSince, [id]: todayKey() }
+    set({ ...addLog(state, 'plan'), habitPlans: { ...state.habitPlans, [id]: { ...plan, times } }, planSince })
+  },
+
+  /** The weekly review was shown (or left for later): the next one comes with the next week. */
+  reviewSeen(week: string) {
+    if (state.review.week !== week) set({ ...state, review: { ...state.review, week } })
+  },
+
+  /** What you said to Paucho's proposal; it is kept so he doesn't insist. */
+  answerReview(answer: Omit<ReviewAnswer, 'day'>) {
+    set({ ...state, review: { ...state.review, log: [...state.review.log, { ...answer, day: todayKey() }].slice(-60) } })
+  },
+
+  /** One habit in another's place in the list, as often and at its moment. */
+  swapHabit(id: string, other: string) {
+    if (!state.habits.includes(id) || state.habits.includes(other)) return
+    const { [id]: old, ...habitPlans } = state.habitPlans
+    set({
+      ...addLog(state, 'plan'),
+      habits: state.habits.map((h) => (h === id ? other : h)),
+      habitPlans: { ...habitPlans, [other]: { ...firstPlan(other), when: old?.when ?? DEFAULT_PLAN.when, moment: old?.moment ?? 'any' } },
+    })
   },
 
   /** Takes a habit off the list (and its plan); its past days stay. */
