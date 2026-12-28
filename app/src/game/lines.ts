@@ -34,7 +34,6 @@ export type Situacion =
   | 'barra_llena' // field, the instant the bar fills
   | 'gracias_barra' // up close: thanks for filling the bar
   | 'regalo_barra' // up close: hands you the day's herraduras
-  | 'sale_trabajar' // up close: what he'll build, {obra} and at {hora}
   | 'sale_campo' // field, right after he sets off to work
   | 'obra_lista' // up close: an obra waits under its pile, {obra}; invites you to see it
   | 'area_lista' // up close: the whole area is finished, {area}
@@ -50,7 +49,7 @@ export type Situacion =
   | 'casita_tip' // Casita: where herraduras come from ({extra} per habit, {area_coins} per area)
 
 /** The variables a line may use; a line whose variable is missing or empty is never chosen. */
-export type Var = 'nombre' | 'habito' | 'perro' | 'meta' | 'dias' | 'hora' | 'obra' | 'area' | 'n' | 'coins' | 'extra' | 'area_coins'
+export type Var = 'nombre' | 'habito' | 'perro' | 'meta' | 'dias' | 'obra' | 'area' | 'n' | 'coins' | 'extra' | 'area_coins'
 
 export type Line = {
   /** Unique and stable (rest is kept by id): situation prefix + number, e.g. 'hab-07'. */

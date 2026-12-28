@@ -2627,6 +2627,7 @@ img {
   animation: sk-float linear infinite;
 }
 .sk--lit .sk-night {
+  pointer-events: none; /* gone: screenEdges.ts looks at the morning under it */
   animation: sk-dawn 0.32s var(--t-burst) cubic-bezier(0.3, 0.6, 0.4, 1) both;
 }
 .sk-bloom {

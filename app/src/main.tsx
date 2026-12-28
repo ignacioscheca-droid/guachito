@@ -11,6 +11,7 @@ import { installErrorLog } from './game/errorLog'
 import { captureInviteFromUrl, shareIdentityWithServiceWorker } from './game/duo'
 import { registerServiceWorker } from './game/push'
 import { startReminderSnapshots } from './game/reminderSnapshot'
+import { followScreenEdges } from './game/screenEdges'
 import { installTouchFeedback } from './game/sound'
 
 // The daily notifications: the service worker shows them, from a snapshot of today kept
@@ -25,6 +26,9 @@ shareIdentityWithServiceWorker()
 
 // every touch ticks (sound and haptic); the first one also starts the music
 installTouchFeedback()
+
+// the strips behind the clock and under the tab bar take the screen's own colors
+followScreenEdges()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

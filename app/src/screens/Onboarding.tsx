@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { HabitPicker } from '../components/HabitPicker'
 import { BLINKS, Medio, MEDIO } from '../components/Medio'
 import { Button } from '../components/ui'
@@ -46,7 +46,8 @@ function preload() {
   })
 }
 
-/** Types `text` out after `delayMs`; `talking` is true while letters are appearing. */
+/** Types `text` out after `delayMs`; `talking` is true while letters are appearing.
+ * `finish` puts the whole line out at once (a tap while it types). */
 export function useTalk(text: string, delayMs = 0) {
   // The count belongs to one text: a new line starts from zero on its very first render.
   const [typed, setTyped] = useState({ text, count: 0 })
@@ -70,7 +71,7 @@ export function useTalk(text: string, delayMs = 0) {
     }
   }, [text, delayMs])
   const count = typed.text === text ? typed.count : 0
-  return { shown: text.slice(0, count), talking: count > 0 && count < text.length, done: count >= text.length }
+  return { shown: text.slice(0, count), talking: count > 0 && count < text.length, done: count >= text.length, finish: () => setTyped({ text, count: text.length }) }
 }
 
 function Bubble({ children }: { children: ReactNode }) {
@@ -229,7 +230,19 @@ function Talk({
   }
   const line = lines[step]
   const leadMs = line.lead?.ms ?? 0
-  const { shown, talking, done } = useTalk(line.text, leadMs + 250)
+  const { shown, talking, done, finish } = useTalk(line.text, leadMs + 250)
+  // a tap anywhere while he talks puts the whole line out (pointerdown: the click that
+  // brought this step is still on its way up when this runs)
+  const finishRef = useRef(finish)
+  useEffect(() => {
+    finishRef.current = finish
+  })
+  useEffect(() => {
+    if (done) return
+    const tap = () => finishRef.current()
+    document.addEventListener('pointerdown', tap)
+    return () => document.removeEventListener('pointerdown', tap)
+  }, [done])
   // A line with a `lead` opens with that pose for a moment.
   const [ledStep, setLedStep] = useState<Step | null>(null)
   const hasLead = !!line.lead

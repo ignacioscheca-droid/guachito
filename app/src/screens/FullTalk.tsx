@@ -4,9 +4,9 @@ import { Button } from '../components/ui'
 import { art } from '../game/content'
 import { jobInfo, TRIP, WORK_MS } from '../game/journey'
 import { haptic, sfx } from '../game/sound'
-import { scheduleDonePush } from '../game/push'
-import { actions, getState, nextJob, useGame } from '../game/store'
-import { speak, type Spoken } from '../game/voice'
+import { setOff } from '../game/setOff'
+import { nextJob, useGame } from '../game/store'
+import { speak } from '../game/voice'
 import { returnTime } from './TripRun'
 
 /** Herraduras from Paucho's hand (his mate hand, on the right) to the counter on top. */
@@ -39,11 +39,11 @@ function flyFromHand(n: number) {
 
 /**
  * The bar is full and Paucho tells you so himself, up close like with the mate: he thanks
- * you and hands you the day's herraduras (`thanks`), then says what he'll build and until
- * when (`work`), and "¡Dale, Paucho!" sets him off. From Home's bar (already full) it
- * starts at `work`.
+ * you and hands you the day's herraduras (`thanks`), and a tap sets him off to the obra, with
+ * no message about when it ends (the owner's call, 2026-12-28: the bar's countdown says it).
+ * Only the trip has its goodbye (`trip`), also from Home's bar (already full).
  */
-export function FullTalk({ start, onCoinsLanded, onDone }: { start: 'thanks' | 'work'; onCoinsLanded: () => void; onDone: (started: boolean) => void }) {
+export function FullTalk({ start, onCoinsLanded, onDone }: { start: 'thanks' | 'trip'; onCoinsLanded: () => void; onDone: (started: boolean) => void }) {
   const s = useGame((g) => g)
   const [step, setStep] = useState(start)
   // read once: after "¡Dale!" the store moves on
@@ -53,23 +53,25 @@ export function FullTalk({ start, onCoinsLanded, onDone }: { start: 'thanks' | '
     thanks: start === 'thanks' ? speak('gracias_barra') : null,
     gift: start === 'thanks' ? speak('regalo_barra') : null,
   }))
-  // …and what he'll build when we get there (a trip has its own words)
-  const pickWork = () => (job && job.kind === 'build' ? speak('sale_trabajar', { obra: jobInfo(job).the, hora: returnTime(WORK_MS) }) : null)
-  const [workLine, setWorkLine] = useState<Spoken | null>(() => (start === 'work' ? pickWork() : null))
   const landed = useRef(false)
+  const flown = useRef(false)
+  /** The herraduras leave his hand, once: on their beat, or right away if you tap on before it. */
+  const flyOnce = () => {
+    if (flown.current) return
+    flown.current = true
+    flyFromHand(6)
+    for (let i = 0; i < 6; i++) {
+      sfx('coin', 0, 820 + i * 130)
+      haptic('tick', 820 + i * 130)
+    }
+  }
 
   // he hands over the herraduras while he thanks you
   useEffect(() => {
     if (step !== 'thanks') return
     sfx('full')
     haptic('celebrate')
-    const fly = window.setTimeout(() => {
-      flyFromHand(6)
-      for (let i = 0; i < 6; i++) {
-        sfx('coin', 0, 820 + i * 130)
-        haptic('tick', 820 + i * 130)
-      }
-    }, 1100)
+    const fly = window.setTimeout(flyOnce, 1100)
     const land = window.setTimeout(() => {
       landed.current = true
       onCoinsLanded()
@@ -83,7 +85,6 @@ export function FullTalk({ start, onCoinsLanded, onDone }: { start: 'thanks' | '
 
   if (!job) return null
   const trip = job.kind === 'trip'
-  const at = returnTime(WORK_MS)
 
   if (step === 'thanks') {
     // a finished obra still waits to be seen: first that, then he'll start the next one
@@ -94,31 +95,28 @@ export function FullTalk({ start, onCoinsLanded, onDone }: { start: 'thanks' | '
         pose={lines.thanks?.pose ?? 'b4_contento'}
         text={waiting ? `${thanks} ¡Y mirá, ya terminé ${jobInfo(job).the}!` : thanks}
         onNext={() => {
+          flyOnce()
           if (waiting) return onDone(false)
-          setWorkLine(pickWork())
-          setStep('work')
+          if (trip) return setStep('trip')
+          setOff()
+          onDone(true)
         }}
       />
     )
   }
   return (
     <PauchoTalk
-      pose={workLine?.pose ?? 'b2_habla'}
-      text={trip ? `Me voy de viaje al sur a buscar ${TRIP.brings}. ¡Vuelvo a las ${at}!` : (workLine?.text ?? '')}
+      pose="b2_habla"
+      text={`Me voy de viaje al sur a buscar ${TRIP.brings}. ¡Vuelvo a las ${returnTime(WORK_MS)}!`}
     >
       <Button
         variant="gold"
         onClick={() => {
-          actions.startWork()
-          // the phone gets a notification when he's done
-          const now = getState()
-          if (now.work.startedAt != null) scheduleDonePush(now.pushSubscription, now.work.startedAt + WORK_MS)
-          sfx('start')
-          haptic('heavy')
+          setOff()
           onDone(true)
         }}
       >
-        {trip ? `¡Buen viaje, ${s.name}!` : `¡Dale, ${s.name}! 🔨`}
+        ¡Buen viaje, {s.name}!
       </Button>
     </PauchoTalk>
   )

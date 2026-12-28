@@ -36,33 +36,6 @@ export const LINES_UI: Line[] = [
   { id: 'reg-08', s: 'regalo_barra', sup: 'cerca', pose: 'b5_ofrece', t: 'Para la casita, de mi parte. Gastalas en algo lindo.' },
   { id: 'reg-09', s: 'regalo_barra', sup: 'cerca', pose: 'b5_ofrece', t: 'Ah, me olvidaba: herraduras para que la casita tenga algo más.' },
 
-  // ── sale_trabajar: up close, what he'll build and when ({obra} with its article, {hora} like 17:40)
-  { id: 'sal-01', s: 'sale_trabajar', sup: 'cerca', pose: 'b2_habla', t: 'Me diste cuerda. A las {hora} te muestro {obra}.' },
-  { id: 'sal-02', s: 'sale_trabajar', sup: 'cerca', pose: 'b2_habla', t: 'Con esto me alcanza. Me voy a martillar {obra} hasta las {hora}.' },
-  { id: 'sal-03', s: 'sale_trabajar', sup: 'cerca', pose: 'b2_habla', t: 'Listo, hoy hay obra: {obra}. Sale a las {hora}, vos seguí con lo tuyo.' },
-  { id: 'sal-04', s: 'sale_trabajar', sup: 'cerca', pose: 'b2_habla', t: 'Voy con {obra}. A las {hora} te aviso, y no me apures.' },
-  { id: 'sal-05', s: 'sale_trabajar', sup: 'cerca', pose: 'b2_habla', t: 'Dame hasta las {hora} y {obra} está en pie. Derecho es otro tema.' },
-  { id: 'sal-06', s: 'sale_trabajar', sup: 'cerca', pose: 'b2_habla', t: 'Esto va para {obra}. Calculo que a las {hora} ya se puede ver.' },
-  { id: 'sal-07', s: 'sale_trabajar', sup: 'cerca', pose: 'b2_habla', t: 'Arranco con {obra}. Pasá a las {hora}, antes está en pañales.' },
-  { id: 'sal-08', s: 'sale_trabajar', sup: 'cerca', pose: 'b2_habla', t: 'Si todo sale bien, a las {hora} hay novedad. Y es {obra}.' },
-  { id: 'sal-09', s: 'sale_trabajar', sup: 'cerca', pose: 'b2_habla', t: 'Martillo desde ya. A las {hora} te espera {obra}.' },
-  { id: 'sal-10', s: 'sale_trabajar', sup: 'cerca', pose: 'b2_habla', t: 'Calculo que {obra} queda en pie para las {hora}. No prometo nada.' },
-  { id: 'sal-11', s: 'sale_trabajar', sup: 'cerca', pose: 'b2_habla', t: 'Herramientas listas. Para las {hora} tenés {obra}, con suerte.' },
-  { id: 'sal-12', s: 'sale_trabajar', sup: 'cerca', pose: 'b2_habla', t: 'Hoy me toca {obra}. A las {hora} paramos a mirar cómo quedó.' },
-  { id: 'sal-13', s: 'sale_trabajar', sup: 'cerca', pose: 'b2_habla', t: 'Cualquier cosa, estoy con {obra} hasta las {hora}.' },
-  { id: 'sal-14', s: 'sale_trabajar', sup: 'cerca', pose: 'b2_habla', t: 'Nos vemos a las {hora}. Yo, con {obra}; vos, con lo tuyo.' },
-  { id: 'sal-15', s: 'sale_trabajar', sup: 'cerca', pose: 'b2_habla', t: 'Mientras vos seguís, yo me ocupo de {obra}. A las {hora} hay novedades.' },
-  { id: 'sal-16', s: 'sale_trabajar', sup: 'cerca', pose: 'b2_habla', t: 'Gracias a tu energía, {obra} sale para las {hora}.' },
-  // only {obra}
-  { id: 'sal-17', s: 'sale_trabajar', sup: 'cerca', pose: 'b2_habla', t: 'Ahora voy con {obra}. Vos seguí, que yo te aviso.' },
-  { id: 'sal-18', s: 'sale_trabajar', sup: 'cerca', pose: 'b2_habla', t: 'Toca {obra}. Prometo no martillarme un dedo.' },
-  { id: 'sal-19', s: 'sale_trabajar', sup: 'cerca', pose: 'b2_habla', t: 'Tengo {obra} por delante. Cuando esté, te cuento.' },
-  { id: 'sal-20', s: 'sale_trabajar', sup: 'cerca', pose: 'b2_habla', t: 'Encaro {obra} con calma. Total, no se va a ningún lado.' },
-  { id: 'sal-21', s: 'sale_trabajar', sup: 'cerca', pose: 'b2_habla', t: 'Hay que levantar {obra}. Me arremango.' },
-  { id: 'sal-22', s: 'sale_trabajar', sup: 'cerca', pose: 'b2_habla', t: 'Buen momento para {obra}. Yo me encargo.' },
-  { id: 'sal-23', s: 'sale_trabajar', sup: 'cerca', pose: 'b2_habla', t: 'Vos hacé tu día, que yo me ocupo de {obra}.' },
-  { id: 'sal-24', s: 'sale_trabajar', sup: 'cerca', pose: 'b2_habla', t: 'Empiezo con {obra}. Te aviso apenas esté.' },
-
   // ── sale_campo: field, right after he leaves to work
   { id: 'scam-01', s: 'sale_campo', t: '¡Toc, toc! Te aviso cuando esté 🔨' },
   { id: 'scam-02', s: 'sale_campo', t: 'Voy a lo mío. Vos a lo tuyo.' },

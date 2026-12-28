@@ -28,6 +28,7 @@ import { duoMate, refreshDuo, useDuo } from './game/duo'
 import type { DuoView } from './game/duoHub'
 import { setErrorScreen } from './game/errorLog'
 import { shouldAskPush } from './game/push'
+import { setOff } from './game/setOff'
 
 type View = 'tabs' | 'reveal' | 'story' | 'trip'
 
@@ -72,8 +73,8 @@ export default function App() {
     } else setTab(u)
   }
   const [view, setView] = useState<View>('tabs')
-  // Paucho up close when the bar is full: thanks (and the herraduras), then what he'll build
-  const [talk, setTalk] = useState<'thanks' | 'work' | null>(null)
+  // Paucho up close when the bar is full: thanks (and the herraduras), then the trip's goodbye
+  const [talk, setTalk] = useState<'thanks' | 'trip' | null>(null)
   // what Paucho says in the field for a moment
   const [fieldSay, setFieldSay] = useState<string | null>(null)
   // a finished obra seen from Home that also closed its area: the area's celebration
@@ -168,7 +169,6 @@ export default function App() {
     if (s.work.status === 'done' && view === 'trip') setView('story')
   }, [s.work.status, view])
 
-  const startJob = () => setTalk('work')
   const reveal = () => {
     setRevealAt('obra')
     setView(nextJob(getState())?.kind === 'trip' ? 'story' : 'reveal')
@@ -185,11 +185,23 @@ export default function App() {
     setTab('inicio')
     const warm = laterSay.current
     laterSay.current = null
-    if (warm) say(warm, 6000)
+    const sendOff = started && nextJob(getState())?.kind !== 'trip'
+    // first he says he's off, then what was waiting (the mate recalentado, an encargo)
+    if (sendOff) say(voice.say('sale_campo'), warm ? 2500 : 5000)
+    if (warm) {
+      if (sendOff) window.setTimeout(() => say(warm, 4000), 2600)
+      else say(warm, 6000)
+    }
     if (!started) return
-    if (!warm && nextJob(getState())?.kind !== 'trip') say(voice.say('sale_campo'))
     // he just set off for eight hours: the moment to offer to let you know
-    if (shouldAskPush(getState())) window.setTimeout(() => setAskPush(true), 5200)
+    if (shouldAskPush(getState())) window.setTimeout(() => setAskPush(true), warm ? 6800 : 5200)
+  }
+
+  // Home's bar, already full: an obra starts right there, the trip has its goodbye up close
+  const startJob = () => {
+    if (nextJob(getState())?.kind === 'trip') return setTalk('trip')
+    setOff()
+    talkDone(true)
   }
 
   // Like Finch: a cheer for each habit, and when the bar fills, the full-energy sequence.
