@@ -41,12 +41,13 @@ export function Estancia({ scene, built, reveal, idle, adopting, onTap }: Props)
       const before = stages.includes(built)
       const after = reveal ? stages.includes(built + 1) : before
       if (!before && !after) return null
-      const change = before === after ? '' : before ? ' estancia--out' : ' estancia--in'
+      const entrance = anim === 'train' ? ' estancia--arrive' : ' estancia--in'
+      const change = before === after ? '' : before ? ' estancia--out' : entrance
       const parent = attachments[anim] && scene.layers.find(layer => layer.id === attachments[anim])
       const origin = parent
         ? `${100 * (parent.x + parent.w / 2 - x) / w}% ${100 * (parent.y + parent.h - y) / h}%`
         : anim === 'swing' ? '50% 4%' : undefined
-      const still = anim === 'horse' || anim === 'puppy' || anim === 'bucket' || id.includes('_sombra_')
+      const still = paucho || anim === 'horse' || anim === 'puppy' || anim === 'bucket' || id.includes('_sombra_')
       return (
         <div key={id} className={'estancia' + change + (still ? ' estancia--still' : '')}
           style={{ transformOrigin: origin, left: x / 10.24 + '%', top: y / 15.36 + '%', width: w / 10.24 + '%', height: h / 15.36 + '%' }}>

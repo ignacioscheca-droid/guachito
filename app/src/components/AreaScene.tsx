@@ -1,14 +1,14 @@
 import { Estancia } from './Estancia'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { art, type Spot } from '../game/content'
-import { AREAS, type Area, type Box, type Obra } from '../game/journey'
+import { AREAS, type Obra } from '../game/journey'
 import type { Slot } from '../game/shop'
 import { Paucho, PAUCHO_ASPECT, PAUCHO_FILL, type PauchoPose } from './Paucho'
 
 /**
  * How the obra under way looks: `plan` = not started; `charging` = the bar filling
  * (`progress` 0..1); `working` = Paucho building it (`progress` = the eight hours gone by);
- * `reveal` = the build transition (the pile shakes, dust, the obra pops up).
+ * `reveal` = the build transition (the old piece shakes, dust, the obra pops up).
  */
 export type ObraLook = { mode: 'plan' | 'charging' | 'working' | 'reveal'; progress?: number }
 
@@ -47,7 +47,6 @@ const place = (s: Spot): CSSProperties => ({
   height: `${s.h}%`,
   zIndex: s.z ?? Math.round(s.y),
 })
-const boxStyle = (b: Box): CSSProperties => ({ left: `${b.left}%`, top: `${b.top}%`, width: `${b.width}%` })
 
 const DOG_BOX = 720 / 630
 const DOG_FILL = 0.875
@@ -68,7 +67,7 @@ function seeded(n: number) {
 }
 
 /**
- * The obra of a staged area while it is being built, and its build transition: the pile
+ * The obra of a staged area while it is being built, and its build transition: the object
  * (already in the stage) shakes, dust covers it, the obra pops up from the ground, then
  * sparkles, a gold ring and confetti. Positions in % of the art.
  */
@@ -83,7 +82,7 @@ function StagedObra({ piece, look }: { piece: Obra['piece']; look: ObraLook }) {
           <i
             key={i}
             className="sobra__work"
-            style={{ left: `${b.left + b.width * (0.2 + 0.6 * v)}%`, top: `${b.top + (b.height ?? b.width / 3) * 0.8}%`, animationDelay: `${-i * 0.9}s` }}
+            style={{ left: `${b.left + b.width * (0.2 + 0.6 * v)}%`, top: `${b.top + b.height * 0.8}%`, animationDelay: `${-i * 0.9}s` }}
           />
         ))}
       </div>
@@ -93,14 +92,10 @@ function StagedObra({ piece, look }: { piece: Obra['piece']; look: ObraLook }) {
   const r = seeded(60)
   const n = 9
   // heights in % of the art's height: the dust rises from the obra's ground line
-  const h = b.height ?? (b.width * 0.5) / 1.5
+  const h = b.height
   const at = (f: number) => `${b.top + h * f}%`
   return (
     <div className="sobra" aria-hidden>
-      {piece.pile && <>
-        <img className="sobra__pile" src={art(piece.pile)} style={boxStyle(b)} alt="" />
-        <img className="sobra__obra" src={art(piece.obra)} style={boxStyle(b)} alt="" />
-      </>}
       {Array.from({ length: n * 2 }, (_, i) => {
         const along = (i % n) / (n - 1)
         const low = i < n
@@ -133,32 +128,6 @@ function StagedObra({ piece, look }: { piece: Obra['piece']; look: ObraLook }) {
           <path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" />
         </svg>
       ))}
-    </div>
-  )
-}
-
-/** Paucho cebando mate (the onboarding's mate scene), on a 10-second loop. */
-const MATE_FRAMES = ['mate_a1_base', 'mate_a2_cebando_1', 'mate_a2_cebando_2', 'mate_a3_sorbo', 'mate_a4_ahh']
-function PauchoMate({ spot, onTap }: { spot: Spot; onTap?: () => void }) {
-  return (
-    <div className="pmate" style={{ ...place(spot), aspectRatio: 640 / 990 }} onClick={onTap}>
-      {MATE_FRAMES.map((n, k) => (
-        <img key={n} src={art(n)} alt="" className={`pmate__f${k}`} draggable={false} />
-      ))}
-      <div className="pmate__steam" aria-hidden>
-        <i />
-        <i />
-        <i />
-      </div>
-    </div>
-  )
-}
-
-/** Paucho's own pose in an area (paucho_pan, paucho_pesca, paucho_saluda), breathing. */
-function PauchoPose({ image, aspect, spot, onTap }: { image: string; aspect: number; spot: Spot; onTap?: () => void }) {
-  return (
-    <div className="pmaiz" style={{ ...place(spot), aspectRatio: aspect }} onClick={onTap}>
-      <img src={art(image)} alt="" draggable={false} />
     </div>
   )
 }
@@ -283,46 +252,35 @@ function CocinaLife({ built }: { built: number }) {
   if (built < 1) return null
   return (
     <div className="alife">
-      <Glow x={31.8} y={37.5} r={8} fire />
-      <div className="alife__flame" style={{ left: '27.6%', top: '32.6%', width: '8.4%' }}>
+      <Glow x={18.2} y={38.5} r={8} fire />
+      <div className="alife__flame" style={{ left: '14.4%', top: '34.5%', width: '7.8%' }}>
         {[1, 2, 3].map((k) => (
           <img key={k} src={art(`area4_flame_${k}`)} alt="" />
         ))}
       </div>
-      <Puffs x={29.6} y={15.6} n={5} size={4.2} dx={3.5} dy={-14} seconds={4.2} />
+      <Puffs x={18} y={18} n={5} size={4.2} dx={3.5} dy={-14} seconds={4.2} />
     </div>
   )
 }
 
-/** Área 5 alive: a duck paddling (and dipping now and then), and once built, the bote bobbing. */
-function LagunaLife({ built }: { built: number }) {
+/** Área 5 alive: a duck paddling (and dipping now and then), the boat moves in Estancia. */
+function LagunaLife() {
   return (
     <div className="alife">
-      <div className="apato" style={{ left: '6%', top: '31.4%', width: '7.5%', height: '3%' }}>
+      <div className="apato" style={{ left: '31%', top: '26.7%', width: '7.5%', height: '3%' }}>
         <img className="ahen__stand" src={art('area5_pato_nada')} alt="" />
         <img className="ahen__peck" src={art('area5_pato_pica')} alt="" />
       </div>
-      {built >= 2 && <img className="abote" src={art('area5_bote')} style={{ left: '14.65%', top: '34.9%', width: '40.33%' }} alt="" />}
     </div>
   )
 }
 
-/** Área 6 alive: once the andén stands, its lanterns; once the tanque does, the train puffing at the platform. */
+/** Steam comes from the repaired engine, which is itself a scene layer. */
 function EstacionLife({ built }: { built: number }) {
+  if (built < 3) return null
   return (
     <div className="alife">
-      {built >= 2 && (
-        <>
-          <Glow x={48.8} y={35.6} r={3.6} />
-          <Glow x={72.9} y={35.6} r={3.6} delay={-1.2} />
-        </>
-      )}
-      {built >= 3 && (
-        <>
-          <img className="atren" src={art('area6_tren')} style={{ left: '78.91%', top: '35.29%', width: '21.09%' }} alt="" />
-          <Puffs x={91.5} y={37} n={4} size={3.6} dx={-4} dy={-10} seconds={3.2} />
-        </>
-      )}
+      <Puffs x={81.7} y={27} n={4} size={4.6} dx={-7} dy={-12} seconds={3.2} />
     </div>
   )
 }
@@ -361,39 +319,7 @@ function useCheer(key: number | undefined) {
   return on
 }
 
-/** The art's layers: sky, clouds crossing it, the stage (or base), and the trees swaying. */
-function Layers({ a, built }: { a: Area; built: number }) {
-  const l = a.layers
-  if (!l) return <img className="scene__bg" src={art(a.base)} alt="" />
-  return (
-    <>
-      <img className="ascene__sky" src={art(l.sky)} style={{ height: `${l.skyHeight}%` }} alt="" />
-      {l.clouds.map((c, k) => (
-        <img
-          key={c.image}
-          className="ascene__cloud"
-          src={art(c.image)}
-          style={{ top: `${c.top}%`, width: `${c.width}%`, animationDuration: `${c.seconds}s`, animationDelay: `${-c.seconds * (0.25 + 0.3 * k)}s` }}
-          alt=""
-        />
-      ))}
-      <img className="scene__bg" src={art(l.stages[Math.min(built, l.stages.length - 1)])} alt="" />
-      {l.trees.map((t, k) => (
-        <img key={t.image} className="ascene__tree" src={art(t.image)} style={{ ...boxStyle(t.box), animationDelay: `${-k * 2.1}s` }} alt="" />
-      ))}
-    </>
-  )
-}
-
-/** Tap target for a restoration or a pile, in % of the art: left, top, width, height. */
-function obraArea(o: Obra, aspect: number): { left: number; top: number; width: number; height: number } {
-  const p = o.piece
-  const h = p.box.height ?? p.box.width / aspect
-  if (!p.pile) return { ...p.box, height: h }
-  return { left: p.box.left, top: p.box.top + h * 0.58, width: p.box.width, height: h * 0.42 }
-}
-
-/** One of the areas: its art (in layers if it has them), the obras, Paucho and the dog. */
+/** One of the areas: its layers, the obras, Paucho and the dog. */
 export function AreaScene({ area, built, current, pose = 'idle', outfit, celebrateKey, dog, adopting, cardsTop, whole, className = '', onTapPaucho, say, mark, onTapObra, children }: Props) {
   const a = AREAS[area]
   const box = useRef<HTMLDivElement>(null)
@@ -419,8 +345,7 @@ export function AreaScene({ area, built, current, pose = 'idle', outfit, celebra
   }
   const left = (size.w - width) / 2
   const cur = current && a.obras[built] ? current : null
-  const sceneIdle = !!a.scene && pose === 'idle' && !cheering && !Object.values(outfit ?? {}).some(Boolean)
-  const acting = sceneIdle || (!!a.act && pose === 'idle' && !cheering)
+  const acting = pose === 'idle' && !cheering && !Object.values(outfit ?? {}).some(Boolean)
   // The workshop already includes the puppy, including before adoption.
   const showDog = dog && a.id !== 'galpon'
   const hero = a.hero
@@ -430,11 +355,9 @@ export function AreaScene({ area, built, current, pose = 'idle', outfit, celebra
   return (
     <div className={`scene ascene ${className}`} ref={box} style={{ background: `linear-gradient(${a.skyTop} ${seam}px, ${a.ground} ${seam}px)` }}>
       <div className="scene__stage ascene__stage" style={{ width, height: width * a.aspect, aspectRatio: 'auto', transform: `translate(${left}px, ${top}px)` }}>
-        {a.scene
-          ? <Estancia scene={a.scene} built={built} reveal={cur?.mode === 'reveal'} idle={sceneIdle} adopting={adopting} onTap={onTapPaucho} />
-          : <Layers a={a} built={built} />}
+        <Estancia scene={a.scene} built={built} reveal={cur?.mode === 'reveal'} idle={acting} adopting={adopting} onTap={onTapPaucho} />
         {a.life === 'cocina' && <CocinaLife built={built} />}
-        {a.life === 'laguna' && <LagunaLife built={built} />}
+        {a.life === 'laguna' && <LagunaLife />}
         {a.life === 'estacion' && <EstacionLife built={built} />}
         {cur && <StagedObra piece={a.obras[built].piece} look={cur} />}
         {showDog && <GroundShadow x={a.dog.x} y={a.dog.y} w={a.dog.h * a.aspect * 1.15} />}
@@ -443,14 +366,10 @@ export function AreaScene({ area, built, current, pose = 'idle', outfit, celebra
             <img src={art(area === 0 ? 'dog_sleep' : 'dog_sit')} alt="" />
           </div>
         )}
-        {pose && acting && a.act && (
-          <GroundShadow x={a.act.spot.x} y={a.act.spot.y} w={a.act.spot.h * a.aspect * (a.act.kind === 'mate' ? 0.62 : 0.6)} />
-        )}
+
         {pose && !acting && !(pose === 'build' && !cheering) && <GroundShadow x={hero.x} y={hero.y} w={hero.h * a.aspect * 0.72} />}
-        {pose && acting && a.act?.kind === 'mate' && <PauchoMate spot={a.act.spot} onTap={onTapPaucho} />}
-        {pose && acting && a.act?.kind === 'pose' && <PauchoPose image={a.act.image} aspect={a.act.aspect} spot={a.act.spot} onTap={onTapPaucho} />}
         {mark && a.obras[built] && (
-          <ObraMark area={obraArea(a.obras[built], a.aspect)} kind={mark} heroX={hero.x} onTap={onTapObra} />
+          <ObraMark area={a.obras[built].piece.box} kind={mark} heroX={hero.x} onTap={onTapObra} />
         )}
         {say && (
           <span key={say} className="ascene__say" style={{ left: `${hero.x}%`, bottom: `${100 - hero.y + hero.h + 1}%` }}>
@@ -462,7 +381,7 @@ export function AreaScene({ area, built, current, pose = 'idle', outfit, celebra
           <Paucho
             pose={cheering ? 'celebrate' : pose}
             outfit={outfit}
-            celebrateKey={a.act ? undefined : celebrateKey}
+            celebrateKey={celebrateKey}
             className="ascene__paucho"
             style={{ ...place({ ...hero, y: hero.y + 0.2, h: hero.h / PAUCHO_FILL }), aspectRatio: PAUCHO_ASPECT }}
             onTap={onTapPaucho}

@@ -100,12 +100,12 @@ function fly(from: Element, to: Element | null, icon: string) {
   ).onfinish = () => el.remove()
 }
 
-/** The job's picture: a crop of its art, or its emoji. */
+/** The job's picture: its full sprite, or its emoji. */
 export function JobThumb({ job }: { job: Job }) {
   if (job.kind === 'build') {
     const p = AREAS[job.area].obras[job.obra].piece
     return (
-      <span className={p.pile ? 'jobthumb' : 'jobthumb jobthumb--whole'}>
+      <span className="jobthumb jobthumb--whole">
         <img src={art(p.obra)} alt="" />
       </span>
     )

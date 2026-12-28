@@ -2,10 +2,10 @@ import estancia from './estancia.json'
 import type { Spot } from './content'
 
 /** left, top, width in % of the art (top and height in % of its height). */
-export type Box = { left: number; top: number; width: number; height?: number }
+export type Box = { left: number; top: number; width: number; height: number }
 
-// Layered areas use the box as a tap target. Older stages also need a pile overlay.
-export type Piece = { obra: string; pile?: string; box: Box }
+// Whole sprite for the job icon and independent tap target in the scene.
+export type Piece = { obra: string; box: Box }
 
 export type Obra = {
   id: string
@@ -23,23 +23,12 @@ export type Obra = {
 export type Area = {
   id: string
   name: string
-  /** Art of the area (before any obra, or finished when its obras are `cut`). */
+  /** Static preview of the area before its first restoration. */
   base: string
   /** Height / width of the art. */
   aspect: number
   /** Independent sprites in paint order, with the stages in which each is visible. */
-  scene?: (typeof estancia)[number]
-  /**
-   * The art in layers: a cloudless sky (`skyHeight` % of the art), clouds crossing it, the
-   * scene for each number of obras built (no sky, no trees), the trees on top.
-   */
-  layers?: {
-    sky: string
-    skyHeight: number
-    stages: string[]
-    clouds: { image: string; top: number; width: number; seconds: number }[]
-    trees: { image: string; box: Box }[]
-  }
+  scene: (typeof estancia)[number]
   /** Colours above and below the art when the screen is taller than it. */
   skyTop: string
   ground: string
@@ -51,9 +40,7 @@ export type Area = {
   /** Where Paucho and the dog stand (x % of width; y, h % of height). */
   hero: Spot
   dog: Spot
-  /** Paucho's own thing to do here while he isn't building, and where (Área 1: cebar mate). */
-  act?: { kind: 'mate'; spot: Spot } | { kind: 'pose'; image: string; aspect: number; spot: Spot }
-  /** Little things that move (see AreaLife). */
+  /** Ambient effects rendered on top of the layers. */
   life?: 'cocina' | 'laguna' | 'estacion'
   /** Paucho's line when the area opens. */
   intro: string
@@ -200,32 +187,18 @@ export const AREAS: Area[] = [
   },
   {
     id: 'cocina',
-    name: 'La cocina',
-    base: 'area4_etapa0',
+    name: 'El quincho',
+    base: 'estancia/llegada4',
+    scene: estancia[3],
     aspect: 1.5,
-    layers: {
-      sky: 'area4_sky',
-      skyHeight: 26.04,
-      stages: ['area4_scene_0', 'area4_scene_1', 'area4_scene_2', 'area4_scene_3'],
-      clouds: [
-        { image: 'area4_cloud_1', top: 4, width: 32.23, seconds: 220 },
-        { image: 'area4_cloud_2', top: 9, width: 24.41, seconds: 180 },
-        { image: 'area4_cloud_3', top: 2, width: 16.6, seconds: 150 },
-      ],
-      trees: [
-        { image: 'area4_tree_l', box: { left: 0.0, top: 13.02, width: 19.63 } },
-        { image: 'area4_tree_r', box: { left: 81.64, top: 13.02, width: 18.36 } },
-      ],
-    },
-    skyTop: '#55aafe',
-    ground: '#fca83b',
+    skyTop: '#409ffc',
+    ground: '#cdb9aa',
     cardsAt: 0.69,
     focusY: 0.38,
-    hero: { x: 52, y: 62, h: 21 },
-    act: { kind: 'pose', image: 'paucho_pan', aspect: 1.017, spot: { x: 52, y: 62, h: 21 } },
-    dog: { x: 34, y: 63, h: 7.5 },
+    hero: { x: 36, y: 65, h: 20 },
+    dog: { x: 53, y: 66, h: 7.5 },
     life: 'cocina',
-    intro: 'Con Lucero en casa, nos merecemos una buena cocina. ¿Arrancamos por el horno?',
+    intro: 'El quincho quedó medio abandonado. ¿Me ayudás a arreglar el horno?',
     obras: [
       {
         id: 'horno',
@@ -233,25 +206,25 @@ export const AREAS: Area[] = [
         the: 'el horno de barro',
         emoji: '🔥',
         steps: ['Barro', 'Ladrillos', 'Cúpula', 'Leña'],
-        piece: { obra: 'area4_obra_horno', pile: 'area4_pila_horno', box: { left: 2.44, top: 14.84, width: 57.62, height: 37.43 } },
+        piece: restoration(3, 0, 'a4_horno1'),
         done: '¡Ya calienta! Esta noche hay pan casero.',
       },
       {
-        id: 'mesa',
-        name: 'La mesa',
-        the: 'la mesa',
-        emoji: '🍞',
-        steps: ['Tablas', 'Patas', 'Bancos', 'Mantel'],
-        piece: { obra: 'area4_obra_mesa', pile: 'area4_pila_mesa', box: { left: 44.63, top: 33.07, width: 55.37, height: 22.66 } },
-        done: 'Una mesa larga, para que entren todos.',
+        id: 'mesa', // Legacy save ID for the second job.
+        name: 'La parrilla',
+        the: 'la parrilla',
+        emoji: '🌽',
+        steps: ['Ladrillos', 'Rejilla', 'Carbón', 'Brasas'],
+        piece: restoration(3, 1, 'a4_parrilla1'),
+        done: '¡Mirá esas brasas! Ya puse las verduras en la parrilla.',
       },
       {
         id: 'parra',
-        name: 'La parra',
-        the: 'la parra',
+        name: 'La mesa bajo la parra',
+        the: 'la mesa bajo la parra',
         emoji: '🍇',
-        steps: ['Postes', 'Alambres', 'Plantines', 'Racimos'],
-        piece: { obra: 'area4_obra_parra', pile: 'area4_pila_parra', box: { left: 37.21, top: 15.89, width: 62.79, height: 40.69 } },
+        steps: ['Postes', 'Parra', 'Bancos', 'Mesa'],
+        piece: restoration(3, 2, 'a4_parra1'),
         done: 'Sombra y uvas. ¡Qué lindo lugar para comer!',
       },
     ],
@@ -259,89 +232,61 @@ export const AREAS: Area[] = [
   {
     id: 'laguna',
     name: 'La laguna',
-    base: 'area5_etapa0',
+    base: 'estancia/llegada5',
+    scene: estancia[4],
     aspect: 1.5,
-    layers: {
-      sky: 'area5_sky',
-      skyHeight: 26.04,
-      stages: ['area5_scene_0', 'area5_scene_1', 'area5_scene_2', 'area5_scene_3'],
-      clouds: [
-        { image: 'area5_cloud_1', top: 4, width: 32.23, seconds: 220 },
-        { image: 'area5_cloud_2', top: 9, width: 24.41, seconds: 180 },
-        { image: 'area5_cloud_3', top: 2, width: 16.6, seconds: 150 },
-      ],
-      trees: [
-        { image: 'area5_tree_l', box: { left: 0.0, top: 1.76, width: 36.33 } },
-        { image: 'area5_tree_r', box: { left: 62.21, top: 1.82, width: 37.79 } },
-      ],
-    },
-    skyTop: '#55aafe',
-    ground: '#fca83b',
+    skyTop: '#40a5fa',
+    ground: '#94bb68',
     cardsAt: 0.69,
     focusY: 0.38,
-    hero: { x: 56, y: 63, h: 21 },
-    act: { kind: 'pose', image: 'paucho_pesca', aspect: 0.84, spot: { x: 56, y: 63, h: 23 } },
-    dog: { x: 38, y: 64, h: 7.5 },
+    hero: { x: 49, y: 65, h: 20 },
+    dog: { x: 33, y: 66, h: 7.5 },
     life: 'laguna',
-    intro: 'Al fondo del campo hay una laguna. Con un muelle vamos a poder pescar.',
+    intro: 'Al fondo del campo hay una laguna. ¿Arreglamos el muelle para ir a pescar?',
     obras: [
       {
         id: 'muelle',
         name: 'El muelle',
         the: 'el muelle',
         emoji: '🪵',
-        steps: ['Pilotes', 'Tablones', 'Clavos', 'Baranda'],
-        piece: { obra: 'area5_obra_muelle', pile: 'area5_pila_muelle', box: { left: 45.21, top: 33.07, width: 54.79, height: 23.83 } },
-        done: '¡Qué lindo muelle! Se ve todo el agua desde acá.',
+        steps: ['Pilotes', 'Tablones', 'Clavos', 'Refuerzos'],
+        piece: restoration(4, 0, 'a5_muelle1'),
+        done: '¡Qué lindo muelle! ¡Desde acá se ven los peces!',
       },
       {
         id: 'bote',
         name: 'El bote',
         the: 'el bote',
         emoji: '🛶',
-        steps: ['Casco', 'Pintura', 'Remos', 'Soga'],
-        piece: { obra: 'area5_obra_bote', pile: 'area5_pila_bote', box: { left: 0.0, top: 33.98, width: 59.28, height: 30.14 } },
+        steps: ['Casco', 'Pintura', 'Remos', 'Barniz'],
+        piece: restoration(4, 1, 'a5_bote1'),
         done: 'El bote ya flota. ¿Nos vamos a remar un rato?',
       },
       {
         id: 'rincon',
-        name: 'El rincón de pesca',
-        the: 'el rincón de pesca',
+        name: 'El refugio de pesca',
+        the: 'el refugio de pesca',
         emoji: '🎣',
-        steps: ['Banquito', 'Cañas', 'Balde', 'Carnada'],
-        piece: { obra: 'area5_obra_rincon', pile: 'area5_pila_rincon', box: { left: 60.35, top: 28.26, width: 39.06, height: 31.12 } },
-        done: 'Listo el rincón de pesca. ¡A ver quién saca la primera tararira!',
+        steps: ['Postes', 'Toldo', 'Banco', 'Cañas'],
+        piece: restoration(4, 2, 'a5_refugio1'),
+        done: 'Listo el refugio de pesca. ¡A ver quién saca la primera tararira!',
       },
     ],
   },
   {
     id: 'estacion',
     name: 'La estación',
-    base: 'area6_etapa0',
+    base: 'estancia/llegada6',
+    scene: estancia[5],
     aspect: 1.5,
-    layers: {
-      sky: 'area6_sky',
-      skyHeight: 26.04,
-      stages: ['area6_scene_0', 'area6_scene_1', 'area6_scene_2', 'area6_scene_3'],
-      clouds: [
-        { image: 'area6_cloud_1', top: 4, width: 32.23, seconds: 220 },
-        { image: 'area6_cloud_2', top: 9, width: 24.41, seconds: 180 },
-        { image: 'area6_cloud_3', top: 2, width: 16.6, seconds: 150 },
-      ],
-      trees: [
-        { image: 'area6_tree_l', box: { left: 0.0, top: 13.61, width: 20.41 } },
-        { image: 'area6_tree_r', box: { left: 77.34, top: 14.0, width: 22.66 } },
-      ],
-    },
-    skyTop: '#55aafe',
-    ground: '#fca83b',
+    skyTop: '#42a7fe',
+    ground: '#929db5',
     cardsAt: 0.69,
     focusY: 0.38,
-    hero: { x: 50, y: 62, h: 21 },
-    act: { kind: 'pose', image: 'paucho_saluda', aspect: 0.64, spot: { x: 50, y: 62, h: 22 } },
-    dog: { x: 33, y: 63, h: 7.5 },
+    hero: { x: 43, y: 65, h: 20 },
+    dog: { x: 27, y: 66, h: 7.5 },
     life: 'estacion',
-    intro: 'Por el campo pasan las vías. ¿Y si armamos una estación para que pare el tren?',
+    intro: 'Hace años que el tren no sale de acá. ¿Le damos vida a la estación?',
     obras: [
       {
         id: 'estacion',
@@ -349,7 +294,7 @@ export const AREAS: Area[] = [
         the: 'la estación',
         emoji: '🏠',
         steps: ['Paredes', 'Tejas', 'Ventanas', 'Galería'],
-        piece: { obra: 'area6_obra_estacion', pile: 'area6_pila_estacion', box: { left: 0.0, top: 18.68, width: 85.84, height: 31.77 } },
+        piece: restoration(5, 0, 'a6_estacion1'),
         done: '¡Tenemos estación! Ya parece un pueblo.',
       },
       {
@@ -357,18 +302,18 @@ export const AREAS: Area[] = [
         name: 'El andén',
         the: 'el andén',
         emoji: '🔔',
-        steps: ['Ladrillos', 'Escalones', 'Banco', 'Campana'],
-        piece: { obra: 'area6_obra_anden', pile: 'area6_pila_anden', box: { left: 7.62, top: 32.68, width: 82.03, height: 20.31 } },
-        done: 'Con el andén, la gente espera el tren sentadita.',
+        steps: ['Ladrillos', 'Escalones', 'Banco', 'Macetas'],
+        piece: restoration(5, 1, 'a6_anden1'),
+        done: '¡Ya podemos esperar el tren en el banco del andén!',
       },
       {
-        id: 'tanque',
-        name: 'El tanque de agua',
-        the: 'el tanque de agua',
+        id: 'tanque', // Legacy save ID for the last job.
+        name: 'La locomotora',
+        the: 'la locomotora',
         emoji: '🚂',
-        steps: ['Torre', 'Tanque', 'Caño', 'Agua'],
-        piece: { obra: 'area6_obra_tanque', pile: 'area6_pila_tanque', box: { left: 69.04, top: 18.75, width: 30.96, height: 29.1 } },
-        done: '¡Pita el tren! Paró a cargar agua en nuestra estación.',
+        steps: ['Ruedas', 'Caldera', 'Pintura', 'Vapor'],
+        piece: restoration(5, 2, 'a6_tren1'),
+        done: '¡Mirá el vapor! El tren vuelve a andar.',
       },
     ],
   },

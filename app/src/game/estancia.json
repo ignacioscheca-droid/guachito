@@ -93,5 +93,65 @@
       {"id":"a3_balde","src":"a3_balde","x":464,"y":879,"w":134,"h":114,"stages":[0],"anim":"bucket","pivot":[0.5,1]}
     ],
     "hit": [[22,328,400,270],[567,335,327,261],[4,701,171,182]]
+  },
+  {
+    "layers": [
+      {"id":"a4_fondo","src":"a4_fondo","x":0,"y":0,"w":1024,"h":1536,"stages":[0,1,2,3],"anim":"","pivot":[0.5,1]},
+      {"id":"a4_nube1","src":"a1_area1_cloud_1","x":205,"y":53,"w":221,"h":94,"stages":[0,1,2,3],"anim":"cloud","pivot":[0.5,1]},
+      {"id":"a4_nube2","src":"a1_area1_cloud_2","x":532,"y":15,"w":201,"h":91,"stages":[0,1,2,3],"anim":"cloud","pivot":[0.5,1]},
+      {"id":"a4_sombra_horno","src":"a1_sombra_casa","x":0,"y":792,"w":382,"h":65,"stages":[0,1,2,3],"anim":"","pivot":[0.5,1]},
+      {"id":"a4_horno0","src":"a4_horno0","x":0,"y":275,"w":382,"h":565,"stages":[0],"anim":"","pivot":[0.5,1]},
+      {"id":"a4_horno1","src":"a4_horno1","x":0,"y":275,"w":382,"h":565,"stages":[1,2,3],"anim":"","pivot":[0.5,1]},
+      {"id":"a4_sombra_parrilla","src":"a1_sombra_casa","x":365,"y":710,"w":278,"h":65,"stages":[0,1,2,3],"anim":"","pivot":[0.5,1]},
+      {"id":"a4_parrilla0","src":"a4_parrilla0","x":365,"y":429,"w":278,"h":329,"stages":[0,1],"anim":"","pivot":[0.5,1]},
+      {"id":"a4_parrilla1","src":"a4_parrilla1","x":365,"y":429,"w":278,"h":329,"stages":[2,3],"anim":"","pivot":[0.5,1]},
+      {"id":"a4_sombra_parra","src":"a1_sombra_casa","x":599,"y":808,"w":425,"h":65,"stages":[0,1,2,3],"anim":"","pivot":[0.5,1]},
+      {"id":"a4_parra0","src":"a4_parra0","x":599,"y":244,"w":425,"h":612,"stages":[0,1,2],"anim":"","pivot":[0.5,1]},
+      {"id":"a4_parra1","src":"a4_parra1","x":599,"y":244,"w":425,"h":612,"stages":[3],"anim":"","pivot":[0.5,1]},
+      {"id":"a4_sombra_paucho","src":"a1_sombra_casa","x":254,"y":967,"w":220,"h":58,"stages":[0,1,2,3],"anim":"","pivot":[0.5,1]},
+      {"id":"a4_g_idle","src":"a1_g_idle","x":264,"y":693,"w":200,"h":307,"stages":[0],"anim":"breath","pivot":[0.5,1]},
+      {"id":"a4_g_pan","src":"a4_g_pan","x":216,"y":708,"w":297,"h":292,"stages":[1,2,3],"anim":"breath","pivot":[0.5,1]}
+    ],
+    "hit": [[0,275,382,565],[365,429,278,329],[599,244,425,612]]
+  },
+  {
+    "layers": [
+      {"id":"a5_fondo","src":"a5_fondo","x":0,"y":0,"w":1024,"h":1536,"stages":[0,1,2,3],"anim":"","pivot":[0.5,1]},
+      {"id":"a5_nube1","src":"a1_area1_cloud_1","x":205,"y":53,"w":221,"h":94,"stages":[0,1,2,3],"anim":"cloud","pivot":[0.5,1]},
+      {"id":"a5_nube2","src":"a1_area1_cloud_2","x":532,"y":15,"w":201,"h":91,"stages":[0,1,2,3],"anim":"cloud","pivot":[0.5,1]},
+      {"id":"a5_sombra_muelle","src":"a1_sombra_casa","x":488,"y":782,"w":536,"h":65,"stages":[0,1,2,3],"anim":"","pivot":[0.5,1]},
+      {"id":"a5_muelle0","src":"a5_muelle0","x":488,"y":526,"w":536,"h":304,"stages":[0],"anim":"","pivot":[0.5,1]},
+      {"id":"a5_muelle1","src":"a5_muelle1","x":488,"y":526,"w":536,"h":304,"stages":[1,2,3],"anim":"","pivot":[0.5,1]},
+      {"id":"a5_sombra_bote","src":"a1_sombra_casa","x":130,"y":626,"w":292,"h":65,"stages":[0,1,2,3],"anim":"","pivot":[0.5,1]},
+      {"id":"a5_bote0","src":"a5_bote0","x":130,"y":509,"w":292,"h":165,"stages":[0,1],"anim":"boat","pivot":[0.5,1]},
+      {"id":"a5_bote1","src":"a5_bote1","x":130,"y":509,"w":292,"h":165,"stages":[2,3],"anim":"boat","pivot":[0.5,1]},
+      {"id":"a5_sombra_refugio","src":"a1_sombra_casa","x":672,"y":621,"w":332,"h":65,"stages":[0,1,2,3],"anim":"","pivot":[0.5,1]},
+      {"id":"a5_refugio0","src":"a5_refugio0","x":672,"y":273,"w":332,"h":396,"stages":[0,1,2],"anim":"","pivot":[0.5,1]},
+      {"id":"a5_refugio1","src":"a5_refugio1","x":672,"y":273,"w":332,"h":396,"stages":[3],"anim":"","pivot":[0.5,1]},
+      {"id":"a5_sombra_paucho","src":"a1_sombra_casa","x":388,"y":974,"w":220,"h":58,"stages":[0,1,2,3],"anim":"","pivot":[0.5,1]},
+      {"id":"a5_g_idle","src":"a1_g_idle","x":398,"y":700,"w":200,"h":307,"stages":[0],"anim":"breath","pivot":[0.5,1]},
+      {"id":"a5_g_pesca","src":"a5_g_pesca","x":366,"y":692,"w":265,"h":315,"stages":[1,2,3],"anim":"breath","pivot":[0.5,1]}
+    ],
+    "hit": [[488,526,536,304],[130,509,292,165],[672,273,332,396]]
+  },
+  {
+    "layers": [
+      {"id":"a6_fondo","src":"a6_fondo","x":0,"y":0,"w":1024,"h":1536,"stages":[0,1,2,3],"anim":"","pivot":[0.5,1]},
+      {"id":"a6_nube1","src":"a1_area1_cloud_1","x":205,"y":53,"w":221,"h":94,"stages":[0,1,2,3],"anim":"cloud","pivot":[0.5,1]},
+      {"id":"a6_nube2","src":"a1_area1_cloud_2","x":532,"y":15,"w":201,"h":91,"stages":[0,1,2,3],"anim":"cloud","pivot":[0.5,1]},
+      {"id":"a6_sombra_estacion","src":"a1_sombra_casa","x":0,"y":736,"w":559,"h":65,"stages":[0,1,2,3],"anim":"","pivot":[0.5,1]},
+      {"id":"a6_estacion0","src":"a6_estacion0","x":0,"y":159,"w":559,"h":625,"stages":[0],"anim":"","pivot":[0.5,1]},
+      {"id":"a6_estacion1","src":"a6_estacion1","x":0,"y":159,"w":559,"h":625,"stages":[1,2,3],"anim":"","pivot":[0.5,1]},
+      {"id":"a6_sombra_anden","src":"a1_sombra_casa","x":0,"y":891,"w":542,"h":65,"stages":[0,1,2,3],"anim":"","pivot":[0.5,1]},
+      {"id":"a6_anden0","src":"a6_anden0","x":0,"y":678,"w":542,"h":261,"stages":[0,1],"anim":"","pivot":[0.5,1]},
+      {"id":"a6_anden1","src":"a6_anden1","x":0,"y":678,"w":542,"h":261,"stages":[2,3],"anim":"","pivot":[0.5,1]},
+      {"id":"a6_sombra_tren","src":"a1_sombra_casa","x":493,"y":841,"w":525,"h":65,"stages":[0,1,2,3],"anim":"","pivot":[0.5,1]},
+      {"id":"a6_tren0","src":"a6_tren0","x":493,"y":411,"w":525,"h":478,"stages":[0,1,2],"anim":"","pivot":[0.5,1]},
+      {"id":"a6_tren1","src":"a6_tren1","x":493,"y":411,"w":525,"h":478,"stages":[3],"anim":"train","pivot":[0.5,1]},
+      {"id":"a6_sombra_paucho","src":"a1_sombra_casa","x":330,"y":979,"w":220,"h":58,"stages":[0,1,2,3],"anim":"","pivot":[0.5,1]},
+      {"id":"a6_g_idle","src":"a1_g_idle","x":340,"y":705,"w":200,"h":307,"stages":[0,1,2],"anim":"breath","pivot":[0.5,1]},
+      {"id":"a6_g_saluda","src":"a6_g_saluda","x":341,"y":702,"w":198,"h":310,"stages":[3],"anim":"breath","pivot":[0.5,1]}
+    ],
+    "hit": [[0,159,559,625],[0,678,542,261],[493,411,525,478]]
   }
 ]

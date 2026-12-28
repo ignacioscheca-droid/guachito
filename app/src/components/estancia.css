@@ -41,6 +41,15 @@
 @keyframes campo-fuego { 0% { opacity: 1 } 33.333% { opacity: 0 } }
 @keyframes campo-veleta { 0% { opacity: 1 } 83.333% { opacity: 0 } }
 @keyframes campo-perfil { 0% { opacity: 0 } 83.333% { opacity: 1 } }
+.estancia-boat { animation: bote-bob 3.6s ease-in-out infinite; }
+.estancia--arrive {
+  transform-origin: 0 56%;
+  animation: campo-entra 1350ms steps(1, end) both, campo-tren 820ms ease-out 1350ms both;
+}
+@keyframes campo-tren {
+  from { transform: scale(.74); }
+  to { transform: scale(1); }
+}
 @media (prefers-reduced-motion: reduce) {
   .estancia, .estancia > img { animation: none; }
   .estancia--out, .estancia-side, .estancia-fire2, .estancia-fire3 { visibility: hidden; }
