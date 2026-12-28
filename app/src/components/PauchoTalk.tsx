@@ -8,8 +8,8 @@ export type TalkPose = 'b1_saluda' | 'b2_habla' | 'b4_contento' | 'b5_ofrece' | 
 /**
  * Paucho talking to you up close, like when he offers you a mate in the onboarding: he
  * comes up over the screen (the scene dims behind him), and what he says types out in a
- * bubble that comes from him, his mouth moving while it does. `onNext` = tap anywhere to go
- * on (once the line is out); `children` = the buttons under the bubble instead.
+ * bubble that comes from him, his mouth moving while it does. A tap while it types
+ * puts the whole line out; `onNext` = tap anywhere to go on after that; `children` = the buttons under the bubble instead.
  */
 export function PauchoTalk({
   pose,
@@ -28,7 +28,7 @@ export function PauchoTalk({
   above?: ReactNode
   children?: ReactNode
 }) {
-  const { shown, talking, done } = useTalk(text, 300)
+  const { shown, talking, done, finish } = useTalk(text, 300, false)
   // while he talks, his mouth opens and shuts
   const [open, setOpen] = useState(false)
   useEffect(() => {
@@ -38,7 +38,7 @@ export function PauchoTalk({
   }, [talking])
 
   return (
-    <div className={`ptalk${compact ? ' ptalk--compact' : ''}`} onClick={done && onNext ? onNext : undefined}>
+    <div className={`ptalk${compact ? ' ptalk--compact' : ''}`} onClick={done ? onNext : finish}>
       {above && <div className="ptalk__above">{above}</div>}
       <div className="ptalk__guy mi-medio" key={pose}>
         <img src={art(`mate_${pose}_cerrada`)} alt="" />

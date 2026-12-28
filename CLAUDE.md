@@ -7,8 +7,8 @@ brings back a story and a ranch item. The owner uses it for a real one-week test
 ## Gauchito 2 on main
 
 The main build at `/guachito/` now runs Gauchito 2. It reads `gauchito.v2` in localStorage
-and leaves the legacy `guachito.v1` save untouched. The separate `areas` branch is still
-published at `/guachito/areas/`. Both URLs share storage in the same browser profile. Since 2026-10-23 it takes the daily notifications: its own `sw.js` (reads the
+and leaves the legacy `guachito.v1` save untouched. `/guachito/areas/` is built from the
+same main commit (deploy.yml, for the phones that installed it there); the `areas` branch is no longer published. Both URLs share storage in the same browser profile. Since 2026-10-23 it takes the daily notifications: its own `sw.js` (reads the
 "gauchito-v2" IndexedDB snapshot, talks about the obras), and `PUSH_SUBSCRIPTION` holds
 this build's subscription. When a job starts, the app asks `push-worker/` (on main, a Cloudflare Worker with a Durable Object alarm) for a push when it ends: `PUSH_WORKER_URL` in push.ts (https://gauchito-push.ignacioscheca.workers.dev, live since 2026-12-10). Paucho asks first with his own pop-up (`NotifAsk` in
 Welcomes.tsx, after a job starts; `shouldAskPush` in push.ts: up to 3 times, 2 days apart),
@@ -135,8 +135,8 @@ and only "¡Sí, avisame!" opens the phone's dialog. Its design is the owner's, 
   - Habits are Finch-sized cards (3½ in view, the last cut by the tab bar). "✓ N" and ✏️ chips sit above them. No text floats over the scene.
   - The tab bar is Royal Match's: icons only, and the chosen tab is wider, lit, with its icon raised over its name.
   - Characters stand on the art: a soft ground shadow (`.ashadow`, token `--ground-shadow`) sits under Paucho, the dog and the hens (`GroundShadow` in AreaScene.tsx) and under Paucho and the dog in the Casita (`FloorShadow` in RoomScene.tsx); the owner said they looked like stickers without it (2026-10-31).
-- **Paucho talks to you (the owner's rule, for everything):** up close, like the onboarding's mate (`PauchoTalk`, with the `mate_b*` close-ups, mouth moving while the line types out), or in a bubble over his head in the field (`AreaScene` `say`). When he is up close, the Paucho in the field steps out.
-  - **The bar fills** (`FullTalk`): Home counts to the top while he says "¡Yujuuu!" in the field. Then he comes up close to thank you, and the day's herraduras fly from his hand to the counter. Next he tells you what he'll build and until when; "¡Dale, Paucho!" sets him off and he says "¡Toc, toc! Te aviso cuando esté". Each line has three variants.
+- **Paucho talks to you (the owner's rule, for everything):** up close, like the onboarding's mate (`PauchoTalk`, with the `mate_b*` close-ups, mouth moving while the line types out; a tap while it types puts the whole line out, the next one goes on), or in a bubble over his head in the field (`AreaScene` `say`). When he is up close, the Paucho in the field steps out.
+  - **The bar fills** (`FullTalk`): Home counts to the top while he says "¡Yujuuu!" in the field. Then he comes up close to thank you, and the day's herraduras fly from his hand to the counter. A tap sets him off (`setOff` in game/setOff.ts) and he says "¡Toc, toc! Te aviso cuando esté" in the field: no message about when the obra ends (owner, 2026-12-28; the bar's countdown says it). From Home's full bar it starts right there.
   - **Back with an obra finished,** all in Home: Paucho greets you up close ("¿La vemos?", the obra still under its pile behind him). "¡A ver!" builds it in place; a dot fills on the area's progress (●●○), and he shows it to you up close. Then the next obra's materials glow and he invites you to it. Its icon is at the end of the bar. The last obra of an area goes on to `Reveal`'s area celebration.
   - **The area celebration (`AreaDone` in Reveal.tsx),** told in beats, never as one poster: the camera opens on the whole area, the title and the area's chip drop, Paucho jumps in big with confetti, `AREA_COINS` (50) fly from his hand to the counter (granted in `completeJob`), then he comes up close (`PauchoTalk`, Claude Design board "6b · Paucho invita a seguir") to say what's next. A tap skips to him; the test menu plays it without saving. Mockup: `design/mockups/area_completada/`.
 - **Paucho's voice (doc 06 «Memoria y voz», since 2026-12-06):** everything he says by chance goes through
@@ -200,6 +200,10 @@ and only "¡Sí, avisame!" opens the phone's dialog. Its design is the owner's, 
     without art show as wooden signs.
   - Areas are a base image plus one piece per obra (`Piece` in journey.ts). Clothes are
     overlays per pose (`WEAR` in `src/game/shop.ts`).
+- **Screen edges (`src/game/screenEdges.ts`, 2026-12-28):** the strips iPhone leaves outside an installed page (behind
+  the clock, and on some iOS versions under the tab bar, WebKit bug 313800) take the color of the screen's own edges:
+  theme-color and body = top, html = bottom. The status bar style (`default`) is fixed when the icon is added, so changing
+  that meta would need reinstalling the app (and its save goes with it).
 - **Sound and touch (`src/game/sound.ts`):**
   - **Music:** the owner's "At Peace With the Plains", with its silences trimmed, is `public/audio/musica.m4a`. It loops through a Web Audio gain, because iPhone ignores an audio element's volume. It starts with the first touch and stops while the app is hidden.
   - **Effects:** synthesized, with no files, and relaxed (owner, 2026-12-11: the old ones sounded like

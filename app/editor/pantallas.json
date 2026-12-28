@@ -812,11 +812,6 @@
    "when": ""
   },
   {
-   "id": "frase-sale_trabajar",
-   "title": "Qué va a construir",
-   "when": "{obra} es la obra y {hora}, a qué hora termina."
-  },
-  {
    "id": "frase-sale_campo",
    "title": "Sale a trabajar",
    "when": ""

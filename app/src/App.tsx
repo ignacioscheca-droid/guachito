@@ -30,6 +30,7 @@ import { duoMate, refreshDuo, useDuo } from './game/duo'
 import type { DuoView } from './game/duoHub'
 import { setErrorScreen } from './game/errorLog'
 import { shouldAskPush } from './game/push'
+import { setOff } from './game/setOff'
 
 type View = 'tabs' | 'reveal'
 
@@ -68,8 +69,8 @@ export default function App() {
   /** A welcome's button: Áreas is the Mapa tab. */
   const goTo = (u: Unlock) => setTab(u === 'areas' ? 'mapa' : u)
   const [view, setView] = useState<View>('tabs')
-  // Paucho up close when the bar is full: thanks (and the herraduras), then what he'll build
-  const [talk, setTalk] = useState<'thanks' | 'work' | null>(null)
+  // Paucho up close when the bar is full: thanks (and the herraduras), and a tap sets him off
+  const [talk, setTalk] = useState(false)
   // what Paucho says in the field for a moment
   const [fieldSay, setFieldSay] = useState<string | null>(null)
   // a finished obra seen from Home that also closed its area: the area's celebration
@@ -172,7 +173,6 @@ export default function App() {
   }, [view, tab, s.onboarded])
 
 
-  const startJob = () => setTalk('work')
   const reveal = () => {
     setRevealAt('obra')
     setView('reveal')
@@ -184,16 +184,26 @@ export default function App() {
   // the mate recalentado by the habit that also filled the bar: said after the full bar's talk
   const laterSay = useRef<string | null>(null)
   const talkDone = (started: boolean) => {
-    setTalk(null)
+    setTalk(false)
     setFullPending(false)
     setTab('inicio')
     const warm = laterSay.current
     laterSay.current = null
-    if (warm) say(warm, 6000)
+    // first he says he's off, then what was waiting (the mate recalentado, an encargo)
+    if (started) say(voice.say('sale_campo'), warm ? 2500 : 5000)
+    if (warm) {
+      if (started) window.setTimeout(() => say(warm, 4000), 2600)
+      else say(warm, 6000)
+    }
     if (!started) return
-    if (!warm) say(voice.say('sale_campo'))
     // he just set off for eight hours: the moment to offer to let you know
-    if (shouldAskPush(getState())) window.setTimeout(() => setAskPush(true), 5200)
+    if (shouldAskPush(getState())) window.setTimeout(() => setAskPush(true), warm ? 6800 : 5200)
+  }
+
+  // Home's bar, already full: the obra starts right there
+  const startJob = () => {
+    setOff()
+    talkDone(true)
   }
 
   // Like Finch: a cheer for each habit, and when the bar fills, the full-energy sequence.
@@ -213,7 +223,7 @@ export default function App() {
       // field, then he comes up close to thank you and hand them over
       setFullPending(true)
       say(voice.say('barra_llena'), 1300)
-      window.setTimeout(() => setTalk('thanks'), 1400)
+      window.setTimeout(() => setTalk(true), 1400)
       return
     }
     if (warm) {
@@ -293,7 +303,7 @@ export default function App() {
               remainingMs={remaining}
               onCompleteHabit={completeHabit}
               fullPending={fullPending}
-              hidePaucho={reviewOn || talk != null || lockedTap != null || (s.dog.arrived && !s.dog.name)}
+              hidePaucho={reviewOn || talk || lockedTap != null || (s.dog.arrived && !s.dog.name)}
               say={fieldSay}
               onAreaDone={() => {
                 setRevealAt('area')
@@ -370,7 +380,7 @@ export default function App() {
           }}
         />
       )}
-      {talk && <FullTalk start={talk} onCoinsLanded={() => setFullPending(false)} onDone={talkDone} />}
+      {talk && <FullTalk onCoinsLanded={() => setFullPending(false)} onDone={talkDone} />}
       {welcome && s.dog.arrived && !s.dog.name && <DogArrival />}
       {welcome && !(s.dog.arrived && !s.dog.name) && s.unlockQueue.length > 0 && <UnlockWelcome tab={s.unlockQueue[0]} onGo={goTo} />}
       {welcome && askPush && !(s.dog.arrived && !s.dog.name) && s.unlockQueue.length === 0 && <NotifAsk onClose={() => setAskPush(false)} />}

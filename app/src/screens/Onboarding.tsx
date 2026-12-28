@@ -29,8 +29,9 @@ function preload() {
   })
 }
 
-/** Types `text` out after `delayMs`; `talking` is true while letters are appearing. */
-export function useTalk(text: string, delayMs = 0) {
+/** Types `text` out after `delayMs`; `talking` is true while letters are appearing.
+ * A tap anywhere while it types puts the whole line out; with `tapAnywhere` off, `finish` does. */
+export function useTalk(text: string, delayMs = 0, tapAnywhere = true) {
   // The count belongs to one text: a new line starts from zero on its very first render.
   const [typed, setTyped] = useState({ text, count: 0 })
   useEffect(() => {
@@ -53,7 +54,15 @@ export function useTalk(text: string, delayMs = 0) {
     }
   }, [text, delayMs])
   const count = typed.text === text ? typed.count : 0
-  return { shown: text.slice(0, count), talking: count > 0 && count < text.length, done: count >= text.length }
+  const done = count >= text.length
+  const finish = useCallback(() => setTyped({ text, count: text.length }), [text])
+  // pointerdown, not click: the click that brought this line is still on its way up when this runs
+  useEffect(() => {
+    if (done || !tapAnywhere) return
+    document.addEventListener('pointerdown', finish)
+    return () => document.removeEventListener('pointerdown', finish)
+  }, [done, tapAnywhere, finish])
+  return { shown: text.slice(0, count), talking: count > 0 && !done, done, finish }
 }
 
 function Bubble({ children }: { children: ReactNode }) {

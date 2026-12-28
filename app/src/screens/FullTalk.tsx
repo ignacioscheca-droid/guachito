@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { PauchoTalk } from '../components/PauchoTalk'
-import { Button } from '../components/ui'
 import { art } from '../game/content'
-import { jobInfo, WORK_MS } from '../game/journey'
+import { jobInfo } from '../game/journey'
 import { haptic, sfx } from '../game/sound'
-import { scheduleDonePush } from '../game/push'
-import { actions, getState, nextJob, useGame } from '../game/store'
-import { speak, type Spoken } from '../game/voice'
-import { returnTime } from '../game/clock'
+import { setOff } from '../game/setOff'
+import { nextJob, useGame } from '../game/store'
+import { speak } from '../game/voice'
 
 /** Herraduras from Paucho's hand (his mate hand, on the right) to the counter on top. */
 function flyFromHand(n: number) {
@@ -39,37 +37,37 @@ function flyFromHand(n: number) {
 
 /**
  * The bar is full and Paucho tells you so himself, up close like with the mate: he thanks
- * you and hands you the day's herraduras (`thanks`), then says what he'll build and until
- * when (`work`), and "¡Dale, Paucho!" sets him off. From Home's bar (already full) it
- * starts at `work`.
+ * you and hands you the day's herraduras (`thanks`), and a tap sets him off to the obra, with
+ * no message about when it ends (the owner's call, 2026-12-28: the bar's countdown says it).
+ * Home's bar, already full, sets him off without this.
  */
-export function FullTalk({ start, onCoinsLanded, onDone }: { start: 'thanks' | 'work'; onCoinsLanded: () => void; onDone: (started: boolean) => void }) {
+export function FullTalk({ onCoinsLanded, onDone }: { onCoinsLanded: () => void; onDone: (started: boolean) => void }) {
   const s = useGame((g) => g)
-  const [step, setStep] = useState(start)
   // read once: after "¡Dale!" the store moves on
   const [job] = useState(() => nextJob(s))
-  // chosen once: the thanks and the gift only if he thanks you here
+  // chosen once
   const [lines] = useState(() => ({
-    thanks: start === 'thanks' ? speak('gracias_barra') : null,
-    gift: start === 'thanks' ? speak('regalo_barra') : null,
+    thanks: speak('gracias_barra'),
+    gift: speak('regalo_barra'),
   }))
-  // …and what he'll build when we get there
-  const pickWork = () => (job ? speak('sale_trabajar', { obra: jobInfo(job).the, hora: returnTime(WORK_MS) }) : null)
-  const [workLine, setWorkLine] = useState<Spoken | null>(() => (start === 'work' ? pickWork() : null))
   const landed = useRef(false)
+  const flown = useRef(false)
+  /** The herraduras leave his hand, once: on their beat, or right away if you tap on before it. */
+  const flyOnce = () => {
+    if (flown.current) return
+    flown.current = true
+    flyFromHand(6)
+    for (let i = 0; i < 6; i++) {
+      sfx('coin', 0, 820 + i * 130)
+      haptic('tick', 820 + i * 130)
+    }
+  }
 
   // he hands over the herraduras while he thanks you
   useEffect(() => {
-    if (step !== 'thanks') return
     sfx('full')
     haptic('celebrate')
-    const fly = window.setTimeout(() => {
-      flyFromHand(6)
-      for (let i = 0; i < 6; i++) {
-        sfx('coin', 0, 820 + i * 130)
-        haptic('tick', 820 + i * 130)
-      }
-    }, 1100)
+    const fly = window.setTimeout(flyOnce, 1100)
     const land = window.setTimeout(() => {
       landed.current = true
       onCoinsLanded()
@@ -79,45 +77,22 @@ export function FullTalk({ start, onCoinsLanded, onDone }: { start: 'thanks' | '
       clearTimeout(land)
       if (!landed.current) onCoinsLanded()
     }
-  }, [step]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!job) return null
 
-  if (step === 'thanks') {
-    // a finished obra still waits to be seen: first that, then he'll start the next one
-    const waiting = s.work.status === 'done'
-    const thanks = `${lines.thanks?.text ?? ''} ${lines.gift?.text ?? ''}`.trim()
-    return (
-      <PauchoTalk
-        pose={lines.thanks?.pose ?? 'b4_contento'}
-        text={waiting ? `${thanks} ¡Y mirá, ya terminé ${jobInfo(job).the}!` : thanks}
-        onNext={() => {
-          if (waiting) return onDone(false)
-          setWorkLine(pickWork())
-          setStep('work')
-        }}
-      />
-    )
-  }
+  // a finished obra still waits to be seen: first that, then he'll start the next one
+  const waiting = s.work.status === 'done'
+  const thanks = `${lines.thanks?.text ?? ''} ${lines.gift?.text ?? ''}`.trim()
   return (
     <PauchoTalk
-      pose={workLine?.pose ?? 'b2_habla'}
-      text={workLine?.text ?? ''}
-    >
-      <Button
-        variant="gold"
-        onClick={() => {
-          actions.startWork()
-          // the phone gets a notification when he's done
-          const now = getState()
-          if (now.work.startedAt != null) scheduleDonePush(now.pushSubscription, now.work.startedAt + WORK_MS)
-          sfx('start')
-          haptic('heavy')
-          onDone(true)
-        }}
-      >
-        {`¡Dale, ${s.name}! 🔨`}
-      </Button>
-    </PauchoTalk>
+      pose={lines.thanks?.pose ?? 'b4_contento'}
+      text={waiting ? `${thanks} ¡Y mirá, ya terminé ${jobInfo(job).the}!` : thanks}
+      onNext={() => {
+        flyOnce()
+        if (!waiting) setOff()
+        onDone(!waiting)
+      }}
+    />
   )
 }

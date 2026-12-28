@@ -57,7 +57,7 @@ const editarUno = async (t) => { await editar(t); await t.toca('.hrowlist', 2); 
 const saltar = async (t) => { await inicio(avanzada())(t); await t.toca('.hrow__skip', 1); await t.pasa(1500) }
 const bloqueada = (n) => async (t) => { await inicio(partida())(t); await t.toca('.nav5 button', n); await t.pasa(8000) }
 const llena = async (t) => { await inicio(partida({ dias: 3, jobsDone: 1, hechos: ['levantarme', 'ejercicio'], unlocked: ['inicio', 'encargos', 'casita'], room: ['cama_1'], pushAsk: { times: 3, last: null } }))(t); await t.toca('.hrow .hcard', 0); await t.pasa(9000) }
-const vaAConstruir = async (t) => { await llena(t); await t.toca('.ptalk'); await t.pasa(9000) }
+const sale = async (t) => { await llena(t); await t.toca('.ptalk'); await t.pasa(1500) }
 const lista = (jobsDone, mas) => inicio(avanzada({ jobsDone, work: { status: 'done', startedAt: null }, ...mas }), 9000)
 const muestra = (j, mas) => async (t) => { await lista(j, mas)(t); await t.boton(); await t.pasa(12000) }
 const sigue = async (t) => { await muestra(1)(t); await t.toca('.ptalk'); await t.pasa(1500) }
@@ -154,7 +154,7 @@ export const RECETAS = {
   'todo-hecho': [['Pantalla', inicio((t) => avanzada({ hechos: [...HABITOS, 'agua', 'agua', 'agua'], energy: 0, work: trabajando(t) }), 7000)]],
   bloqueada: [['Mapa', bloqueada(MAPA)], ['Encargos', bloqueada(ENCARGOS)], ['Paucho', bloqueada(PAUCHO)], ['Casita', bloqueada(CASITA)]],
 
-  barra: [['Te agradece', llena], ['Qué va a construir', vaAConstruir], ['Sale a trabajar', async (t) => { await vaAConstruir(t); await t.toca('.ptalk .btn'); await t.pasa(1500) }]],
+  barra: [['Te agradece', llena], ['Sale a trabajar', sale]],
   trabajando: [['Lista para empezar', inicio(avanzada({ energy: 30, work: { status: 'ready', startedAt: null } }))], ['Trabajando', inicio((t) => avanzada({ energy: 0, work: trabajando(t) }))]],
   'obra-lista': [['Te recibe', lista(1)], ['Te la muestra', muestra(1)], ['Lo que sigue', sigue]],
   'area-lista': [['El título', areaLista], ['Qué viene ahora', async (t) => { await areaLista(t); await t.pasa(14000) }]],
