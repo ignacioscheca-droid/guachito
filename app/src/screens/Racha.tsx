@@ -96,6 +96,7 @@ export function Rescue({ days, preview, onDone }: { days: number; preview?: bool
   }
   return (
     <div className="screen racha racha--cold">
+      {/* stand-in: the frozen mate's own art is asked for in docs/pedidos-de-arte.md */}
       <PauchoTalk
         pose="b8_curioso"
         above={<img className="racha__mate" src={art('racha_mate_congelado')} alt="" />}

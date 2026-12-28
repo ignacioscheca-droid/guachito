@@ -55,6 +55,8 @@ describe('its numbers', () => {
   it('a habit of some days counts its best week, never over its days', () => {
     const s = past('ejercicio', 'x.xx....x..', { days: [1, 3] })
     expect(habitStats(s, 'ejercicio').week).toEqual({ done: 2, of: 2 })
+    const week = [START, addDays(START, 2), addDays(START, 3)].map((d) => dayMark(s, 'ejercicio', d))
+    expect(weekCount(week, 2)).toEqual({ done: 2, due: 2 })
   })
   it('several times a day: each one counts, the day only when all are done', () => {
     const s = past('agua', 'x2x', { times: 4 })

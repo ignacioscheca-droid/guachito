@@ -39,6 +39,26 @@ dispara con `fire_trigger`). También hay que hacerlo en la misma tarea en que s
 5. Escribir `app/estado` en la base del artefacto: `{estado, commit, revisado, hora, detalle}` (fechas ISO). `estado`:
    `al-dia`, `actualizando` (mientras se genera, solo con `hora`), `actualizado` o `error`. La página lo muestra.
 
+## Aplicar los cambios
+
+El botón «Aplicar los cambios» (en Cambios) dispara la tarea programada «Editor de Gauchito: aplicar los cambios»
+(`APLICAR` en `pagina.html`). También se siguen estos pasos cuando el dueño lo pide en una conversación.
+
+**Qué está pendiente** (todo lo demás ya se trabajó: no volver a aplicarlo):
+
+- `textos/<clave>` `{texto, original, archivo}`: pendiente si la `base` de esa clave en `fields.json` es igual a `original` y
+  distinta de `texto`. Los `{nombre}` del texto son variables del código. Un texto vacío se quita.
+- `pantallas/<id>` `{quitada, nota, antes?}`: pendiente si la pantalla sigue en `screens.json` y tiene `quitada` o una `nota`.
+- `respuestas/<id>`: pendiente si `original` es igual a la fila de `respuestas.json` y el resto no.
+
+**Al terminar**, con la app ya en main y el Editor actualizado:
+
+- `textos` y `respuestas` no se tocan: pasan solos a «Ya trabajados» porque el original cambió.
+- La nota aplicada se mueve tal cual a `antes: [{hecha: "AAAA-MM-DD", nota}]` (sumada a las que haya) y `nota` queda vacía
+  (`db_write` con `ifVersion`). Si solo se pudo una parte, la parte que falta queda en `nota`.
+- `app/aplicar` `{estado, hora, detalle, commit?}` es lo que muestra el Editor: `pedido` (lo escribe la página),
+  `trabajando`, `listo` o `error`. En `detalle` va, en palabras simples, qué se aplicó y qué quedó sin aplicar y por qué.
+
 ## Hábitos por respuesta
 
 El dueño cambia ahí el hábito, los días y la cantidad que propone cada respuesta. Queda en la colección `respuestas`

@@ -45,7 +45,7 @@ export function HistorySheet({ onClose }: { onClose: () => void }) {
         {s.habits.map((id) => {
           const h = findHabit(s, id)
           const marks = days.map((d) => dayMark(s, id, d))
-          const { done, due } = weekCount(marks)
+          const { done, due } = weekCount(marks, planOf(s, id).days.length)
           return (
             <button key={id} className="hrowlist hist__row" onClick={() => setOpen(id)}>
               <span className="hcard__icon">
@@ -154,7 +154,7 @@ function Month({ s, id, daily }: { s: GameState; id: string; daily: boolean }) {
   const [y, m] = month.split('-').map(Number)
   const name = `${MONTHS[m - 1]}${y === Number(today.slice(0, 4)) ? '' : ` ${y}`}`
   const weeks = monthWeeks(s, id, month)
-  const skipped = weeks.some((w) => w.cells.some((c) => c?.mark === 'skip'))
+  const has = (mark: string) => weeks.some((w) => w.cells.some((c) => c?.mark === mark))
   return (
     <div className={`hist__month${daily ? '' : ' hist__month--weeks'}`}>
       <div className="hist__bar">
@@ -200,7 +200,12 @@ function Month({ s, id, daily }: { s: GameState; id: string; daily: boolean }) {
           <i className="hist__key" aria-hidden />
           Hecho
         </span>
-        {skipped && <span>💤 «Hoy no puedo»{daily && ': no corta la seguidilla'}</span>}
+        {has('some') && (
+          <span>
+            <i className="hist__key hist__key--some" aria-hidden />A medias
+          </span>
+        )}
+        {has('skip') && <span>💤 «Hoy no puedo»{daily && ': no corta la seguidilla'}</span>}
       </p>
     </div>
   )

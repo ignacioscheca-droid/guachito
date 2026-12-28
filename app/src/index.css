@@ -4226,7 +4226,7 @@ img.apiece[style*='bottom'] {
 .prof__head p {
   font-size: 15px;
   font-weight: 800;
-  color: var(--muted);
+  color: var(--brown);
 }
 .prof__facts {
   display: grid;
@@ -4240,7 +4240,7 @@ img.apiece[style*='bottom'] {
   font-weight: 900;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--brown);
   align-self: center;
 }
 .prof__facts dd {
@@ -4261,7 +4261,7 @@ img.apiece[style*='bottom'] {
   margin-top: 10px;
   font-size: 13.5px;
   font-weight: 700;
-  color: var(--muted);
+  color: var(--brown);
 }
 .prof__streak {
   display: flex;
@@ -4279,7 +4279,7 @@ img.apiece[style*='bottom'] {
 .prof__streak small {
   font-size: 13.5px;
   font-weight: 700;
-  color: var(--muted);
+  color: var(--brown);
 }
 .prof__block h2 {
   margin-bottom: 10px;
@@ -4350,13 +4350,26 @@ img.apiece[style*='bottom'] {
   flex: none;
   width: clamp(110px, 100dvh - 700px, 156px);
 }
+/* a tail towards him */
+.hist__bubble::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  background: inherit;
+  transform: translateY(-50%) rotate(45deg);
+}
 .hist__bubble {
+  position: relative;
   flex: 1;
   display: grid;
   margin-bottom: 34px;
   padding: 12px 14px;
   border-radius: var(--radius-md);
-  background: var(--card);
+  background: var(--bubble);
   box-shadow: var(--shadow);
   font-size: 16px;
   font-weight: 900;
@@ -4468,14 +4481,27 @@ img.apiece[style*='bottom'] {
   color: var(--surface);
   font-weight: 900;
 }
+.hist__key {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--tick-deep);
+}
+.hist__day--some,
+.hist__key--some {
+  background: linear-gradient(to top, color-mix(in srgb, var(--tick) 45%, var(--surface)) 50%, var(--surface) 50%);
+  box-shadow: inset 0 0 0 2px var(--tick-deep);
+}
 .hist__day--some {
-  background: linear-gradient(to top, color-mix(in srgb, var(--tick) 45%, var(--surface)) 50%, var(--icon-well) 50%);
   color: var(--ink);
   font-weight: 900;
 }
 .hist__day--miss,
 .hist__day--skip {
   background: var(--icon-well);
+}
+.hist__day--miss {
+  box-shadow: inset 0 0 0 2px var(--dot-off);
 }
 .hist__day--now {
   box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--brown);
@@ -4493,12 +4519,6 @@ img.apiece[style*='bottom'] {
   display: flex;
   align-items: center;
   gap: 6px;
-}
-.hist__key {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--tick-deep);
 }
 
 /* ---------- Áreas: a road that climbs, area 1 at the bottom ---------- */
@@ -4647,33 +4667,6 @@ img.apiece[style*='bottom'] {
   font-size: 14px;
   font-weight: 700;
   color: var(--muted);
-}
-
-
-.trip strong {
-  font-size: 18px;
-  font-weight: 900;
-}
-.trip__status {
-  color: var(--brown) !important;
-  font-weight: 900 !important;
-}
-.regions li {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 12px 8px;
-  border-radius: 18px;
-  background: var(--card);
-  opacity: 0.55;
-}
-.regions li.next {
-  box-shadow: 0 0 0 2px var(--gold), var(--shadow);
-}
-.regions b {
-  font-size: 15px;
-  font-weight: 900;
 }
 
 /* ---------- unlock welcome, the dog's name ---------- */

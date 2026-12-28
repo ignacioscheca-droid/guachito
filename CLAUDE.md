@@ -41,7 +41,8 @@ and only "¡Sí, avisame!" opens the phone's dialog. Its design is the owner's, 
   - day 1 opens Encargos;
   - the casita opens Casita, where the room and its shop share one screen and the first
     purchase, the bed, is forced;
-  - the third day with habits opens Paucho (friendship by days together, streak, clothes);
+  - the third day with habits opens Paucho (friendship by days together, streak, «Tus hábitos» → the history, rachas de a dos;
+    his clothes are changed in the Casita, and the memories are gone: owner, 2026-12-28);
   - the first finished area opens the Mapa tab (`AreasTab`, the road of areas).
 - **No trips for now (owner, 2026-12-28):** the trip to the south and everything around it left the app in one commit;
   `docs/viajes.md` says how to bring it back. Saves from before are moved over by `migrateTrip` (store.ts, `noTrip`).
@@ -82,7 +83,7 @@ and only "¡Sí, avisame!" opens the phone's dialog. Its design is the owner's, 
     One comes with each goal; sold in the Casita's Paucho tab for `TERMO_PRICE` (60), first card (🧉 stand-in until its art arrives).
   - **Recalentar:** more days missed than termos, but at most 3: `Rescue` (Racha.tsx) offers to recalentar
     it with `RESCUE_HABITS` (3) habits today (Home's chip shows "🔥 N / 3"). Otherwise it starts over.
-    Its cold mate sits in `PauchoTalk`'s `above` slot, the free space over his head, so his hat never covers it;
+    Its frozen mate (`racha_mate_congelado`, a stand-in made by `design/tools/freeze_mate.py` from the streak's own mate) sits in `PauchoTalk`'s `above` slot, the free space over his head, so his hat never covers it;
     the test menu replays it («Ver "Se nos enfrió el mate"», no cambia nada).
   - **Back after longer:** `WelcomeBack` (Racha.tsx): Paucho is glad to see you, no streak talk, asks for one habit.
 - **Rachas de a dos (since 2026-12-10, doc 09's first update; mockups `design/mockups/racha_de_a_dos/update1`,
@@ -122,7 +123,10 @@ and only "¡Sí, avisame!" opens the phone's dialog. Its design is the owner's, 
   - **The save:** `planSince` (the day each habit began as it is now; kept in step by `withSince` in store.ts, and a
     changed plan starts over, so it is only judged two weeks later) and `review` (`week`, `log` of answers).
   - **Sizes:** a goal moves along its unit's `rungs` (`UNITS` in plans.ts); `FIRST_SIZE` in content.ts is the first one for a habit without. The test menu shows three made-up reviews without saving.
-  - The history per habit is on hold (owner, 2026-12-27; mockups in https://claude.ai/artifact/KV1Ae3FYvhvLcqbNkU3tR6).
+- **The history per habit (`screens/Historial.tsx`, `game/history.ts`, since 2026-12-28;** design https://claude.ai/artifact/KV1Ae3FYvhvLcqbNkU3tR6):
+  the «Tus hábitos» card in the Paucho tab (all your habits' last 7 days) opens the list, and each habit its page: Paucho with his libreta,
+  times, total of its goal (counted since the goal is what it is now: `planSince`), best run (or best week), and its months.
+  Everything is read from `completions`; «Hoy no puedo» never cuts a run.
 - **Ceremonies in order:** obra → Paucho's comment → what it unlocked (no «Más tarde») → the next obra's
   invite (Home holds it while `unlockQueue` or the dog's name waits). A locked tab makes Paucho say what it
   waits for and how far you are (`LockedTab` in Welcomes.tsx).
@@ -249,7 +253,8 @@ C ceremonias, U interfaz, P ritmo, T técnica), each marked "Automático", "Juez
 ## Working with the owner
 
 - **Editor de Gauchito** (https://claude.ai/artifact/7rXwqykYcuKpaXBkJSfi9m): every flow with a tab, on phone and computer, where he
-  edits texts, removes screens and leaves notes (its db: `textos`, `pantallas`, `respuestas`; never overwrite them). Apply them only when he asks.
+  edits texts, removes screens and leaves notes (its db: `textos`, `pantallas`, `respuestas`; never overwrite them). Apply them only when he asks:
+  here, or with its button «Aplicar los cambios» (a scheduled task that implements them, pushes main and marks them done; README, «Aplicar los cambios»).
   It is generated from the code by `app/editor/` (README there). Any change that adds, removes or changes a screen or its
   texts rebuilds and republishes it in the same task (a new screen needs its entry in `pantallas.json` and its recipe in
   `recetas.mjs`). Opening it also fires a scheduled task that compares it with `origin/main` and republishes it if it is behind.

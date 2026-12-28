@@ -61,6 +61,7 @@ p{margin:0 0 10px;max-width:62ch}
 .b:disabled{opacity:.45;cursor:default}
 .b.red{color:var(--red);border-color:#e6b8b0}
 .b.go{background:var(--gold);border-color:var(--gold)}
+.apmsg{border-radius:14px;padding:12px 16px;margin:12px 0;background:var(--soft)}.apmsg b,.apmsg span{display:block}.apmsg.ok{background:#e3f1dc;color:#22521f}.apmsg.mal{background:#fbe3de;color:#74201b}#ap{margin:12px 0 18px}#ap-b{min-height:52px;padding:6px 24px;font-size:17px;font-weight:900}#ap .mut{margin-top:10px}
 .warn{background:#fbe3de;color:#74201b;border-radius:14px;padding:12px 16px;max-width:none}
 .f{display:block;padding:12px 0;border-top:1px solid var(--line)}
 .f>.top{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;justify-content:space-between;font-size:14px;color:var(--muted);font-weight:700}
@@ -157,6 +158,7 @@ body.resp main{display:block}body.resp #resp{display:block;height:100%}
 </main>
 <nav id="mbar" aria-label="Pantalla"><button id="m-antes" aria-label="Pantalla anterior"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="m-textos" aria-pressed="false">Textos</button><button id="m-cambios" aria-pressed="false">Cambios</button><button id="m-luego" aria-label="Pantalla siguiente"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></nav>
 <dialog id="info" aria-labelledby="info-t"></dialog>
+<dialog id="aplicar" aria-labelledby="aplicar-t"></dialog>
 <script>
 {
 const $=i=>document.getElementById(i), el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
@@ -325,7 +327,7 @@ function changes(){
   });return out;
 }
 function changesView(){
-  const c=changes(),rc=respChanges(),t=c.length+rc.length,out=[el('h2',{textContent:t?(t===1?'1 cambio guardado':t+' cambios guardados'):'Todavía no hay cambios'}),el('p',{className:'mut',textContent:'La app no cambia hasta que le pidas a Claude que los implemente. Los textos originales son los del '+BASE+'.'})];
+  const c=changes(),rc=respChanges(),t=c.length+rc.length,out=[el('h2',{textContent:t?(t===1?'1 cambio guardado':t+' cambios guardados'):'Todavía no hay cambios'}),apBox(t),el('p',{className:'mut',textContent:'Los textos originales son los del '+BASE+'.'})];
   let last=-1;
   for(const x of c){
     if(x.i!==last){out.push(el('h3',{textContent:TABS.find(t=>t.id===x.s.flow).name+': '+x.s.title}));last=x.i}
@@ -395,7 +397,7 @@ function drawResp(){
   const ir=(id,t)=>el('button',{className:'b',textContent:t,onclick:()=>$('ar-'+id).scrollIntoView({block:'start'})});
   $('resp').replaceChildren(el('h2',{textContent:'Qué hábito propone cada respuesta'}),
     el('p',{textContent:'La persona elige tres áreas y contesta una pregunta de cada una. El hábito de cada respuesta entra al plan, y la primera área suma uno más.'}),
-    el('p',{className:'mut',textContent:'Escribí el hábito que quieras: mientras escribís aparecen los que ya existen. Se guarda solo; la app cambia cuando le pidas a Claude que lo implemente.'}),
+    el('p',{className:'mut',textContent:'Escribí el hábito que quieras: mientras escribís aparecen los que ya existen. Se guarda solo; la app cambia cuando los aplicás, en Cambios.'}),
     el('datalist',{id:'habitos'},...TABLA.habitos.map(x=>el('option',{value:x}))),
     el('div',{id:'saltos'},...TABLA.areas.map(a=>ir(a.id,a.emoji+' '+a.nombre)),ir('siempre','En todos los planes')),
     ...TABLA.areas.map(a=>el('section',{className:'ar',id:'ar-'+a.id},el('h3',{textContent:a.emoji+' '+a.nombre}),el('p',{className:'mut',textContent:a.pregunta}),...de(a,'respuesta'),
@@ -450,6 +452,7 @@ async function connect(){
 }
 /* is this the live app? a scheduled task of Claude's compares it and republishes this page */
 const TAREA='trig_0169t2hDNhRqVMiXw5QprtZc',CCR='Claude Code Remote',MIN=60e3;let vivo=null,pedido=0,falla='',mcp=null;
+const MCPNO={needs_reauth:'Hay que volver a conectar Claude Code Remote en claude.ai.',server_not_connected:'Claude Code Remote no está conectado en tu cuenta.',consent_required:'Falta tu permiso para que el Editor le pida cosas a Claude.',not_in_manifest:'Falta tu permiso para que el Editor le pida cosas a Claude.'};
 const hace=t=>{const m=Math.round((Date.now()-t)/MIN);return m<1?'recién':m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} días`};
 const visto=()=>vivo?Date.parse(vivo.revisado)||0:0,esperando=()=>pedido>visto()&&Date.now()-pedido<20*MIN;
 function verEstado(){
@@ -476,21 +479,59 @@ function verInfo(){
   $('info').replaceChildren(...out);
 }
 async function check(force){
-  if(!mcp||esperando()||(!force&&Date.now()-visto()<15*MIN))return verDraw();
+  if(!mcp||esperando()||aplicando()||(!force&&Date.now()-visto()<15*MIN))return verDraw();
   falla='';pedido=Date.now();verDraw();
   try{await db?.doc('app/pedido').set({hora:new Date(pedido).toISOString()});await mcp.callTool(CCR,'fire_trigger',{trigger_id:TAREA})}
-  catch(e){pedido=0;db?.doc('app/pedido').delete().catch(()=>{});falla=({needs_reauth:'Hay que volver a conectar Claude Code Remote en claude.ai.',server_not_connected:'Claude Code Remote no está conectado en tu cuenta.',consent_required:'Falta tu permiso para que el Editor le pida la comprobación a Claude.',not_in_manifest:'Falta tu permiso para que el Editor le pida la comprobación a Claude.'})[e?.code]||'No se pudo pedir la comprobación. Probá de nuevo en un rato.';console.error(e)}
+  catch(e){pedido=0;db?.doc('app/pedido').delete().catch(()=>{});falla=MCPNO[e?.code]||'No se pudo pedir la comprobación. Probá de nuevo en un rato.';console.error(e)}
   verDraw();
+}
+/* «Aplicar los cambios»: another scheduled task writes them in the app's code, publishes it and leaves its progress in app/aplicar */
+const APLICAR='trig_01TMZ7KF3a1LZJ5tnqd1q3uc';let ap=null,apFalla='';
+const apDesde=()=>Date.now()-(Date.parse(ap?.hora)||0),aplicando=()=>ap?.estado==='pedido'&&apDesde()<15*MIN||ap?.estado==='trabajando'&&apDesde()<60*MIN;
+function apBox(n){
+  const out=el('div',{id:'ap'}),di=(c,t,d)=>out.append(el('div',{className:'apmsg '+c},el('b',{textContent:t}),...(d?[el('span',{textContent:d})]:[])));
+  if(aplicando())di('va',ap.estado==='pedido'?'Le pasé tus cambios a Claude':'Claude está aplicando tus cambios',(ap.estado==='trabajando'&&ap.detalle?ap.detalle+' ':'')+'Podés cerrar el Editor: sigue solo. Lo que edites ahora queda para la próxima vez.');
+  else if(apFalla)di('mal','No se pudo pedir',apFalla);
+  else if(ap?.estado==='error')di('mal','No se pudieron aplicar',ap.detalle||'Probá de nuevo o pedile a Claude que lo revise.');
+  else if(ap?.estado==='pedido'||ap?.estado==='trabajando')di('mal','No terminó de aplicarlos','La tarea dejó de contestar. Podés pedirlo de nuevo.');
+  else if(ap?.estado==='listo')di('ok','Aplicados '+hace(Date.parse(ap.hora)),ap.detalle);
+  const b=el('button',{id:'ap-b',className:'b go',textContent:aplicando()?'Aplicando…':'Aplicar los cambios',disabled:!n||!canEdit||!mcp||aplicando(),onclick:()=>apPide(n)});
+  out.append(b);
+  if(!aplicando()&&n)out.append(el('p',{className:'mut',textContent:canEdit&&!mcp?'Para aplicarlos, abrí el Editor en claude.ai o en la app de Claude.':'Claude los pasa a la app publicada, con sus notas. La app no cambia hasta que toques este botón.'}));
+  return out;
+}
+const apDraw=()=>{if(!enResp()&&!q&&tab==='cambios'||B.dataset.m==='cambios')showPanel()};
+function apPide(n){
+  const d=$('aplicar'),si=el('button',{className:'b go',textContent:'Sí, aplicar',onclick:()=>{d.close();aplica(n)}});
+  d.replaceChildren(el('h2',{id:'aplicar-t',textContent:n===1?'¿Aplico el cambio en la app?':`¿Aplico los ${n} cambios en la app?`}),
+    el('p',{textContent:'Claude los escribe en el código, prueba que todo ande y publica la app: es la que tenés en el teléfono.'}),
+    el('p',{className:'mut',textContent:'Si una nota no se entiende o le falta arte, queda pendiente y te lo cuenta acá.'}),
+    el('div',{className:'row'},si,el('button',{className:'b',textContent:'Todavía no',onclick:()=>d.close()})));
+  d.showModal();
+}
+async function aplica(n){
+  apFalla='';ap={estado:'pedido',hora:new Date().toISOString(),cambios:n};apDraw();
+  try{
+    // what was just typed goes first
+    flush();for(let i=0;i<40&&(want.size||busy.size);i++)await new Promise(r=>setTimeout(r,250));
+    if(want.size||busy.size)throw{code:'sin_guardar'};
+    await db.doc('app/aplicar').set(ap);await mcp.callTool(CCR,'fire_trigger',{trigger_id:APLICAR});
+  }catch(e){
+    if(e?.code!=='sin_guardar')db.doc('app/aplicar').delete().catch(()=>{});
+    ap=null;apFalla=e?.code==='sin_guardar'?'Tus últimos cambios todavía no se guardaron. Probá de nuevo en un momento.':MCPNO[e?.code]||'Probá de nuevo en un rato.';console.error(e);
+  }
+  apDraw();
 }
 async function watch(){
   $('ver').onclick=()=>{verInfo();$('info').showModal()};$('info').addEventListener('click',e=>{if(e.target===$('info'))$('info').close()});
-  setInterval(verDraw,30e3);
+  setInterval(()=>{verDraw();if(ap&&ap.estado!=='listo')apDraw()},30e3);$('aplicar').addEventListener('click',e=>{if(e.target===$('aplicar'))$('aplicar').close()});
   mcp=window.claude?.use?await window.claude.use('mcp'):null;
-  if(!mcp){falla='Desde acá no puedo pedirle la comprobación a Claude. Abrí el Editor en claude.ai o en la app de Claude.';return verDraw()}
+  apDraw();if(!mcp){falla='Desde acá no puedo pedirle la comprobación a Claude. Abrí el Editor en claude.ai o en la app de Claude.';return verDraw()}
   if(!db)return check(false);
   let first=true;
   db.collection('app').onSnapshot(s=>{
     for(const d of s.docs){const x=d.data();if(d.id==='estado')vivo=x;if(d.id==='pedido')pedido=Math.max(pedido,Date.parse(x.hora)||0)}
+    const a=s.docs.find(d=>d.id==='aplicar')?.data();if(JSON.stringify(a)!==JSON.stringify(ap)&&(a||ap)){if(a)apFalla='';ap=a||null;apDraw()}
     verDraw();if(first&&!s.metadata.fromCache){first=false;check(false)}
   },()=>{falla='Se perdió la conexión. Recargá la página.';verDraw()});
 }

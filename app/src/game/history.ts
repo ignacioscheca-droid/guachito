@@ -16,10 +16,10 @@ export function dayMark(s: GameState, id: string, day: string): DayMark {
 export const lastDays = (s: GameState) => Array.from({ length: 7 }, (_, i) => addDays(todayKey(s), i - 6))
 const DAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
 export const dayNames = (days: string[]) => days.map((d) => DAYS[weekday(d)])
-/** «6 de 7»: done, out of the days it was its turn. */
-export function weekCount(marks: DayMark[]) {
+/** «6 de 7»: done, out of the days it was its turn (`max`: an extra day doesn't count over its plan). */
+export function weekCount(marks: DayMark[], max = 7) {
   const due = marks.filter((m) => m !== 'off' && m !== 'skip')
-  return { done: due.filter((m) => m === 'done').length, due: due.length }
+  return { done: Math.min(max, due.filter((m) => m === 'done').length), due: Math.min(max, due.length) }
 }
 
 /** All your habits in one day: every one done, some, none, or none to do. */
