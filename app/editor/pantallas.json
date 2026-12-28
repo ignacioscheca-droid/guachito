@@ -468,13 +468,21 @@
    "flow": "paucho",
    "id": "paucho",
    "title": "La pestaña de Paucho",
-   "when": "Amistad, racha, ropa y recuerdos.",
+   "when": "Amistad, racha, tus hábitos y las rachas de a dos.",
    "extraTitle": "Niveles de amistad",
    "extra": [
     "friendship-conocidos",
     "friendship-compadres",
     "friendship-amigos-del-alma"
    ]
+  },
+  {
+   "flow": "paucho",
+   "id": "historial",
+   "title": "El historial de tus hábitos",
+   "when": "Se abre desde «Tus hábitos», en la pestaña de Paucho.",
+   "removed": "No se podría mirar cómo viene cada hábito.",
+   "removable": true
   },
   {
    "flow": "paucho",
@@ -926,6 +934,8 @@
   "src/screens/StarterPlan.tsx": "plan",
   "src/components/ui.tsx": "ficha",
   "src/screens/Review.tsx": "repaso",
-  "src/game/review.ts": "repaso"
+  "src/game/review.ts": "repaso",
+  "src/screens/Historial.tsx": "historial",
+  "src/game/history.ts": "historial"
  }
 }

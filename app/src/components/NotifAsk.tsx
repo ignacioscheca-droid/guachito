@@ -46,7 +46,7 @@ export function NotifAsk({ habit, onClose }: { /** Asked from a habit's «Avisar
             <p>
               {habit
                 ? 'Para avisarte a esa hora, el teléfono te va a pedir permiso. De paso, te escribo un buen día y las buenas noches.'
-                : 'Te escribo un buen día a las 9, a las 16 te cuento cómo va todo y qué te falta, y a las 21 las buenas noches. Así no se nos pasa ningún día.'}
+                : '¿Querés que te escriba para que mantengamos la racha de hábitos viva?'}
             </p>
             <Button variant="gold" onClick={yes}>
               ¡Sí, avisame!

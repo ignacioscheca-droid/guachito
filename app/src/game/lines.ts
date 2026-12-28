@@ -58,10 +58,13 @@ export type Situacion =
   | 'repaso_anotado' // you said yes
   | 'repaso_descansa' // you said yes, and the habit left the list
   | 'repaso_igual' // field: you said no, all stays
-  | 'casita_tip' // Casita: where herraduras come from ({extra} per habit, {area_coins} per area)
+  // a habit's history, in a bubble by his libreta
+  | 'historia_nueva' // just started
+  | 'historia_veces' // {n} times so far
+  | 'historia_total' // {total} so far: «170 páginas»
 
 /** The variables a line may use; a line whose variable is missing or empty is never chosen. */
-export type Var = 'nombre' | 'habito' | 'perro' | 'meta' | 'dias' | 'hora' | 'obra' | 'area' | 'n' | 'coins' | 'extra' | 'area_coins' | 'total'
+export type Var = 'nombre' | 'habito' | 'perro' | 'meta' | 'dias' | 'hora' | 'obra' | 'area' | 'n' | 'coins' | 'total'
 
 export type Line = {
   /** Unique and stable (rest is kept by id): situation prefix + number, e.g. 'hab-07'. */

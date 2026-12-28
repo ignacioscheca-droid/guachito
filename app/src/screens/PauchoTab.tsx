@@ -1,23 +1,23 @@
+import { useState } from 'react'
+import { Marks } from '../components/Marks'
 import { PauchoFace } from '../components/Paucho'
-import { areaName, areasDone } from '../game/journey'
+import { Icon } from '../components/ui'
+import { dayNames, dayOfAll, lastDays } from '../game/history'
 import { bestStreak, daysTogether, friendship, LEVELS } from '../game/friendship'
-import { CLOTHES, SLOTS } from '../game/shop'
-import { actions, keptDays, streakNow, useGame } from '../game/store'
+import { keptDays, streakNow, useGame } from '../game/store'
 import type { DuoView } from '../game/duoHub'
 import { DuoSection } from './Duo'
+import { DayLetters, HistorySheet } from './Historial'
 
-/** Paucho's page (Finch's bird profile): your friendship, your streak, his clothes, your memories. */
-export function PauchoTab({ onShop, onReheat }: { onShop: () => void; onReheat: (d: DuoView) => void }) {
+/** Paucho's page (Finch's bird profile): your friendship, your streak, your habits' history, your friends. */
+export function PauchoTab({ onReheat }: { onReheat: (d: DuoView) => void }) {
   const s = useGame((g) => g)
   const days = daysTogether(s.completions)
   const f = friendship(days)
   const now = streakNow(s)
   const best = Math.max(now, bestStreak(keptDays(s)))
-  const finished = areasDone(s.jobsDone)
-
-  const memories: { emoji: string; text: string }[] = []
-  for (let a = 0; a < finished; a++) memories.push({ emoji: '🏡', text: `Terminaron ${areaName(a, s.name, true)}` })
-  if (s.dog.arrived) memories.push({ emoji: '🐶', text: `Llegó ${s.dog.name || 'un perro'} a vivir en su cucha` })
+  const [history, setHistory] = useState(false)
+  const week = lastDays(s)
 
   return (
     <div className="prof">
@@ -43,8 +43,6 @@ export function PauchoTab({ onShop, onReheat }: { onShop: () => void; onReheat: 
               ))}
             </span>
           </dd>
-          <dt>Su humano</dt>
-          <dd>{s.playerName || 'Vos'}</dd>
         </dl>
         {f.next && (
           <p className="prof__next">
@@ -66,50 +64,23 @@ export function PauchoTab({ onShop, onReheat }: { onShop: () => void; onReheat: 
         </div>
       </section>
 
+      {s.habits.length > 0 && (
+        <button className="prof__block prof__habits" onClick={() => setHistory(true)}>
+          <span className="prof__habits-head">
+            <strong>Tus hábitos</strong>
+            <small>
+              Ver historial
+              <Icon name="right" size={16} />
+            </small>
+          </span>
+          <DayLetters days={week} />
+          <Marks marks={week.map((d) => dayOfAll(s, d))} days={dayNames(week)} />
+        </button>
+      )}
+
       <DuoSection onReheat={onReheat} />
 
-      <section className="prof__block">
-        <h2>Su ropa</h2>
-        {SLOTS.map((slot) => {
-          const owned = CLOTHES.filter((c) => c.slot === slot.id && s.clothes.includes(c.id))
-          return (
-            <div key={slot.id} className="prof__slot">
-              <small>{slot.name}</small>
-              <div className="prof__chips">
-                <button className={!s.outfit[slot.id] ? 'on' : ''} onClick={() => actions.wear(slot.id, null)}>
-                  {slot.usual}
-                </button>
-                {owned.map((c) => (
-                  <button key={c.id} className={s.outfit[slot.id] === c.id ? 'on' : ''} onClick={() => actions.wear(slot.id, c.id)}>
-                    {c.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )
-        })}
-        {s.clothes.length === 0 && (
-          <button className="prof__shop" onClick={onShop}>
-            Comprale ropa en la tienda de la casita →
-          </button>
-        )}
-      </section>
-
-      <section className="prof__block">
-        <h2>Recuerdos</h2>
-        {memories.length === 0 ? (
-          <p className="prof__empty">Todavía son pocos días. ¡Los recuerdos van a venir!</p>
-        ) : (
-          <ul className="prof__memories">
-            {memories.map((m) => (
-              <li key={m.text}>
-                <span>{m.emoji}</span>
-                {m.text}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      {history && <HistorySheet onClose={() => setHistory(false)} />}
     </div>
   )
 }

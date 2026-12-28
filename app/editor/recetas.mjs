@@ -75,6 +75,22 @@ const [MAPA, ENCARGOS, , PAUCHO, CASITA] = [0, 1, 2, 3, 4]
 const encargos = tab(ENCARGOS, avanzada({ dias: 2, unlocked: ['inicio', 'encargos'] , jobsDone: 0, hechos: [], room: [], placed: {} }))
 const cobrar = async (t) => { await inicio(avanzada({ dias: 2, unlocked: ['inicio', 'encargos'], jobsDone: 0, hechos: ['levantarme', 'leer', 'dormir', 'dientes'], energy: 10, room: [], placed: {} }))(t); await t.toca('.nav5 button', ENCARGOS); await t.pasa(3500) }
 const duo = async (t) => { await tab(PAUCHO, avanzada())(t); await t.js(async () => (await import('/src/game/duo.ts')).setDemo(true)); await t.pasa(800) }
+/** 24 days of history: x done, z «Hoy no puedo», . not; the last one is today. */
+const PASADO = { levantarme: 'xxxxxxxxxxxxxxxxxxxxxxxx', agua: 'xxxxx.xxxxxxxx2xxxxxxxx2', leer: '......xxxxzxxxxxxxxxx.xx', ejercicio: 'x..x...xx......x.x.x.xx.', dientes: 'xxxx.xxxxxxxxxxxxxxxxxx.', dormir: '......................xx' }
+const conHistoria = () => {
+  const s = avanzada({ dias: 24, habits: Object.keys(PASADO), habitPlans: { agua: plan({ times: 4 }), leer: plan({ goal: { n: 10, unit: 'pag' } }), ejercicio: plan({ days: [1, 3, 5], goal: { n: 20, unit: 'min' } }) }, planSince: {}, skips: {}, completions: {} })
+  for (const [id, dias] of Object.entries(PASADO)) {
+    s.planSince[id] = dia(dias.search(/\w/) - 23)
+    ;[...dias].forEach((c, i) => {
+      const n = c === 'x' ? (id === 'agua' ? 4 : 1) : Number(c) || 0
+      if (n) (s.completions[dia(i - 23)] ??= []).push(...Array(n).fill(id))
+      if (c === 'z') s.skips[dia(i - 23)] = [id]
+    })
+  }
+  return s
+}
+const historial = async (t) => { await tab(PAUCHO, conHistoria())(t); await t.toca('.prof__habits'); await t.pasa(800) }
+const deUno = (n) => async (t) => { await historial(t); await t.toca('.hist__row', n); await t.pasa(4000) }
 const invitado = async (t) => { await inicio(avanzada())(t); await t.js(async () => { const d = await import('/src/game/duo.ts'); await d.setDemo(true); d.demoIncomingInvite() }); await t.pasa(9000) }
 const recalentar = async (t) => { await duo(t); await t.toca('.duo-chunk--gold'); await t.pasa(9000) }
 const casitaNueva = tab(CASITA, avanzada({ room: [], placed: {}, coins: 30 }), 6000)
@@ -164,6 +180,7 @@ export const RECETAS = {
   ],
 
   paucho: [['Con varios días', tab(PAUCHO, avanzada())], ['Recién abierta', tab(PAUCHO, avanzada({ dias: 3 }))]],
+  historial: [['Tus hábitos', historial], ['Todos los días, con meta', deUno(2)], ['Algunos días', deUno(3)], ['Varias veces por día', deUno(1)], ['Recién empezado', deUno(5)]],
   'de-a-dos': [['Con amigos', duo, '.duo'], ['Le avisaste', async (t) => { await duo(t); await t.dice('.duo-chunk', 'Avisale'); await t.pasa(600) }, '.duo']],
   invitar: [['Invitar', async (t) => { await duo(t); await t.toca('.duo-row--inv'); await t.pasa(600) }]],
   aceptar: [['La invitación', invitado], ['Aceptada', async (t) => { await invitado(t); await t.toca('.duo-full .btn--gold'); await t.pasa(8000) }]],

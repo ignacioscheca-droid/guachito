@@ -177,10 +177,16 @@ export const LINES_UI: Line[] = [
   { id: 'ropa-07', s: 'ropa', t: 'Mejor me veo que ayer, y ayer ya andaba bien.' },
   { id: 'ropa-08', s: 'ropa', t: 'Ahora sí, listo para la foto del almanaque.' },
 
-  // ── casita_tip: informational, where herraduras come from ({extra} per habit, {area_coins} per area)
-  { id: 'tip-01', s: 'casita_tip', t: 'Las herraduras salen de la libreta, de cada hábito tras la barra llena (+{extra}) y de cada área ({area_coins}).' },
-  { id: 'tip-02', s: 'casita_tip', t: '¿Herraduras? Cobrá los encargos de la libreta. Y pasada la barra llena, cada hábito suma +{extra}.' },
-  { id: 'tip-03', s: 'casita_tip', t: 'Cada área que terminamos trae {area_coins} herraduras. Y la libreta siempre tiene algún encargo para cobrar.' },
+  // ── a habit's history (screens/Historial.tsx): by how much there is to tell
+  { id: 'hin-01', s: 'historia_nueva', t: 'Este recién arranca. En una semana ya te cuento cómo venís.' },
+  { id: 'hin-02', s: 'historia_nueva', t: 'Dame unos días para anotar y te muestro cómo venís, {nombre}.' },
+  { id: 'hin-03', s: 'historia_nueva', t: 'Página nueva en la libreta. La vamos llenando de a poquito.' },
+  { id: 'hiv-01', s: 'historia_veces', t: '¡Ya van {n} veces, {nombre}! Las tengo todas anotadas.' },
+  { id: 'hiv-02', s: 'historia_veces', t: 'Mirá la libreta: {n} veces ya. Así se hace una costumbre.' },
+  { id: 'hiv-03', s: 'historia_veces', t: 'Van {n} veces anotadas. De a una, como se arma un rancho.' },
+  { id: 'hit-01', s: 'historia_total', t: '¡Ya van {total}, {nombre}! Me quedo sin renglones.' },
+  { id: 'hit-02', s: 'historia_total', t: 'Hice la cuenta en la libreta: {total}. Dicho así, impresiona.' },
+  { id: 'hit-03', s: 'historia_total', t: 'De a poquito llegaste a {total}. ¡Qué lindo verlo junto!' },
 
   // ── the weekly review (screens/Review.tsx): Mondays, after the mate
   { id: 'rin-01', s: 'repaso_invita', sup: 'cerca', pose: 'b1_saluda', t: 'Semana nueva, {nombre}. ¿Miramos juntos cómo te fue?' },

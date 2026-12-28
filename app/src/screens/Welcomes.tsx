@@ -29,7 +29,7 @@ export function UnlockWelcome({ tab, onGo }: { tab: Unlock; onGo: (t: Unlock) =>
     paucho: {
       icon: <PauchoFace outfit={s.outfit} className="unlock__face" />,
       title: s.name,
-      text: `¡Ya somos compañeros! Van ${daysTogether(s.completions)} días juntos. Acá ves nuestra amistad, tu racha y mi ropa.`,
+      text: `¡Ya somos compañeros! Van ${daysTogether(s.completions)} días juntos. Acá ves nuestra amistad, tu racha y tus hábitos.`,
       go: 'Ver',
     },
     areas: {

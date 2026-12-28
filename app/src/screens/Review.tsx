@@ -1,18 +1,19 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { PlanSheet } from '../components/HabitSheets'
 import { Libreta, type Reaction } from '../components/Libreta'
+import { Marks } from '../components/Marks'
 import { PauchoTalk } from '../components/PauchoTalk'
 import { Button, HabitIcon } from '../components/ui'
 import type { Situacion } from '../game/lines'
 import { amountText, daysText, goalText, planLine, sortDays } from '../game/plans'
 import { haptic, sfx } from '../game/sound'
 import { actions, addDays, findHabit, getState, planOf, todayKey, type GameState, type HabitPlan } from '../game/store'
-import { mondayOf, proposalFor, weekReview, type Mark, type Proposal, type ReviewRow } from '../game/review'
+import { mondayOf, proposalFor, weekReview, type Proposal, type ReviewRow } from '../game/review'
 import { speak } from '../game/voice'
 import { useTalk } from './Onboarding'
 
 const LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
-const MARK_LABEL: Record<Mark, string> = { done: 'hecho', some: 'a medias', skip: 'hoy no pude', miss: 'sin marcar', off: 'libre' }
+const WEEK = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']
 const LINE: Record<Proposal['kind'], Situacion> = {
   aflojar: 'repaso_aflojar',
   dias: 'repaso_dias',
@@ -31,24 +32,6 @@ const Letters = () => (
     ))}
   </span>
 )
-
-function Marks({ marks }: { marks: Mark[] }) {
-  return (
-    <span className="wmarks">
-      {marks.map((m, i) => (
-        <i key={i} className={`wmark wmark--${m}`} role="img" aria-label={`${LETTERS[i]}: ${MARK_LABEL[m]}`}>
-          {m === 'done' ? (
-            <svg viewBox="0 0 24 24" aria-hidden>
-              <path d="M5.5 12.5l4.2 4.2L18.5 7.5" />
-            </svg>
-          ) : m === 'skip' ? (
-            '💤'
-          ) : null}
-        </i>
-      ))}
-    </span>
-  )
-}
 
 /** What changes, in two words: the size, the times or the days. */
 function changeLabel(plan: HabitPlan, other: HabitPlan) {
@@ -204,7 +187,7 @@ export function Review({ demo, onDone }: { demo?: GameState; onDone: (refused: b
                 </span>
                 <span className="review__text">
                   <b>{habit.name}</b>
-                  <Marks marks={r.marks} />
+                  <Marks marks={r.marks} days={WEEK} />
                 </span>
               </div>
             )
@@ -267,7 +250,7 @@ export function Review({ demo, onDone }: { demo?: GameState; onDone: (refused: b
             {tried && past.map(({ label, row }) => (
               <div className="review__past" key={label}>
                 <span>{label}</span>
-                <Marks marks={row.marks} />
+                <Marks marks={row.marks} days={WEEK} />
               </div>
             ))}
             <div className="review__change">

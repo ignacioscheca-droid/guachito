@@ -4,7 +4,6 @@ import { RoomScene, type PauchoRoomPose } from '../components/RoomScene'
 import { Button, CoinPill } from '../components/ui'
 import { art } from '../game/content'
 import { daysTogether } from '../game/friendship'
-import { AREA_COINS, EXTRA_HABIT_COINS } from '../game/journey'
 import { FIRST_BED, friendDays, optionArt, priceOf, roomOption, ROOM_SLOTS, ROOM_TABS, type RoomOption, type RoomTab } from '../game/room'
 import { CLOTHES, type Clothes } from '../game/shop'
 import { feel, sfx } from '../game/sound'
@@ -22,8 +21,8 @@ function ClothesIcon({ c }: { c: Clothes }) {
 /** What Paucho says from the room: a bubble over his head. `then` is what he says once this one is done. */
 type Say = { text: string; pose?: PauchoRoomPose; ttl?: number; action?: { label: string; onClick: () => void }; then?: Say | null }
 
-/** Where herraduras come from, as he tells it. */
-const earnTip = () => voiceSay('casita_tip', { extra: EXTRA_HABIT_COINS, area_coins: AREA_COINS })
+/** Not enough herraduras: how many are missing, and where they come from. */
+const missing = (n: number) => `¡Te ${n === 1 ? 'falta 1 herradura' : `faltan ${n} herraduras`}! Seguí completando hábitos para conseguirlas.`
 
 /** Why a locked thing isn't his yet, and how far away it is. */
 function lockSay(s: GameState, o: RoomOption, why: 'premium' | 'friend' | 'dog'): string {
@@ -101,7 +100,7 @@ export function Casita() {
   const nudged = useRef(false)
 
   const speak = (next: Say | null) => setSay(next)
-  const nudge = (w: Want): Say => ({ text: `${w.name}: te faltan ${w.price - s.coins}${you}. ${earnTip()}`, pose: 'senala', ttl: 10_000 })
+  const nudge = (w: Want): Say => ({ text: missing(w.price - s.coins), pose: 'senala', ttl: 10_000 })
 
   // a bubble with a time to live goes away by itself (and gives way to its `then`)
   useEffect(() => {
@@ -146,7 +145,7 @@ export function Casita() {
     window.setTimeout(() => setPose('parado'), 2200)
   }
 
-  const short = (name: string, price: number): Say => ({ text: `${name}: te faltan ${price - s.coins} herraduras. ${earnTip()}`, pose: 'senala', ttl: 9000 })
+  const short = (price: number): Say => ({ text: missing(price - s.coins), pose: 'senala', ttl: 9000 })
 
   const pickRoom = (o: RoomOption) => {
     if (s.placed[o.slot] === o.id) {
@@ -164,7 +163,7 @@ export function Casita() {
     }
     if (s.coins < priceOf(o)) {
       feel('locked', 'warning')
-      return speak(short(o.name, priceOf(o)))
+      return speak(short(priceOf(o)))
     }
     if (!actions.buyRoom(o.id)) return
     feel('buy', 'success')
@@ -173,7 +172,7 @@ export function Casita() {
     celebrate()
     if (o.id === FIRST_BED) {
       sfx('unlock', 0, 300)
-      return speak({ text: `¡Gracias${you}! Esta noche duermo como un rey. Tocá cualquier cosa del cuarto para cambiarla.`, ttl: 7000 })
+      return speak({ text: `¡Gracias${you}! Esta noche duermo como un rey.`, ttl: 7000 })
     }
     speak({ text: voiceSay('casita'), ttl: 3200 })
   }
@@ -185,7 +184,7 @@ export function Casita() {
     }
     if (s.coins < TERMO_PRICE) {
       feel('locked', 'warning')
-      return speak(short('El termo', TERMO_PRICE))
+      return speak(short(TERMO_PRICE))
     }
     if (!actions.buyTermo()) return
     feel('buy', 'success')
@@ -219,9 +218,9 @@ export function Casita() {
   const ask = tutorial && !asked
   const bedPrice = priceOf(roomOption(FIRST_BED)!)
   const bubble: Say | null = ask
-    ? { text: `¡Mi casita${you}! Gracias a vos tengo techo… pero no tengo dónde dormir. ¿Me ayudás a armarla?`, action: { label: '¡Dale!', onClick: () => setAsked(true) } }
+    ? { text: `¡Te doy la bienvenida a mi casita${you}! Me falta una cama. ¿Me ayudás a armarla?`, action: { label: '¡Dale!', onClick: () => setAsked(true) } }
     : tutorial && !say
-      ? { text: s.coins >= bedPrice ? `Arranquemos por la cama. ¡Con tus ${s.coins} herraduras te alcanza justo!` : 'Arranquemos por la cama.', pose: 'senala' }
+      ? { text: s.coins >= bedPrice ? `¡Con tus ${s.coins} herraduras te alcanza!` : 'Arranquemos por la cama.', pose: 'senala' }
       : say
   const talkPose = bubble?.pose ?? pose
 
@@ -328,7 +327,7 @@ export function Casita() {
                   onClick={() => {
                     if (!have && poor) {
                       feel('locked', 'warning')
-                      return speak(short(c.name, c.price))
+                      return speak(short(c.price))
                     }
                     if (!have) return buyClothes(c)
                     sfx(wearing ? 'unplace' : 'place')

@@ -20,6 +20,7 @@ const TIMES_TOP = Math.min(8, MAX_TIMES)
 
 /** done, some of its times, «Hoy no puedo», not done, or not its day. */
 export type Mark = 'done' | 'some' | 'skip' | 'miss' | 'off'
+export const MARK_LABEL: Record<Mark, string> = { done: 'hecho', some: 'a medias', skip: 'hoy no pude', miss: 'sin marcar', off: 'libre' }
 export type Proposal = { kind: ReviewKind; id: string; /** The new plan… */ plan?: HabitPlan; /** …or the habit that takes its place. */ other?: string }
 export type ReviewRow = { id: string; marks: Mark[]; done: number }
 

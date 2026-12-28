@@ -4199,7 +4199,7 @@ img.apiece[style*='bottom'] {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  background: #efe1c2;
+  background: var(--backdrop);
 }
 .prof__card,
 .prof__streak,
@@ -4252,10 +4252,10 @@ img.apiece[style*='bottom'] {
 }
 .prof__hearts i {
   font-style: normal;
-  color: #e3d3b8;
+  color: var(--dot-off);
 }
 .prof__hearts i.on {
-  color: #d9536b;
+  color: var(--red);
 }
 .prof__next {
   margin-top: 10px;
@@ -4286,59 +4286,219 @@ img.apiece[style*='bottom'] {
   font-size: 18px;
   font-weight: 900;
 }
-.prof__slot {
-  margin-bottom: 10px;
-}
-.prof__slot small {
-  font-size: 12.5px;
-  font-weight: 900;
-  color: var(--muted);
-}
-.prof__chips {
+/* the way into the history: your last seven days */
+.prof__habits {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 4px;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
 }
-.prof__chips button {
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--line);
-  font-size: 13.5px;
+.prof__habits-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.prof__habits strong {
+  font-size: 18px;
   font-weight: 900;
-  color: var(--muted);
 }
-.prof__chips .on {
-  background: var(--earth);
-  color: #fff;
-}
-.prof__shop {
+.prof__habits small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   font-size: 14px;
   font-weight: 900;
   color: var(--brown);
 }
-.prof__empty {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--muted);
+
+/* ---- the history (screens/Historial.tsx) ---- */
+.hist__letters {
+  margin-bottom: -8px;
+  padding: 0 14px 0 66px;
 }
-.prof__memories {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.hist__row .hrowlist__text {
+  min-width: 0;
+  gap: 6px;
+}
+.hist__row .hrowlist__text b {
+  font-size: 15px;
+  line-height: 1.2;
+}
+.hist__row {
+  flex: none;
+  padding-right: 14px;
+}
+.hist__name {
   display: flex;
-  flex-direction: column;
+  align-items: baseline;
+  justify-content: space-between;
   gap: 8px;
 }
-.prof__memories li {
+.hist__name small {
+  flex: none;
+}
+/* Paucho reading his notes, standing on the sheet */
+.hist__top {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  margin: 0 16px -14px;
+  animation: bsheet-up 0.32s cubic-bezier(0.3, 1.2, 0.5, 1) both;
+}
+.hist__guy {
+  flex: none;
+  width: clamp(110px, 100dvh - 700px, 156px);
+}
+.hist__bubble {
+  flex: 1;
+  display: grid;
+  margin-bottom: 34px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.3;
+  color: var(--ink);
+}
+/* the whole line holds the bubble's size while it types out */
+.hist__bubble span {
+  grid-area: 1 / 1;
+}
+.hist__bubble span:first-child {
+  visibility: hidden;
+}
+.hist__days {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--brown);
+}
+.hist__stats {
+  display: flex;
+  gap: 8px;
+}
+.hist__stat {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 6px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-chip);
+  text-align: center;
+}
+.hist__stat b {
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.15;
+  color: var(--earth);
+}
+.hist__stat small {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-wrap: balance;
+  color: var(--brown);
+}
+.hist__month {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 6px 12px 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-chip);
+}
+.hist__bar {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 15px;
-  font-weight: 800;
+  justify-content: space-between;
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--earth);
 }
-.prof__memories span {
-  font-size: 24px;
+.hist__nav {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.hist__nav:disabled {
+  opacity: 0.35;
+}
+.ficha__head > .hist__nav {
+  margin: 0 -8px 0 -12px;
+}
+.hist__week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  align-items: center;
+  justify-items: center;
+}
+.hist__month--weeks .hist__week {
+  grid-template-columns: repeat(7, 1fr) 56px;
+}
+.hist__week i {
+  font-style: normal;
+}
+.hist__week--head i,
+.hist__week small {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--brown);
+}
+.hist__day {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--brown);
+}
+.hist__day--done {
+  background: var(--tick-deep);
+  color: var(--surface);
+  font-weight: 900;
+}
+.hist__day--some {
+  background: linear-gradient(to top, color-mix(in srgb, var(--tick) 45%, var(--surface)) 50%, var(--icon-well) 50%);
+  color: var(--ink);
+  font-weight: 900;
+}
+.hist__day--miss,
+.hist__day--skip {
+  background: var(--icon-well);
+}
+.hist__day--now {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--brown);
+}
+.hist__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brown);
+}
+.hist__legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hist__key {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--tick-deep);
 }
 
 /* ---------- Áreas: a road that climbs, area 1 at the bottom ---------- */
@@ -6812,7 +6972,6 @@ img.apiece[style*='bottom'] {
   width: 190px;
   max-height: 100%;
   object-fit: contain;
-  filter: grayscale(0.4);
 }
 .racha__prizes {
   display: flex;
@@ -6953,7 +7112,8 @@ img.apiece[style*='bottom'] {
   inset: 0;
   z-index: 60;
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  justify-content: flex-end;
   background: color-mix(in srgb, var(--ink) 45%, transparent);
   animation: fade 0.2s both;
 }
@@ -8456,6 +8616,11 @@ img.apiece[style*='bottom'] {
 }
 .wmark--miss {
   box-shadow: inset 0 0 0 2px var(--dot-off);
+}
+/* today, with something still to do */
+.wmark--today {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2.5px var(--brown);
 }
 /* not its day: a dot, never a hole */
 .wmark--off {

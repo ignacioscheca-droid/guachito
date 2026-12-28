@@ -92,9 +92,10 @@ export function BottomNav({
 }
 
 /** A sheet that comes up from the bottom over a dimmed screen: editing, lists, choices. `head` stands in for the title. */
-export function Sheet({ title, head, onClose, children }: { title: string; head?: ReactNode; onClose: () => void; children: ReactNode }) {
+export function Sheet({ title, head, top, onClose, children }: { title: string; head?: ReactNode; /** Stands on the sheet's edge. */ top?: ReactNode; onClose: () => void; children: ReactNode }) {
   return (
     <div className="bsheet-back" onClick={onClose}>
+      {top}
       <div className="bsheet" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <i className="bsheet__grip" aria-hidden />
         {head ?? <h2 className="bsheet__title">{title}</h2>}

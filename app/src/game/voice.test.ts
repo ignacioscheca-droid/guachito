@@ -7,7 +7,7 @@ import { actions, getState, type GameState } from './store'
 import { DAY0, HOUR, addDays, newGame, patch, setTime, tick, timeOf } from '../test/helpers'
 
 const NONE = LINES.length === 0
-const VARS: Var[] = ['nombre', 'habito', 'perro', 'meta', 'dias', 'hora', 'obra', 'area', 'n', 'coins', 'extra', 'area_coins', 'total']
+const VARS: Var[] = ['nombre', 'habito', 'perro', 'meta', 'dias', 'hora', 'obra', 'area', 'n', 'coins', 'total']
 const LONGEST_META = Object.values(META).reduce((a, b) => (b.length > a.length ? b : a))
 const TYPICAL: Record<Var, string> = {
   nombre: 'Valentina',
@@ -20,8 +20,6 @@ const TYPICAL: Record<Var, string> = {
   dias: '100',
   n: '100',
   coins: '100',
-  extra: '100',
-  area_coins: '100',
   total: '140 minutos',
 }
 const filled = (l: Line) => l.t.replace(/\{(\w+)\}/g, (_, k: string) => TYPICAL[k as Var] ?? `{${k}}`)
@@ -33,7 +31,7 @@ const SITUACIONES: Situacion[] = [
   'sueno', 'frio', 'cansado', 'salida_sueno', 'salida_frio', 'salida_cansado', 'vuelta', 'racha', 'racha_nueva',
   'barra_llena', 'gracias_barra', 'regalo_barra', 'sale_trabajar', 'sale_campo', 'obra_lista', 'area_lista',
   'recalentado', 'encargo_cumplido', 'libreta_hoy', 'libreta_uno', 'libreta_varios', 'libreta_completa',
-  'cobrado', 'casita', 'ropa', 'casita_tip',
+  'cobrado', 'casita', 'ropa', 'historia_nueva', 'historia_veces', 'historia_total',
   'repaso_invita', 'repaso_semana', 'repaso_aflojar', 'repaso_dias', 'repaso_subir', 'repaso_cambiar', 'repaso_pausar', 'repaso_anotado', 'repaso_descansa', 'repaso_igual',
 ]
 

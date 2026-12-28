@@ -98,7 +98,7 @@ export function Rescue({ days, preview, onDone }: { days: number; preview?: bool
     <div className="screen racha racha--cold">
       <PauchoTalk
         pose="b8_curioso"
-        above={<img className="racha__mate" src={art('mate_empty')} alt="" />}
+        above={<img className="racha__mate" src={art('racha_mate_congelado')} alt="" />}
         text={`Se nos enfrió el mate${you ? `, ${you}` : ''}… ¡pero lo recalentamos! Hacé ${RESCUE_HABITS} hábitos hoy y recuperamos ${days === 1 ? 'el día' : `los ${days} días`}.`}
       >
         <Button variant="gold" onClick={() => answer(true)}>

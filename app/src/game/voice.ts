@@ -27,7 +27,7 @@ export const HABIT_NAME_MAX = 28
 export const FIELD_MAX = 60
 export const CLOSE_MAX = 110
 /** Up-close and roomy bubbles (libreta, casita) may be up to CLOSE_MAX. */
-const ROOMY: Situacion[] = ['racha', 'racha_nueva', 'libreta_hoy', 'libreta_uno', 'libreta_varios', 'libreta_completa', 'cobrado', 'casita', 'ropa', 'casita_tip']
+const ROOMY: Situacion[] = ['racha', 'racha_nueva', 'libreta_hoy', 'libreta_uno', 'libreta_varios', 'libreta_completa', 'cobrado', 'casita', 'ropa', 'historia_nueva', 'historia_veces', 'historia_total']
 export const maxLength = (l: Line) => (l.sup === 'cerca' || ROOMY.includes(l.s) ? CLOSE_MAX : FIELD_MAX)
 
 /** `aboutYou.areas` → what {meta} says («para {meta}», «querías {meta}»). */
