@@ -899,7 +899,8 @@
  ],
  "antes": {
   "escena": "La escena del mate",
-  "regalo": "El primer hábito, de regalo"
+  "regalo": "El primer hábito, de regalo",
+  "viajes": "Los viajes"
  },
  "archivos": {
   "src/screens/Casita.tsx": "tienda-no",
