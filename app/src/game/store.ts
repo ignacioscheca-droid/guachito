@@ -11,8 +11,6 @@ import {
   EXTRA_HABIT_COINS,
   FULL_ENERGY_COINS,
   JOURNEY,
-  TRIP,
-  TRIP_JOB,
   WORK_MS,
 } from './journey'
 import { DEFAULT_PLAN, fromOld, isOld, MAX_TIMES, samePlan, tidy, type HabitPlan } from './plans'
@@ -28,10 +26,10 @@ export type WorkStatus = 'charging' | 'ready' | 'working' | 'done'
 /** Bottom bar: Mapa · Encargos · Inicio · Paucho · Casita. Only Inicio is open on day 0. */
 export type TabId = 'mapa' | 'encargos' | 'inicio' | 'paucho' | 'casita'
 /**
- * What opens as the game goes on, each with its welcome. Áreas and Aventuras are the two
- * views of the Mapa tab, which opens with the first of them.
+ * What opens as the game goes on, each with its welcome. Áreas is the
+ * Mapa tab.
  */
-export type Unlock = 'areas' | 'aventuras' | 'encargos' | 'inicio' | 'paucho' | 'casita'
+export type Unlock = 'areas' | 'encargos' | 'inicio' | 'paucho' | 'casita'
 
 /** What ticking a habit gave: energy while the bar fills, herraduras once it is full. */
 export type Completion = { energy: number; coins: number; full: boolean; firstTime: boolean; recalentado: number | null }
@@ -81,6 +79,8 @@ export type GameState = {
   work: { status: WorkStatus; startedAt: number | null }
   /** Jobs of JOURNEY finished and seen (the next one is JOURNEY[jobsDone]). */
   jobsDone: number
+  /** `jobsDone` counts obras only: a save without it still counted the trip to the south (`migrateTrip`). */
+  noTrip: boolean
   unlocked: Unlock[]
   /** Just unlocked, its welcome not shown yet. */
   unlockQueue: Unlock[]
@@ -157,6 +157,7 @@ const initial = (): GameState => ({
   lastFullDay: null,
   work: { status: 'charging', startedAt: null },
   jobsDone: 0,
+  noTrip: true,
   unlocked: ['inicio'],
   unlockQueue: [],
   log: {},
@@ -176,7 +177,28 @@ const initial = (): GameState => ({
 function parse(raw: string): GameState {
   const data = JSON.parse(raw)
   if (typeof data !== 'object' || data == null || data.version !== 2) throw new Error('not a Gauchito save')
-  return withSince(migratePlans(migrateRoom({ ...initial(), ...data, planSince: data.planSince ?? sinceFromHistory(data) })))
+  return withSince(migratePlans(migrateRoom(migrateTrip({ ...initial(), ...data, noTrip: data.noTrip ?? false, planSince: data.planSince ?? sinceFromHistory(data) }))))
+}
+
+/** Where the trip to the south was in the journey, until 2026-12-28 (docs/viajes.md). */
+const OLD_TRIP_JOB = 6
+/**
+ * A save from when the trip was a job: every job after it moves one place back. If he was on the
+ * trip (or about to go), that work now goes to the obra that took its place.
+ */
+function migrateTrip(s: GameState): GameState {
+  if (s.noTrip) return s
+  const past = s.jobsDone > OLD_TRIP_JOB
+  const base = <T extends { base?: number }>(e: T): T => (past && e.base != null && e.base >= OLD_TRIP_JOB ? { ...e, base: e.base - 1 } : e)
+  const kept = (u: Unlock) => (u as string) !== 'aventuras'
+  return {
+    ...s,
+    noTrip: true,
+    jobsDone: past ? s.jobsDone - 1 : s.jobsDone,
+    unlocked: s.unlocked.filter(kept),
+    unlockQueue: s.unlockQueue.filter(kept),
+    encargos: s.encargos && { ...s.encargos, daily: s.encargos.daily.map(base), week: { ...s.encargos.week, lines: s.encargos.week.lines.map(base) } },
+  }
 }
 
 /** A save from before `planSince`: each habit began the first day it was done. */
@@ -295,25 +317,23 @@ export function chargeTarget(s: GameState, _day = todayKey(s)): { goal: number }
   return null
 }
 export const nextJob = (s: GameState) => JOURNEY[s.jobsDone] ?? null
-/** Clothes from the south are sold once Paucho is back from the trip. */
-export const southOpen = (s: GameState) => s.jobsDone > TRIP_JOB
 
 /**
  * Something in the casita's shop can be had now: a room option or clothes you don't own,
- * not locked, that the herraduras cover (or that is given, once its trip or friendship
+ * not locked, that the herraduras cover (or that is given, once its friendship
  * came). It puts the red dot on the Casita tab.
  */
 export function canBuySomething(s: GameState) {
   if (!s.unlocked.includes('casita')) return false
   const room = ROOM_SLOTS.flatMap((sl) => sl.options).some((o) => !s.room.includes(o.id) && !roomLock(s, o) && priceOf(o) <= s.coins)
-  const clothes = CLOTHES.some((c) => !s.clothes.includes(c.id) && !(c.south && !southOpen(s)) && c.price <= s.coins)
+  const clothes = CLOTHES.some((c) => !s.clothes.includes(c.id) && c.price <= s.coins)
   return room || clothes
 }
 
-/** The bar's tabs that are open; Mapa opens with Áreas or Aventuras, whichever comes first. */
+/** The bar's tabs that are open; Mapa opens with Áreas. */
 export function navOpen(s: GameState): TabId[] {
   const open: TabId[] = []
-  if (s.unlocked.includes('areas') || s.unlocked.includes('aventuras')) open.push('mapa')
+  if (s.unlocked.includes('areas')) open.push('mapa')
   for (const t of ['encargos', 'inicio', 'paucho', 'casita'] as const) if (s.unlocked.includes(t)) open.push(t)
   return open
 }
@@ -328,10 +348,9 @@ function addLog(s: GameState, kind: string): GameState {
 }
 
 /** Why a room option can't be had yet, or null when it can (bought or, if given, received). */
-export function roomLock(s: GameState, o: RoomOption): 'premium' | 'south' | 'friend' | 'dog' | null {
+export function roomLock(s: GameState, o: RoomOption): 'premium' | 'friend' | 'dog' | null {
   if (o.slot === 'plato' && !s.dog.arrived) return 'dog'
   if (o.source.kind === 'premium' && !s.premium) return 'premium'
-  if (o.source.kind === 'south' && !southOpen(s)) return 'south'
   if (o.source.kind === 'friend' && daysTogether(s.completions) < friendDays(o.source.level)) return 'friend'
   return null
 }
@@ -714,7 +733,7 @@ export const actions = {
     })
   },
 
-  /** Full bar → Paucho starts the next job (an obra or the trip). */
+  /** Full bar → Paucho starts the next job (an obra). */
   startWork() {
     if (state.work.status !== 'ready') return
     set({ ...state, energy: 0, workSkipMs: 0, work: { status: 'working', startedAt: now() } })
@@ -728,8 +747,7 @@ export const actions = {
 
   /**
    * Seen: the job counts, and what it opens opens. The casita opens the room (and its
-   * shop), the first finished area opens Áreas, La cucha brings the dog, and the end of
-   * El taller del abuelo opens Aventuras (he is off to the south next).
+   * shop), the first finished area opens Áreas, and La cucha brings the dog.
    */
   completeJob() {
     if (state.work.status !== 'done') return
@@ -741,9 +759,6 @@ export const actions = {
       if (lastOfArea) next = { ...unlock(next, 'areas'), coins: next.coins + AREA_COINS }
       if (job.area === 1 && job.obra === 0) next = { ...next, dog: { arrived: true, name: next.dog.name } }
     }
-    // the trip is next: Aventuras opens to say why he is going
-    if (state.jobsDone + 1 === TRIP_JOB) next = unlock(next, 'aventuras')
-    if (job?.kind === 'trip') next = { ...next, coins: next.coins + TRIP.coins }
     // energy gathered while it waited to be seen: a full bar is ready to go
     if (nextJob(next) && next.energy >= goalOf(next)) next = { ...next, work: { status: 'ready', startedAt: null } }
     set(next)
@@ -777,7 +792,6 @@ export const actions = {
   buyClothes(id: string): boolean {
     const c = clothesById(id)
     if (!c || state.clothes.includes(id) || state.coins < c.price) return false
-    if (c.south && !southOpen(state)) return false
     set({ ...addLog(state, 'buy'), coins: state.coins - c.price, clothes: [...state.clothes, id], outfit: { ...state.outfit, [c.slot]: id } })
     return true
   },

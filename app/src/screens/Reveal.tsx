@@ -4,7 +4,7 @@ import { Confetti } from '../components/Confetti'
 import { PauchoTalk } from '../components/PauchoTalk'
 import { Button, CoinPill } from '../components/ui'
 import { art } from '../game/content'
-import { AREA_COINS, AREAS, areaName, areaView, JOURNEY, TRIP, TRIP_JOB } from '../game/journey'
+import { AREA_COINS, AREAS, areaName, areaView, JOURNEY } from '../game/journey'
 import { haptic, sfx } from '../game/sound'
 import { actions, useGame } from '../game/store'
 import { speak } from '../game/voice'
@@ -84,10 +84,8 @@ export function Reveal({ onDone, startAt = 'obra' }: { onDone: () => void; start
   )
 }
 
-/** What comes after an area: the trip, the next area, or nothing yet. */
-function afterArea(area: number): number | 'trip' | null {
-  const last = JOURNEY.findLastIndex((j) => j.kind === 'build' && j.area === area)
-  if (last + 1 === TRIP_JOB) return 'trip'
+/** What comes after an area: the next area, or nothing yet. */
+function afterArea(area: number): number | null {
   return AREAS[area + 1] ? area + 1 : null
 }
 /** Herraduras that fly from his hand to the counter, AREA_COINS among them. */
@@ -109,7 +107,7 @@ export function AreaDone({ area, onDone }: { area: number; onDone: () => void })
   const a = AREAS[area]
   const [line] = useState(() => {
     const done = speak('area_lista', { area: area === 0 ? 'el rancho' : areaName(area, s.name, true) })
-    const then = next === 'trip' ? `${TRIP.reason} Cuando llenes la energía, salgo.` : next != null ? AREAS[next].intro : 'Por ahora no hay más para construir… ¡pero pronto, sí!'
+    const then = next != null ? AREAS[next].intro : 'Por ahora no hay más para construir… ¡pero pronto, sí!'
     return { text: `${done?.text ?? ''} ${then}`.trim(), pose: done?.pose }
   })
 
@@ -188,7 +186,7 @@ export function AreaDone({ area, onDone }: { area: number; onDone: () => void })
       {beat >= 4 && (
         <PauchoTalk pose={line.pose ?? 'b4_contento'} text={line.text}>
           <Button variant="gold" onClick={onDone}>
-            {next === 'trip' ? '¡Vamos al sur! 🏔️' : next != null ? '¡Arranquemos!' : `¡Gracias, ${s.name}!`}
+            {next != null ? '¡Arranquemos!' : `¡Gracias, ${s.name}!`}
           </Button>
         </PauchoTalk>
       )}

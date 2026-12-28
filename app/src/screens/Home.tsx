@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type Rea
 import { AreaScene, type ObraLook } from '../components/AreaScene'
 import { Confetti } from '../components/Confetti'
 import { DoneSheet, HabitsSheet, MOMENTS, SkippedSheet } from '../components/HabitSheets'
-import { RideWorld } from '../components/RideWorld'
 import { Button, CoinPill, HabitIcon } from '../components/ui'
 import { art } from '../game/content'
 import { AREAS, areaView, ENERGY_PER_HABIT, EXTRA_HABIT_COINS, FULL_ENERGY_COINS, jobInfo, WORK_MS, type Job } from '../game/journey'
@@ -30,7 +29,7 @@ import { AddHabit } from '../components/AddHabit'
 import { PauchoFace } from '../components/Paucho'
 import { PauchoTalk } from '../components/PauchoTalk'
 import { say, speak, type Spoken } from '../game/voice'
-import { formatClock } from './TripRun'
+import { formatClock } from '../game/clock'
 
 type Props = {
   celebrateKey: number
@@ -49,7 +48,6 @@ type Props = {
   onStartJob: () => void
   /** The job is finished: see it. */
   onReveal: () => void
-  onWatchTrip: () => void
   onTapPaucho: () => void
   onSettings: () => void
 }
@@ -115,9 +113,8 @@ export function JobThumb({ job }: { job: Job }) {
   return <span className="jobthumb jobthumb--emoji">{jobInfo(job).emoji}</span>
 }
 
-/** Where the job sits: "Área 1 · Obra 1 de 3", or the trip. */
+/** Where the job sits: "Área 1 · Obra 1 de 3". */
 export function jobLabel(job: Job) {
-  if (job.kind === 'trip') return 'Entre áreas · un viaje'
   return `Área ${job.area + 1} · Obra ${job.obra + 1} de ${AREAS[job.area].obras.length}`
 }
 
@@ -169,18 +166,17 @@ function ProgressBar({ p, barRef }: { p: Props; barRef: RefObject<HTMLButtonElem
     charging = true
   } else if (status === 'ready') {
     fill = 1
-    label = job.kind === 'trip' ? '¡A viajar!' : '¡A construir!'
+    label = '¡A construir!'
     action = p.onStartJob
     go = true
     full = true
   } else if (status === 'working') {
     fill = 1 - p.remainingMs / WORK_MS
     label = formatClock(p.remainingMs)
-    start = job.kind === 'trip' ? '🧉' : '🔨'
-    if (job.kind === 'trip') action = p.onWatchTrip
+    start = '🔨'
   } else if (status === 'done') {
     fill = 1
-    label = job.kind === 'trip' ? '¡Volvió!' : '¡Terminó!'
+    label = '¡Terminó!'
     action = p.onReveal
     go = true
     full = true
@@ -252,7 +248,6 @@ export function Home(p: Props) {
   const job = nextJob(s)
   const { status } = s.work
   const charging = chargeTarget(s) != null || p.fullPending
-  const traveling = job?.kind === 'trip' && status === 'working'
   const view = areaView(s.jobsDone)
 
   // Aim for 3½ cards, but leave room for Paucho's speech under the
@@ -372,30 +367,22 @@ export function Home(p: Props) {
 
   return (
     <div className={waiting || phase === 'reveal' || phase === 'tell' ? 'home3 home3--waiting' : 'home3'} ref={root}>
-      {traveling ? (
-        <div className="scene scene--away home3__scene">
-          <div style={{ position: 'relative', height: cardsTop + 40 }}>
-            <RideWorld dog={s.dog.arrived} />
-          </div>
-        </div>
-      ) : (
-        <AreaScene
-          className="home3__scene"
-          area={view.area}
-          built={view.built}
-          current={look}
-          pose={pose}
-          outfit={s.outfit}
-          celebrateKey={p.celebrateKey}
-          dog={s.dog.arrived && !!s.dog.name}
-          adopting={s.dog.arrived && !s.dog.name}
-          cardsTop={cardsTop}
-          onTapPaucho={p.onTapPaucho}
-          say={pose && phase !== 'reveal' ? fieldSay : null}
-          mark={phase === 'next' ? 'next' : null}
-          onTapObra={openObra}
-        />
-      )}
+      <AreaScene
+        className="home3__scene"
+        area={view.area}
+        built={view.built}
+        current={look}
+        pose={pose}
+        outfit={s.outfit}
+        celebrateKey={p.celebrateKey}
+        dog={s.dog.arrived && !!s.dog.name}
+        adopting={s.dog.arrived && !s.dog.name}
+        cardsTop={cardsTop}
+        onTapPaucho={p.onTapPaucho}
+        say={pose && phase !== 'reveal' ? fieldSay : null}
+        mark={phase === 'next' ? 'next' : null}
+        onTapObra={openObra}
+      />
 
       <div className="home3__top">
         <span ref={coinsRef}>

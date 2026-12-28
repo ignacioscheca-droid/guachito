@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { PauchoFace, preloadPaucho } from './components/Paucho'
 import { BottomNav } from './components/ui'
-import { actions, canBuySomething, encargosToCobrar, finished, getState, habitsToday, keptDays, skippedToday, mateDue, navOpen, nextJob, todayKey, useGame, workRemainingMs, type GameState, type TabId, type Unlock } from './game/store'
+import { actions, canBuySomething, encargosToCobrar, finished, getState, habitsToday, keptDays, skippedToday, mateDue, navOpen, todayKey, useGame, workRemainingMs, type GameState, type TabId, type Unlock } from './game/store'
 import { streak } from './game/friendship'
 import { areaView, WORK_MS } from './game/journey'
 import { now } from './game/clock'
@@ -12,7 +12,7 @@ import { Casita } from './screens/Casita'
 import { Encargos } from './screens/Encargos'
 import { FullTalk } from './screens/FullTalk'
 import { Home } from './screens/Home'
-import { MapaTab, type MapaView } from './screens/MapaTab'
+import { AreasTab } from './screens/AreasTab'
 import { Onboarding } from './screens/Onboarding'
 import { Intro, shouldPlayIntro } from './screens/Intro'
 import { PauchoTab } from './screens/PauchoTab'
@@ -23,8 +23,6 @@ import { Review } from './screens/Review'
 import { demoReview, reviewDue } from './game/review'
 import { GoalDone, Rescue, WelcomeBack } from './screens/Racha'
 import { TestMenu } from './screens/TestMenu'
-import { TripRun } from './screens/TripRun'
-import { TripStory } from './screens/TripStory'
 import { NotifAsk } from './components/NotifAsk'
 import { DogArrival, LockedTab, UnlockWelcome } from './screens/Welcomes'
 import { AcceptInvite, ReheatTalk } from './screens/Duo'
@@ -33,7 +31,7 @@ import type { DuoView } from './game/duoHub'
 import { setErrorScreen } from './game/errorLog'
 import { shouldAskPush } from './game/push'
 
-type View = 'tabs' | 'reveal' | 'story' | 'trip'
+type View = 'tabs' | 'reveal'
 
 /** Ticks while Paucho works and marks the job finished when the eight hours are up. */
 function useWorkClock() {
@@ -63,18 +61,12 @@ function useWorkClock() {
 export default function App() {
   const s = useGame((g) => g)
   const [tab, setTabState] = useState<TabId>('inicio')
-  const [mapaView, setMapaView] = useState<MapaView>('estancia')
   const setTab = (t: TabId) => {
     setTabState(t)
     actions.visited(t)
   }
-  /** A welcome's button: Áreas and Aventuras are the Mapa tab's two views. */
-  const goTo = (u: Unlock) => {
-    if (u === 'areas' || u === 'aventuras') {
-      setMapaView(u === 'areas' ? 'estancia' : 'viajes')
-      setTab('mapa')
-    } else setTab(u)
-  }
+  /** A welcome's button: Áreas is the Mapa tab. */
+  const goTo = (u: Unlock) => setTab(u === 'areas' ? 'mapa' : u)
   const [view, setView] = useState<View>('tabs')
   // Paucho up close when the bar is full: thanks (and the herraduras), then what he'll build
   const [talk, setTalk] = useState<'thanks' | 'work' | null>(null)
@@ -180,15 +172,10 @@ export default function App() {
   }, [view, tab, s.onboarded])
 
 
-  // Watching the trip when he gets back: straight to his story.
-  useEffect(() => {
-    if (s.work.status === 'done' && view === 'trip') setView('story')
-  }, [s.work.status, view])
-
   const startJob = () => setTalk('work')
   const reveal = () => {
     setRevealAt('obra')
-    setView(nextJob(getState())?.kind === 'trip' ? 'story' : 'reveal')
+    setView('reveal')
   }
   const say = (line: string, ms = 5000) => {
     setFieldSay(line)
@@ -204,7 +191,7 @@ export default function App() {
     laterSay.current = null
     if (warm) say(warm, 6000)
     if (!started) return
-    if (!warm && nextJob(getState())?.kind !== 'trip') say(voice.say('sale_campo'))
+    if (!warm) say(voice.say('sale_campo'))
     // he just set off for eight hours: the moment to offer to let you know
     if (shouldAskPush(getState())) window.setTimeout(() => setAskPush(true), 5200)
   }
@@ -295,10 +282,6 @@ export default function App() {
     )
   } else if (view === 'reveal') {
     content = <Reveal startAt={revealAt} onDone={backHome} />
-  } else if (view === 'story') {
-    content = <TripStory onDone={backHome} />
-  } else if (view === 'trip') {
-    content = <TripRun remainingMs={remaining} onHome={() => setView('tabs')} />
   } else {
     const status = s.work.status
     content = (
@@ -318,7 +301,6 @@ export default function App() {
               }}
               onStartJob={startJob}
               onReveal={reveal}
-              onWatchTrip={() => setView('trip')}
               onTapPaucho={() => {
                 sfx('cheer')
                 setCelebrateKey((k) => k + 1)
@@ -331,15 +313,9 @@ export default function App() {
           {tab === 'paucho' && <PauchoTab onShop={() => setTab('casita')} onReheat={setReheating} />}
           {tab === 'encargos' && <Encargos onGoHome={() => setTab('inicio')} />}
           {tab === 'mapa' && (
-            <MapaTab
-              view={mapaView}
-              onView={setMapaView}
-              remainingMs={remaining}
-              onGoHome={() => setTab('inicio')}
-              onStart={startJob}
-              onWatch={() => setView('trip')}
-              onStory={() => setView('story')}
-            />
+            <div className="mapa">
+              <AreasTab onGoHome={() => setTab('inicio')} />
+            </div>
           )}
         </main>
         <BottomNav

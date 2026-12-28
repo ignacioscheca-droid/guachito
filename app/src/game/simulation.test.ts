@@ -2,7 +2,7 @@
 // order the app calls them in: openDay → mate → see the finished job → habits → start the job),
 // checking the invariants after every action; and prints a pacing report from the steady player.
 import { describe, expect, it } from 'vitest'
-import { AREA_COINS, AREAS, energyGoal, JOURNEY, TRIP, TRIP_JOB } from './journey'
+import { AREA_COINS, AREAS, energyGoal, JOURNEY } from './journey'
 import { priceOf, ROOM_SLOTS } from './room'
 import { CLOTHES } from './shop'
 import {
@@ -38,10 +38,10 @@ const PACING = {
    * player one, so Área 1 (3 obras) closes on day 2-3 and Área 2 (3 obras) on day 3-6. */
   area1Day: [2, 3],
   area2Day: [3, 6],
-  /** Whole journey (3 + 3 obras, the trip, 3 obras = 10 jobs): one or two jobs a day. */
+  /** Whole journey (18 obras in 6 areas): one or two jobs a day. */
   journeyEndDay: [10, 20], // 6 areas since áreas 4–6 arrived (2026-12-11)
   /** Herraduras earned in the first week: 7 days × (30 for the bar + 4 habits × 5) = 350, plus the
-   * prizes it meets (2 areas × 50, the trip 50, the 7-day goal 50) = 550. */
+   * prizes it meets (2 or 3 areas × 50, the 7-day goal 50) = 500-550. */
   firstWeekEarned: [450, 650],
   /** A normal day, prizes aside: 7 habits = 30 + 4×5 = 50 while a job is ahead (up to two bars when
    * a job is seen mid-day), 7×5 = 35 after the last. */
@@ -148,7 +148,7 @@ function referenceStreak(s: GameState, today: string) {
 }
 
 /** What the runs actually reached, so a green test cannot hide a branch nobody played. */
-const reached = { termo: 0, rescue: 0, recalentado: 0, away: 0, goal: 0, undo: 0, skip: 0, trip: 0, area: 0, buyRoom: 0, buyTermo: 0 }
+const reached = { termo: 0, rescue: 0, recalentado: 0, away: 0, goal: 0, undo: 0, skip: 0, area: 0, buyRoom: 0, buyTermo: 0 }
 
 // ---- the run ---------------------------------------------------------------------
 type DayLog = { day: number; jobsDone: number; coins: number; streak: number; events: number }
@@ -254,11 +254,10 @@ function play(profile: Profile, seed: number, days = DAYS): Run {
     const idx = before.jobsDone
     const job = JOURNEY[idx]
     const lastOfArea = job.kind === 'build' && !(JOURNEY[idx + 1]?.kind === 'build' && (JOURNEY[idx + 1] as { area: number }).area === job.area)
-    ledger += (lastOfArea ? AREA_COINS : 0) + (job.kind === 'trip' ? TRIP.coins : 0)
+    ledger += (lastOfArea ? AREA_COINS : 0)
     actions.completeJob()
     completed++
     events++
-    if (job.kind === 'trip') reached.trip++
     if (lastOfArea) reached.area++
     jobSeen[idx] = dayIdx
     check(`see job ${idx}`)
@@ -328,7 +327,7 @@ function play(profile: Profile, seed: number, days = DAYS): Run {
       }
     }
     const h = s()
-    const c = CLOTHES.find((x) => !h.clothes.includes(x.id) && !(x.south && h.jobsDone <= TRIP_JOB) && x.price <= h.coins)
+    const c = CLOTHES.find((x) => !h.clothes.includes(x.id) && x.price <= h.coins)
     if (c && chance(rng, 0.2)) {
       if (!actions.buyClothes(c.id)) fail('buyClothes refused')
       ledger -= c.price
@@ -475,7 +474,7 @@ describe('pacing report (steady player)', () => {
     const prices = coinItems.map(priceOf).sort((a, b) => a - b)
     const total = prices.reduce((a, b) => a + b, 0)
     const clothes = CLOTHES.reduce((a, c) => a + c.price, 0)
-    // a day's herraduras without the prizes (area, trip, goal) = the median day
+    // a day's herraduras without the prizes (area, goal) = the median day
     const onJourney = median(run.earned.slice(1, end))
     const afterJourney = median(run.earned.slice(end + 1))
     const days = (price: number, perDay: number) => Math.ceil(price / perDay)
@@ -484,12 +483,12 @@ describe('pacing report (steady player)', () => {
       [
         '',
         '── Pacing report: steady player (every habit, 8:00 and 20:00), 60 days ──',
-        `Jobs: ${JOURNEY.length} (areas ${AREAS.map((a) => a.obras.length).join(' + ')}; the trip is job ${TRIP_JOB + 1}). Bar: ${energyGoal(0)} to start, ${energyGoal(7)} from job 8.`,
+        `Jobs: ${JOURNEY.length} (areas ${AREAS.map((a) => a.obras.length).join(' + ')}). Bar: ${energyGoal(0)} to start, ${energyGoal(7)} from job 8.`,
         `Day each job is seen (0 = onboarding day): ${run.jobSeenDay.map((d, i) => `#${i + 1}→${d}`).join('  ')}`,
         `Área 1 finished: day ${area1}.  Área 2 finished: day ${area2}.  Journey ends: day ${end}.`,
         `Herraduras earned by week: ${[0, 1, 2, 3].map((w) => `W${w + 1} ${week(w)}`).join('  ')}`,
         `  a normal day while the journey runs: ${onJourney}; once it is over (the bar no longer pays 30): ${afterJourney}`,
-        `  week 1 is the one-week test: prizes included (areas ${AREA_COINS} each, trip ${TRIP.coins}, goal ${goalCoins(7)})`,
+        `  week 1 is the one-week test: prizes included (areas ${AREA_COINS} each, goal ${goalCoins(7)})`,
         `Prices: bed 30 (forced, day 0) · termo ${TERMO_PRICE}: ${days(TERMO_PRICE, onJourney)} day(s) while the journey runs`,
         `Room items for herraduras: ${coinItems.length}, ${prices[0]}-${prices[prices.length - 1]} each (median ${median(prices)}), ${total} in all; clothes ${clothes}`,
         `  cheapest ${prices[0]}: ${days(prices[0], onJourney)} d · median: ${days(median(prices), onJourney)} d · dearest ${prices[prices.length - 1]}: ${days(prices[prices.length - 1], onJourney)} d (journey pace)`,

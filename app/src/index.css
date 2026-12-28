@@ -914,21 +914,11 @@ img {
 }
 /* ---------- adventure run ---------- */
 
-.run {
-  display: grid;
-  grid-template-rows: 1fr auto;
-  background: #9fd0f5;
-}
 .run__world {
   position: absolute;
   inset: 0 0 auto 0;
   height: 100%;
   overflow: hidden;
-}
-.run > .run__world {
-  grid-area: 1 / 1 / 2 / 2;
-  /* Continue the field behind the rounded corners of the sheet. */
-  height: calc(100% + 32px);
 }
 .run__layer {
   position: absolute;
@@ -938,16 +928,9 @@ img {
   height: 100%;
   animation: pan linear infinite;
 }
-.run__layer img {
-  height: 100%;
-  width: auto;
-}
 .run__layer--sky {
   inset: -18% auto 18% 0;
   height: auto;
-}
-.run__mirror {
-  transform: scaleX(-1);
 }
 .run__riders {
   position: absolute;
@@ -956,9 +939,6 @@ img {
   width: 78%;
   transform: translateX(-50%);
 }
-.flipbook {
-  position: relative;
-}
 .flipbook img {
   position: absolute;
   inset: 0;
@@ -966,56 +946,21 @@ img {
   opacity: 0;
   animation: flip8 1s step-end infinite;
 }
-.flipbook img:first-child {
-  position: relative;
-}
 .run__horse {
   width: 100%;
 }
-.run__dog {
-  position: absolute !important;
-  left: -12%;
-  bottom: -2%;
-  width: 34%;
-  z-index: 1;
-}
 .run__dog img {
   animation-name: flip4;
-}
-.run__text {
-  grid-area: 1 / 1;
-  position: relative;
-  z-index: 3;
-  padding: calc(var(--safe-top) + 44px) 24px 0;
-  text-align: center;
 }
 .run__text h1 {
   font-size: 28px;
   font-weight: 900;
   text-shadow: 0 1px 12px rgba(255, 255, 255, 0.8);
 }
-.run__text p {
-  margin-top: 4px;
-  font-weight: 800;
-  color: #4a3a30;
-}
 @media (max-height: 680px) {
-  .run__text {
-    padding-top: calc(var(--safe-top) + 16px);
-  }
   .run__text h1 {
     font-size: 22px;
   }
-  .run .run__riders {
-    width: min(72%, 38dvh);
-  }
-}
-.run__sheet {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  text-align: center;
 }
 .run__beat {
   min-height: 48px;
@@ -1023,29 +968,15 @@ img {
   font-weight: 800;
   animation: rise 0.5s;
 }
-.run__progress {
-  height: 12px;
-  border-radius: 999px;
-  background: #efe3cf;
-  overflow: hidden;
-}
 .run__progress div {
   height: 100%;
   background: linear-gradient(90deg, #8bb75a, #6f9a3e);
   border-radius: 999px;
   transition: width 0.3s linear;
 }
-.run__sheet small {
-  font-weight: 800;
-  color: var(--muted);
-}
 
 /* ---------- story / reward ---------- */
 
-.story {
-  padding: calc(var(--safe-top) + 22px) 18px calc(var(--safe-bottom) + 24px);
-  background: radial-gradient(circle at 50% 0%, #f4dfba, var(--paper) 60%);
-}
 .story__photo {
   margin: 0 auto;
   width: 82%;
@@ -1056,18 +987,9 @@ img {
   transform: rotate(-2deg);
   animation: drop 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
-.story__photo img {
-  display: block;
-  width: 100%;
-  border-radius: 12px;
-}
 .story__body {
   margin-top: 22px;
   text-align: center;
-}
-.story__body h2 {
-  font-size: 24px;
-  font-weight: 900;
 }
 .story__text {
   margin: 12px 0 18px;
@@ -1076,11 +998,6 @@ img {
   font-weight: 700;
   color: #5b4636;
   text-align: left;
-}
-.story__body h3 {
-  font-size: 17px;
-  font-weight: 900;
-  margin-bottom: 10px;
 }
 .story__replies {
   display: flex;
@@ -1114,26 +1031,12 @@ img {
   font-weight: 800;
   animation: rise 0.3s;
 }
-.chat__him {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  text-align: left;
-  animation: rise 0.4s 0.5s both;
-}
 .chat__him img {
   width: 44px;
   height: 44px;
   border-radius: 50%;
   background: #f4dfba;
   box-shadow: var(--shadow);
-}
-.chat__him span {
-  padding: 10px 16px;
-  border-radius: 18px 18px 18px 4px;
-  background: var(--card);
-  box-shadow: var(--shadow);
-  font-weight: 700;
 }
 .reward {
   position: relative;
@@ -1150,24 +1053,10 @@ img {
   gap: 10px;
   margin: 12px 0 16px;
 }
-.reward__tile {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 12px 8px;
-  background: var(--card);
-  border-radius: 18px;
-}
 .reward__tile img {
   height: 60px;
   object-fit: contain;
   margin-bottom: 4px;
-}
-.reward__tile strong {
-  font-size: 17px;
-  font-weight: 900;
 }
 .reward__tile small {
   font-size: 12px;
@@ -1275,49 +1164,21 @@ img {
 
 /* ---------- adventure tab ---------- */
 
-.advtab__hero {
-  position: relative;
-  height: 280px;
-  overflow: hidden;
-}
 .advtab__hero img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 42%;
 }
-.advtab__hero div {
-  position: absolute;
-  left: 18px;
-  top: calc(var(--safe-top) + 18px);
-}
 .advtab__hero small {
   font-weight: 800;
   color: #3e3a4c;
 }
-.advtab__hero h1 {
-  font-size: 32px;
-  font-weight: 900;
-  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.8);
-}
 .advtab__status,
-.advtab__empty {
-  font-weight: 700;
-  color: var(--muted);
-  text-align: center;
-}
 .advtab__title {
   margin-top: 8px;
   font-size: 18px;
   font-weight: 900;
-}
-.diary {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 }
 .diary li {
   display: flex;
@@ -1326,11 +1187,6 @@ img {
   background: var(--card);
   border-radius: 18px;
   box-shadow: var(--shadow);
-}
-.diary img {
-  width: 48px;
-  height: 48px;
-  object-fit: contain;
 }
 .diary p {
   margin-top: 2px;
@@ -1573,9 +1429,6 @@ img {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flipbook img {
-    animation: none !important;
-  }
   .flipbook img:first-child {
     opacity: 1;
   }
@@ -1848,29 +1701,11 @@ img {
 
 /* ---------- story / diary ---------- */
 
-.story__day {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--brown);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
 .diary .diary__pic {
   width: 64px;
   height: 64px;
   border-radius: 12px;
   object-fit: cover;
-}
-.diary__item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 6px;
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--brown);
 }
 .diary .diary__item img {
   width: 22px;
@@ -2473,7 +2308,6 @@ img {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-
 
 @keyframes gen-fill {
   to {
@@ -3533,20 +3367,10 @@ img {
 }
 
 /* Paucho on his way: mate · face moving along the dots · "?" */
-.track {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
 .track__food {
   flex: none;
   width: 30px;
   height: 30px;
-}
-.track__road {
-  position: relative;
-  flex: 1;
-  height: 34px;
 }
 .track__dots {
   position: absolute;
@@ -3555,18 +3379,6 @@ img {
   top: 50%;
   border-top: 4px dotted #c9b59a;
   translate: 0 -50%;
-}
-.track__face {
-  position: absolute;
-  top: 0;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--sky);
-  border: 2px solid #fff;
-  box-shadow: 0 2px 6px rgba(60, 35, 15, 0.25);
-  translate: -50% 0;
-  transition: left 1s linear;
 }
 .track__end {
   flex: none;
@@ -3962,11 +3774,6 @@ img.apiece[style*='bottom'] {
   min-height: 52px;
   margin-bottom: 6px;
 }
-.track__emoji {
-  font-size: 22px;
-  line-height: 30px;
-  text-align: center;
-}
 .track__end--soft {
   background: var(--sand-soft);
   box-shadow: 0 2px 0 #e2c08a;
@@ -4211,11 +4018,6 @@ img.apiece[style*='bottom'] {
     opacity: 0;
     transform: translateY(-30px);
   }
-}
-.reward__emoji {
-  display: block;
-  font-size: 34px;
-  line-height: 48px;
 }
 
 /* ---------- the casita: Paucho's room, its shop below ---------- */
@@ -4687,36 +4489,14 @@ img.apiece[style*='bottom'] {
   color: var(--muted);
 }
 
-/* ---------- Aventuras ---------- */
 
-.trip {
-  padding: 16px;
-  border-radius: 22px;
-  box-shadow: var(--shadow);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
 .trip strong {
   font-size: 18px;
   font-weight: 900;
 }
-.trip p {
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--muted);
-}
 .trip__status {
   color: var(--brown) !important;
   font-weight: 900 !important;
-}
-.regions {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
 }
 .regions li {
   display: flex;
@@ -4728,25 +4508,12 @@ img.apiece[style*='bottom'] {
   background: var(--card);
   opacity: 0.55;
 }
-.regions li.on,
-.regions li.next {
-  opacity: 1;
-  box-shadow: var(--shadow);
-}
 .regions li.next {
   box-shadow: 0 0 0 2px var(--gold), var(--shadow);
-}
-.regions span {
-  font-size: 30px;
 }
 .regions b {
   font-size: 15px;
   font-weight: 900;
-}
-.regions small {
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--muted);
 }
 
 /* ---------- unlock welcome, the dog's name ---------- */
@@ -8229,24 +7996,11 @@ img.apiece[style*='bottom'] {
   color: var(--surface);
 }
 
-/* ---------- Mapa: Áreas (La estancia) + Aventuras (Los viajes) ---------- */
+/* ---------- Mapa ---------- */
 
-.mapa__top {
-  position: fixed;
-  z-index: 20;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(100%, 430px);
-  padding: calc(var(--safe-top) + 10px) 16px 22px;
-  background: linear-gradient(var(--paper) calc(100% - 12px), transparent);
-}
 .mapa__top .seg {
   background: var(--icon-well);
   box-shadow: var(--shadow);
-}
-.mapa--viajes .advtab {
-  padding-top: calc(var(--safe-top) + 64px);
 }
 .btn.ecard__cobrar {
   flex-direction: column;

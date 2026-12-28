@@ -1,5 +1,5 @@
 import { PauchoFace } from '../components/Paucho'
-import { areaName, areasDone, TRIP, TRIP_JOB } from '../game/journey'
+import { areaName, areasDone } from '../game/journey'
 import { bestStreak, daysTogether, friendship, LEVELS } from '../game/friendship'
 import { CLOTHES, SLOTS } from '../game/shop'
 import { actions, keptDays, streakNow, useGame } from '../game/store'
@@ -18,7 +18,6 @@ export function PauchoTab({ onShop, onReheat }: { onShop: () => void; onReheat: 
   const memories: { emoji: string; text: string }[] = []
   for (let a = 0; a < finished; a++) memories.push({ emoji: '🏡', text: `Terminaron ${areaName(a, s.name, true)}` })
   if (s.dog.arrived) memories.push({ emoji: '🐶', text: `Llegó ${s.dog.name || 'un perro'} a vivir en su cucha` })
-  if (s.jobsDone > TRIP_JOB) memories.push({ emoji: TRIP.emoji, text: `${TRIP.name}: volvió con ${TRIP.brings}` })
 
   return (
     <div className="prof">

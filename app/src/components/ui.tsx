@@ -31,8 +31,7 @@ export function Check({ on }: { on: boolean }) {
 
 /**
  * Royal Match's bar: icons only; the chosen tab is wider and lit, its icon raised over its
- * name. Inicio sits in the middle; the rest open as the game goes on. Mapa holds Áreas and
- * Aventuras (mockups M1–M2), which made room for Encargos next to Inicio.
+ * name. Inicio sits in the middle; the rest open as the game goes on. Mapa holds the areas.
  */
 const TABS: { id: TabId; label: string; icon: string }[] = [
   { id: 'mapa', label: 'Mapa', icon: 'nav_aventura' },

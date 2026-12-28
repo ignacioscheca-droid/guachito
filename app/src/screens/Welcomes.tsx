@@ -3,7 +3,7 @@ import { PauchoFace } from '../components/Paucho'
 import { Button } from '../components/ui'
 import { art } from '../game/content'
 import { daysTogether } from '../game/friendship'
-import { AREAS, areaName, areaView, JOURNEY, jobInfo, TRIP } from '../game/journey'
+import { AREAS, areaName, areaView, JOURNEY, jobInfo } from '../game/journey'
 import { haptic, sfx } from '../game/sound'
 import { actions, PAUCHO_TAB_DAYS, useGame, type GameState, type TabId, type Unlock } from '../game/store'
 import { PauchoTalk } from '../components/PauchoTalk'
@@ -37,12 +37,6 @@ export function UnlockWelcome({ tab, onGo }: { tab: Unlock; onGo: (t: Unlock) =>
       title: 'El mapa',
       text: '¡Terminamos el rancho! En el mapa vas a ver lo que hicimos juntos y lo que viene.',
       go: 'Ver las áreas',
-    },
-    aventuras: {
-      icon: <img src={art('nav_aventura')} alt="" />,
-      title: 'Los viajes',
-      text: `${TRIP.reason} Cuando llenes la energía, salgo de viaje. Lo vas a ver en el mapa.`,
-      go: 'Ver el viaje',
     },
   }
   const c = copy[tab]

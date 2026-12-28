@@ -24,12 +24,11 @@ and only "¡Sí, avisame!" opens the phone's dialog. Its design is the owner's, 
   (`extras`, by day) or every day; 5 themes of 5 suggestions (`HABIT_SUGGESTIONS` in
   content.ts). With nothing left, Paucho congratulates you over the same button.
 - **The journey (`JOURNEY`):** Área 1 "El rancho de Paucho" (casa, fogón, aljibe),
-  Área 2 "El galpón" (the cucha brings the dog, then galpón, gallinero), a trip to the south
-  (`TRIP`, which brings lenga posts for the corrales), then Área 3 "Los corrales" (corral, molino,
+  Área 2 "El galpón" (the cucha brings the dog, then galpón, gallinero), then Área 3 "Los corrales" (corral, molino,
   bebedero; still stand-ins until its art arrives: doc "Gauchito — Área 3: todo el arte"). Area
   order agreed with the owner: casa, galpón, corrales, cocina, laguna, estación. Áreas 4–6 (since 2026-12-11):
   Área 4 "La cocina" (horno, mesa, parra), Área 5 "La laguna" (muelle, bote, rincón de pesca), Área 6 "La estación"
-  (estación, andén, tanque de agua), right after Los corrales in `JOURNEY` (19 jobs in all). ChatGPT's art in
+  (estación, andén, tanque de agua), right after Los corrales in `JOURNEY` (18 jobs in all). ChatGPT's art in
   `arte_build/area{4,5,6}_assets/` (local only), imported by `design/tools/import_areas456.py` (one script, a config per
   area): stages, clean plate, trees cut from the final art, the area's moving thing cut too (fuego, bote, tren).
   What moves (`CocinaLife`, `LagunaLife`, `EstacionLife` in AreaScene.tsx): fire frames, glow and smoke in the horno; a
@@ -43,9 +42,9 @@ and only "¡Sí, avisame!" opens the phone's dialog. Its design is the owner's, 
   - the casita opens Casita, where the room and its shop share one screen and the first
     purchase, the bed, is forced;
   - the third day with habits opens Paucho (friendship by days together, streak, clothes);
-  - the first finished area opens Áreas and the end of El galpón opens Aventuras: they are the two
-    views of the Mapa tab, «La estancia» and «Los viajes» (`MapaTab.tsx`, mockups M1–M2 in
-    `design/mockups/ronda2/`), which opens with the first of them.
+  - the first finished area opens the Mapa tab (`AreasTab`, the road of areas).
+- **No trips for now (owner, 2026-12-28):** the trip to the south and everything around it left the app in one commit;
+  `docs/viajes.md` says how to bring it back. Saves from before are moved over by `migrateTrip` (store.ts, `noTrip`).
 - **Encargos** (`game/encargos.ts`, `screens/Encargos.tsx`, `EncargoCard`; doc "Gauchito — Encargos",
   https://claude.ai/artifact/HfYbAujJBdP27ibwCHhqi9): Paucho's notes in his libreta, so every habit moves
   something, also after the bar is full.
@@ -179,7 +178,7 @@ and only "¡Sí, avisame!" opens the phone's dialog. Its design is the owner's, 
     (`.rcandle`), because the cutter lost it.
   - **How you get each option:**
     - Most cost herraduras.
-    - Three come with the trip to the south and three with friendship.
+    - Three come with friendship.
     - Six are Gauchito Premium. They still cost herraduras, and the test menu turns premium on.
   - **The save:** `room` is what you own and `placed` is what sits in each place. A save with the old six things keeps the bed as the catre and refunds the rest.
   - **`RoomScene` brings the room to life:**

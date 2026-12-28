@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { AreaScene } from '../components/AreaScene'
 import { Button } from '../components/ui'
 import { art } from '../game/content'
-import { AREAS, areaName, areasDone, areaView, TRIP } from '../game/journey'
+import { AREAS, areaName, areasDone, areaView } from '../game/journey'
 import { useGame } from '../game/store'
 
 /** The areas after the ones in the game, in the agreed order: locked tiles, so the road
@@ -124,7 +124,6 @@ export function AreasTab({ onGoHome }: { onGoHome: () => void }) {
                       </Button>
                     </>
                   )}
-                  {now && !building && <span>{TRIP.emoji} Después del viaje al sur</span>}
                 </div>
               )}
             </div>

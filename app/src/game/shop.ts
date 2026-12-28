@@ -17,17 +17,15 @@ export type Clothes = {
   /** Placeholder until the icon art: an emoji or a colour swatch. */
   emoji?: string
   swatch?: string
-  /** Sold only after the trip to the south. */
-  south?: boolean
 }
 
 export const CLOTHES: Clothes[] = [
   { id: 'boina', name: 'Boina negra', slot: 'cabeza', price: 60, emoji: '🧢' },
-  { id: 'gorro', name: 'Gorro de lana', slot: 'cabeza', price: 80, emoji: '🧶', south: true },
+  { id: 'gorro', name: 'Gorro de lana', slot: 'cabeza', price: 80, emoji: '🧶' },
   { id: 'panuelo-celeste', name: 'Pañuelo celeste', slot: 'cuello', price: 40, swatch: '#7cc3ea' },
   { id: 'panuelo-amarillo', name: 'Pañuelo amarillo', slot: 'cuello', price: 40, swatch: '#f2c94c' },
   { id: 'poncho-salteno', name: 'Poncho salteño', slot: 'cuerpo', price: 100, swatch: '#b8282c' },
-  { id: 'poncho-lana', name: 'Poncho de lana', slot: 'cuerpo', price: 120, swatch: '#e6d8bf', south: true },
+  { id: 'poncho-lana', name: 'Poncho de lana', slot: 'cuerpo', price: 120, swatch: '#e6d8bf' },
 ]
 
 export const clothesById = (id: string) => CLOTHES.find((c) => c.id === id)

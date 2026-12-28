@@ -10,8 +10,6 @@ import {
   EXTRA_HABIT_COINS,
   FULL_ENERGY_COINS,
   JOURNEY,
-  TRIP,
-  TRIP_JOB,
   WORK_MS,
 } from './journey'
 import {
@@ -249,11 +247,10 @@ describe('jobs: 8 hours, and a job counts only when seen', () => {
       actions.completeJob()
       const lastOfArea =
         job.kind === 'build' && !(JOURNEY[i + 1]?.kind === 'build' && (JOURNEY[i + 1] as { area: number }).area === job.area)
-      const expected = (lastOfArea ? AREA_COINS : 0) + (job.kind === 'trip' ? TRIP.coins : 0)
+      const expected = (lastOfArea ? AREA_COINS : 0)
       expect(s().coins, `job ${i}`).toBe(expected)
       expect(s().unlocked.includes('casita'), `job ${i} casita`).toBe(i === 0)
       expect(s().unlocked.includes('areas'), `job ${i} areas`).toBe(lastOfArea)
-      expect(s().unlocked.includes('aventuras'), `job ${i} aventuras`).toBe(i + 1 === TRIP_JOB)
     })
   })
   it('La cucha brings the dog', () => {
@@ -498,6 +495,21 @@ describe('the save', () => {
     const raw = actions.exportData()
     expect(actions.importData(raw)).toBe(true)
     expect(JSON.parse(actions.exportData())).toEqual(JSON.parse(raw))
+  })
+  it('from when the trip to the south was a job keeps its obras, whatever moment it was in', () => {
+    const old = (p: object) => {
+      const { noTrip: _, ...save } = { ...s(), ...p }
+      expect(actions.importData(JSON.stringify(save))).toBe(true)
+      return s()
+    }
+    // before the trip, on it, and after it (the corral, job 7 then, is job 6 now)
+    expect(old({ jobsDone: 4 }).jobsDone).toBe(4)
+    expect(old({ jobsDone: 6, work: done(), unlocked: ['inicio', 'areas', 'aventuras'], unlockQueue: ['aventuras'] })).toMatchObject({ jobsDone: 6, work: done(), unlocked: ['inicio', 'areas'], unlockQueue: [] })
+    expect(old({ jobsDone: 8 }).jobsDone).toBe(7)
+    expect(old({ jobsDone: JOURNEY.length + 1 }).jobsDone).toBe(JOURNEY.length)
+    // and only once
+    expect(actions.importData(actions.exportData())).toBe(true)
+    expect(s().jobsDone).toBe(JOURNEY.length)
   })
   it('refuses a file that is not a Gauchito save', () => {
     expect(actions.importData('{"version":1}')).toBe(false)

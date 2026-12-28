@@ -3,7 +3,7 @@
 // `t` is in capturar.mjs. A step that finds nothing fails, and the Editor then says that the
 // screen can't be reached any more.
 export const HOY = '2026-12-22' // a Tuesday, always the same: only the app changes the captures
-const TODO = ['inicio', 'encargos', 'paucho', 'casita', 'areas', 'aventuras']
+const TODO = ['inicio', 'encargos', 'paucho', 'casita', 'areas']
 const HABITOS = ['levantarme', 'agua', 'ejercicio', 'leer', 'c1', 'dormir', 'dientes']
 const plan = (p) => ({ times: 1, days: [1, 2, 3, 4, 5, 6, 0], ...p })
 
@@ -17,7 +17,7 @@ export const dia = (n) => {
 export function partida({ dias = 1, hechos = ['levantarme'], ...mas } = {}) {
   const pasados = Array.from({ length: dias - 1 }, (_, i) => dia(i - dias + 1))
   return {
-    version: 2, onboarded: true, name: 'Paucho', playerName: 'Sofi', aboutYou: { areas: ['rutina', 'calma'] }, streakGoal: 14,
+    version: 2, noTrip: true, onboarded: true, name: 'Paucho', playerName: 'Sofi', aboutYou: { areas: ['rutina', 'calma'] }, streakGoal: 14,
     habits: HABITOS, customHabits: [{ id: 'c1', name: 'Un rato sin pantallas con los míos', emoji: '🏡' }],
     habitPlans: { agua: plan({ times: 4 }) },
     mates: [...pasados, HOY],
@@ -27,7 +27,6 @@ export function partida({ dias = 1, hechos = ['levantarme'], ...mas } = {}) {
 }
 const avanzada = (mas) => partida({ dias: 12, jobsDone: 1, unlocked: TODO, room: ['cama_1'], placed: { cama: 'cama_1' }, ...mas })
 const taller = (mas) => avanzada({ jobsDone: 4, dog: { arrived: true, name: 'Lucero' }, ...mas })
-const viaje = (mas) => taller({ jobsDone: 6, ...mas })
 const HORA = 3_600_000
 /** Working since 3 hours ago (`t.ahora` is the game's clock when it opens). */
 const trabajando = (t, horas = 3) => ({ status: 'working', startedAt: t.ahora - horas * HORA })
@@ -75,8 +74,6 @@ const tab = (n, save, ms = 3500) => async (t) => { await inicio(save)(t); await 
 const [MAPA, ENCARGOS, , PAUCHO, CASITA] = [0, 1, 2, 3, 4]
 const encargos = tab(ENCARGOS, avanzada({ dias: 2, unlocked: ['inicio', 'encargos'] , jobsDone: 0, hechos: [], room: [], placed: {} }))
 const cobrar = async (t) => { await inicio(avanzada({ dias: 2, unlocked: ['inicio', 'encargos'], jobsDone: 0, hechos: ['levantarme', 'leer', 'dormir', 'dientes'], energy: 10, room: [], placed: {} }))(t); await t.toca('.nav5 button', ENCARGOS); await t.pasa(3500) }
-const viajes = (mas) => async (t) => { await inicio(typeof mas === 'function' ? viaje(mas(t)) : viaje(mas))(t); await t.toca('.nav5 button', MAPA); await t.pasa(1500); await t.toca('.mapa .seg button', 1); await t.pasa(1500) }
-const volvio = async (t) => { await viajes({ work: { status: 'done', startedAt: null } })(t); await t.toca('.mapa--viajes .btn--gold'); await t.pasa(2500) }
 const duo = async (t) => { await tab(PAUCHO, avanzada())(t); await t.js(async () => (await import('/src/game/duo.ts')).setDemo(true)); await t.pasa(800) }
 const invitado = async (t) => { await inicio(avanzada())(t); await t.js(async () => { const d = await import('/src/game/duo.ts'); await d.setDemo(true); d.demoIncomingInvite() }); await t.pasa(9000) }
 const recalentar = async (t) => { await duo(t); await t.toca('.duo-chunk--gold'); await t.pasa(9000) }
@@ -163,19 +160,8 @@ export const RECETAS = {
 
   estancia: [
     ['El camino', tab(MAPA, taller()), '.atile--now,[class*=--now],[class*=--current]'],
-    ['Mirar un área terminada', async (t) => { await tab(MAPA, taller())(t); await t.toca('.mapa--estancia .btn--light'); await t.pasa(600) }],
+    ['Mirar un área terminada', async (t) => { await tab(MAPA, taller())(t); await t.toca('.mapa .btn--light'); await t.pasa(600) }],
   ],
-  viajes: [
-    ['Juntando energía', viajes()],
-    ['Listo para salir', viajes({ work: { status: 'ready', startedAt: null }, energy: 50 })],
-    ['De viaje', viajes((t) => ({ energy: 0, work: trabajando(t) }))],
-    ['Ya volvió', viajes({ jobsDone: 7 })],
-  ],
-  'en-viaje': [
-    ['El viaje', async (t) => { await inicio(viaje({ energy: 0, work: trabajando(t) }))(t); await t.toca('.pbar'); await t.pasa(1500) }],
-    ['Inicio, mientras viaja', inicio((t) => viaje({ energy: 0, work: trabajando(t) }))],
-  ],
-  'vuelta-viaje': [['Te cuenta', volvio], ['Le contestás', async (t) => { await volvio(t); await t.toca('.story .chip'); await t.pasa(3000) }]],
 
   paucho: [['Con varios días', tab(PAUCHO, avanzada())], ['Recién abierta', tab(PAUCHO, avanzada({ dias: 3 }))]],
   'de-a-dos': [['Con amigos', duo, '.duo'], ['Le avisaste', async (t) => { await duo(t); await t.dice('.duo-chunk', 'Avisale'); await t.pasa(600) }, '.duo']],
@@ -190,7 +176,7 @@ export const RECETAS = {
     ['Algo que todavía no se puede', async (t) => { await tienda(0, { dias: 12 })(t); await t.toca('.scard:has(.scard__star)'); await t.pasa(5000) }],
   ],
 
-  desbloqueo: [['Encargos', seAbre('encargos')], ['Casita', seAbre('casita')], ['Paucho', seAbre('paucho')], ['Mapa', seAbre('areas')], ['Viajes', seAbre('aventuras', { jobsDone: 6 })]],
+  desbloqueo: [['Encargos', seAbre('encargos')], ['Casita', seAbre('casita')], ['Paucho', seAbre('paucho')], ['Mapa', seAbre('areas')]],
   perro: [
     ['El nombre', async (t) => { await perro(1500)(t); await t.toca('.perro'); await t.pasa(8000) }],
     ['Bienvenido', async (t) => { await perro(1500)(t); await t.toca('.perro'); await t.pasa(8000); await t.escribe('.perro__form input', 'Lucero'); await t.envia('.perro__form'); await t.pasa(1500) }],

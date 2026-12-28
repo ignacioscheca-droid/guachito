@@ -59,7 +59,7 @@ export type Area = {
   intro: string
 }
 
-// Preserve obra IDs and order for existing saves, voice conditions and the trip.
+// Preserve obra IDs and order for existing saves, and voice conditions.
 function restoration(area: number, obra: number, sprite: string): Piece {
   const [x, y, w, h] = estancia[area].hit[obra]
   return {
@@ -167,7 +167,7 @@ export const AREAS: Area[] = [
     focusY: 0.4,
     hero: { x: 67, y: 64.5, h: 21 },
     dog: { x: 8, y: 65.8, h: 7 },
-    intro: 'Lucero me trajo de vuelta del sur. Ahora nos toca cuidarlo. ¿Le hacemos un establo?',
+    intro: 'Lucero, mi caballo, todavía duerme al sereno. ¿Le hacemos un establo?',
     obras: [
       {
         id: 'corral',
@@ -380,50 +380,10 @@ export function areaName(area: number, companion: string, the = false) {
   return the ? name.replace(/^(El|La|Los|Las) /, (a) => a.toLowerCase()) : name
 }
 
-/** The trip between the workshop and Lucero’s home. */
-export const TRIP = {
-  id: 'sur',
-  name: 'Viaje al sur',
-  place: 'el sur',
-  emoji: '🏔️',
-  steps: ['Ensillar', 'Provisiones', 'Mate', 'Poncho'],
-  /** Why he goes, told when the workshop is done. */
-  reason: 'Voy al sur con Lucero a buscar madera para su establo.',
-  brings: 'postes de lenga',
-  bringsEmoji: '🪵',
-  coins: 50,
-  /** Shown while he rides, one after the other. */
-  beats: ['Ensilló a Lucero y salió al trote…', 'Cruzando la meseta, hace cada vez más frío…', '¡Pegó la vuelta con la madera atada al lomo!'],
-  story:
-    'Crucé media Argentina hasta el sur. Hacía un frío que pelaba, pero los lagos eran turquesa y los bosques de lenga, rojos como el fuego. Un puestero me cambió la madera por unos mates… ¡y me regaló ropa de lana!',
-  image: 'ill_adventure_ready',
-  replies: [
-    { label: '¡Qué viaje!', answer: 'Volví con las orejas congeladas, ¡pero feliz!' },
-    { label: '¿Hacía mucho frío?', answer: '¡Mucho! Por suerte me prestaron un gorro de lana.' },
-    { label: 'Contame de los lagos', answer: 'Eran tan celestes que parecían de mentira.' },
-  ],
-}
+export type Job = { kind: 'build'; area: number; obra: number }
 
-/** Regions for the trips diary; only the south is in this build. */
-export const REGIONS = [
-  { id: 'sur', name: 'El sur', emoji: '🏔️' },
-  { id: 'norte', name: 'El norte', emoji: '🌵' },
-  { id: 'litoral', name: 'El litoral', emoji: '🌊' },
-  { id: 'cuyo', name: 'Cuyo', emoji: '🍇' },
-]
-
-export type Job = { kind: 'build'; area: number; obra: number } | { kind: 'trip' }
-
-/** Every job in order: the obras of areas 1 and 2, the trip, then the obras of areas 3 to 6. */
-export const JOURNEY: Job[] = [
-  ...AREAS[0].obras.map((_, obra) => ({ kind: 'build' as const, area: 0, obra })),
-  ...AREAS[1].obras.map((_, obra) => ({ kind: 'build' as const, area: 1, obra })),
-  { kind: 'trip' },
-  ...AREAS.slice(2).flatMap((a, i) => a.obras.map((_, obra) => ({ kind: 'build' as const, area: i + 2, obra }))),
-]
-
-/** Index in JOURNEY of the trip. */
-export const TRIP_JOB = JOURNEY.findIndex((j) => j.kind === 'trip')
+/** Every job in order: the obras of each area. (The trip to the south sat after area 2 until 2026-12-28: docs/viajes.md.) */
+export const JOURNEY: Job[] = AREAS.flatMap((a, area) => a.obras.map((_, obra) => ({ kind: 'build' as const, area, obra })))
 
 // Finch's economy in round numbers (the owner's call): every habit gives 10 energy and the
 // bar asks one more habit at each of Finch's growth stages (7, 22, 42, 67 adventures).
@@ -436,21 +396,20 @@ export const FULL_ENERGY_COINS = 30
 export const EXTRA_HABIT_COINS = 5
 /** Herraduras for finishing an area, handed over in its celebration (Reveal). */
 export const AREA_COINS = 50
-/** Like Finch's adventures, an obra or a trip takes eight real hours. */
+/** Like Finch's adventures, an obra takes eight real hours. */
 export const WORK_MS = 8 * 60 * 60 * 1000
 
 export const jobAt = (jobsDone: number): Job | null => JOURNEY[jobsDone] ?? null
 
-/** Name and steps of a job, whatever its kind. */
+/** Name and steps of a job. */
 export function jobInfo(job: Job) {
-  if (job.kind === 'trip') return { name: TRIP.name, the: `el viaje al ${TRIP.place.replace('el ', '')}`, emoji: TRIP.emoji, steps: TRIP.steps }
   const o = AREAS[job.area].obras[job.obra]
   return { name: o.name, the: o.the, emoji: o.emoji, steps: o.steps }
 }
 
 /**
- * Which area Home shows after `jobsDone` jobs, and how many of its obras stand. While the
- * trip is next or under way, the workshop stays on screen (finished); after it, Lucero’s home.
+ * Which area Home shows after `jobsDone` jobs, and how many of its obras stand. A
+ * finished area gives way to the next one.
  */
 export function areaView(jobsDone: number) {
   let done = 0

@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { PauchoTalk } from '../components/PauchoTalk'
 import { Button } from '../components/ui'
 import { art } from '../game/content'
-import { jobInfo, TRIP, WORK_MS } from '../game/journey'
+import { jobInfo, WORK_MS } from '../game/journey'
 import { haptic, sfx } from '../game/sound'
 import { scheduleDonePush } from '../game/push'
 import { actions, getState, nextJob, useGame } from '../game/store'
 import { speak, type Spoken } from '../game/voice'
-import { returnTime } from './TripRun'
+import { returnTime } from '../game/clock'
 
 /** Herraduras from Paucho's hand (his mate hand, on the right) to the counter on top. */
 function flyFromHand(n: number) {
@@ -53,8 +53,8 @@ export function FullTalk({ start, onCoinsLanded, onDone }: { start: 'thanks' | '
     thanks: start === 'thanks' ? speak('gracias_barra') : null,
     gift: start === 'thanks' ? speak('regalo_barra') : null,
   }))
-  // …and what he'll build when we get there (a trip has its own words)
-  const pickWork = () => (job && job.kind === 'build' ? speak('sale_trabajar', { obra: jobInfo(job).the, hora: returnTime(WORK_MS) }) : null)
+  // …and what he'll build when we get there
+  const pickWork = () => (job ? speak('sale_trabajar', { obra: jobInfo(job).the, hora: returnTime(WORK_MS) }) : null)
   const [workLine, setWorkLine] = useState<Spoken | null>(() => (start === 'work' ? pickWork() : null))
   const landed = useRef(false)
 
@@ -82,8 +82,6 @@ export function FullTalk({ start, onCoinsLanded, onDone }: { start: 'thanks' | '
   }, [step]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!job) return null
-  const trip = job.kind === 'trip'
-  const at = returnTime(WORK_MS)
 
   if (step === 'thanks') {
     // a finished obra still waits to be seen: first that, then he'll start the next one
@@ -104,7 +102,7 @@ export function FullTalk({ start, onCoinsLanded, onDone }: { start: 'thanks' | '
   return (
     <PauchoTalk
       pose={workLine?.pose ?? 'b2_habla'}
-      text={trip ? `Me voy de viaje al sur a buscar ${TRIP.brings}. ¡Vuelvo a las ${at}!` : (workLine?.text ?? '')}
+      text={workLine?.text ?? ''}
     >
       <Button
         variant="gold"
@@ -118,7 +116,7 @@ export function FullTalk({ start, onCoinsLanded, onDone }: { start: 'thanks' | '
           onDone(true)
         }}
       >
-        {trip ? `¡Buen viaje, ${s.name}!` : `¡Dale, ${s.name}! 🔨`}
+        {`¡Dale, ${s.name}! 🔨`}
       </Button>
     </PauchoTalk>
   )

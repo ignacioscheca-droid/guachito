@@ -22,7 +22,7 @@
   },
   {
    "id": "mapa",
-   "name": "Mapa y viajes"
+   "name": "Mapa"
   },
   {
    "id": "paucho",
@@ -465,38 +465,6 @@
    "when": "El camino con todas las áreas."
   },
   {
-   "flow": "mapa",
-   "id": "viajes",
-   "title": "Los viajes",
-   "removed": "El viaje se vería solo desde Inicio.",
-   "removable": true
-  },
-  {
-   "flow": "mapa",
-   "id": "en-viaje",
-   "title": "Paucho de viaje",
-   "when": "Se abre tocando la barra mientras viaja.",
-   "removed": "No se podría mirar el viaje, solo la cuenta regresiva.",
-   "removable": true,
-   "extraTitle": "Lo que va pasando",
-   "extra": [
-    "journey-ensillo-a-lucero-y-salio-al-trote",
-    "journey-pego-la-vuelta-con-la-madera-atada-al-lomo"
-   ]
-  },
-  {
-   "flow": "mapa",
-   "id": "vuelta-viaje",
-   "title": "Vuelve del viaje",
-   "removed": "Volvería con las cosas, sin contar la historia.",
-   "removable": true,
-   "extraTitle": "Respuestas",
-   "extra": [
-    "journey-mucho-por-suerte-me-prestaron-un-gorro-de-lana",
-    "journey-eran-tan-celestes-que-parecian-de-mentira"
-   ]
-  },
-  {
    "flow": "paucho",
    "id": "paucho",
    "title": "La pestaña de Paucho",
@@ -692,8 +660,6 @@
    "extra": [
     "sw-como-vienen-los-habitos-de-hoy",
     "sw-hey-entra-que-tiene-una-historia-para-contarte",
-    "sw-junto-toda-la-energia-toyou-entra-a-mandarlo-de-viaje-al-sur",
-    "sw-gauchito-anda-de-viaje-por-el-sur-vuelve-a-las-dato",
     "sw-hey-entra-a-ver-como-quedo",
     "sw-junto-toda-la-energia-toyou-entra-a-mandarlo-a-construir-job",
     "sw-gauchito-esta-construyendo-job-termina-a-las-dato-mientras-dato-te-",
@@ -937,7 +903,7 @@
   "src/game/duoHub.ts": "de-a-dos",
   "src/components/ErrorBoundary.tsx": "ajustes",
   "src/components/AreaScene.tsx": "obra-lista",
-  "src/game/journey.ts": "viajes",
+  "src/game/journey.ts": "nombres-obras",
   "src/game/voice.ts": "inicio",
   "public/sw.js": "aviso-tarde",
   "src/components/HabitPicker.tsx": "editar",
@@ -949,7 +915,6 @@
   "src/screens/FullTalk.tsx": "barra",
   "src/screens/PauchoTab.tsx": "paucho",
   "src/screens/AreasTab.tsx": "estancia",
-  "src/screens/AventurasTab.tsx": "viajes",
   "src/game/encargos.ts": "encargos",
   "src/game/content.ts": "plan",
   "src/game/shop.ts": "tienda",

@@ -1,4 +1,4 @@
-// Habits and art helpers. The areas, obras and the trip live in journey.ts; the shop in shop.ts.
+// Habits and art helpers. The areas and obras live in journey.ts; the shop in shop.ts.
 // Copy is Rioplatense Spanish (voseo), matching the mockups.
 
 import type { Goal, HabitPlan } from './plans'

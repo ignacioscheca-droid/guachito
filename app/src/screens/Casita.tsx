@@ -4,12 +4,12 @@ import { RoomScene, type PauchoRoomPose } from '../components/RoomScene'
 import { Button, CoinPill } from '../components/ui'
 import { art } from '../game/content'
 import { daysTogether } from '../game/friendship'
-import { AREA_COINS, EXTRA_HABIT_COINS, TRIP, TRIP_JOB } from '../game/journey'
+import { AREA_COINS, EXTRA_HABIT_COINS } from '../game/journey'
 import { FIRST_BED, friendDays, optionArt, priceOf, roomOption, ROOM_SLOTS, ROOM_TABS, type RoomOption, type RoomTab } from '../game/room'
 import { CLOTHES, type Clothes } from '../game/shop'
 import { feel, sfx } from '../game/sound'
 import { say as voiceSay } from '../game/voice'
-import { actions, roomLock, southOpen, TERMO_PRICE, TERMOS_MAX, useGame, type GameState } from '../game/store'
+import { actions, roomLock, TERMO_PRICE, TERMOS_MAX, useGame, type GameState } from '../game/store'
 
 type Tab = RoomTab | 'paucho'
 
@@ -26,20 +26,12 @@ type Say = { text: string; pose?: PauchoRoomPose; ttl?: number; action?: { label
 const earnTip = () => voiceSay('casita_tip', { extra: EXTRA_HABIT_COINS, area_coins: AREA_COINS })
 
 /** Why a locked thing isn't his yet, and how far away it is. */
-function lockSay(s: GameState, o: RoomOption, why: 'premium' | 'south' | 'friend' | 'dog'): string {
+function lockSay(s: GameState, o: RoomOption, why: 'premium' | 'friend' | 'dog'): string {
   if (why === 'premium') return 'Esa es de Gauchito Premium: cuando te suscribas, la comprás con tus herraduras.'
-  if (why === 'south') return southSay(s)
   if (why === 'dog') return 'Primero tiene que llegar el perro, y ahí le armamos su rincón.'
   if (o.source.kind !== 'friend') return ''
   const left = friendDays(o.source.level) - daysTogether(s.completions)
   return `Te lo doy cuando seamos ${o.source.level}, en ${left === 1 ? 'un día' : `${left} días`} de venir a verme. ¡Vos seguí así!`
-}
-
-function southSay(s: GameState) {
-  const left = TRIP_JOB - s.jobsDone
-  return left > 0
-    ? `Eso llega con el viaje al sur ${TRIP.emoji}, después de ${left === 1 ? 'una obra más' : `${left} obras más`}.`
-    : `Eso llega con el viaje al sur ${TRIP.emoji}: ya lo estoy preparando. ¡Cuando vuelva es tuyo!`
 }
 
 /** The cheapest thing he could still buy, wherever it is: a room option or clothes. */
@@ -48,7 +40,7 @@ function cheapestWant(s: GameState): Want | null {
   const room: Want[] = ROOM_SLOTS.flatMap((sl) => sl.options)
     .filter((o) => !s.room.includes(o.id) && !roomLock(s, o) && priceOf(o) > 0)
     .map((o) => ({ name: o.name, price: priceOf(o), tab: ROOM_SLOTS.find((x) => x.id === o.slot)!.tab, id: o.id }))
-  const clothes: Want[] = CLOTHES.filter((c) => !s.clothes.includes(c.id) && !(c.south && !southOpen(s))).map((c) => ({ name: c.name, price: c.price, tab: 'paucho', id: c.id }))
+  const clothes: Want[] = CLOTHES.filter((c) => !s.clothes.includes(c.id)).map((c) => ({ name: c.name, price: c.price, tab: 'paucho', id: c.id }))
   return [...room, ...clothes].sort((x, y) => x.price - y.price)[0] ?? null
 }
 
@@ -63,13 +55,6 @@ function RoomPrice({ s, o }: { s: GameState; o: RoomOption }) {
     )
   if (s.room.includes(o.id)) return <>Poner</>
   const lock = roomLock(s, o)
-  if (lock === 'south')
-    return (
-      <>
-        <img src={art('ui_viaje')} alt="" />
-        Del viaje
-      </>
-    )
   if (lock === 'friend' && o.source.kind === 'friend')
     return (
       <>
@@ -228,7 +213,6 @@ export function Casita() {
     window.setTimeout(() => setFlash(null), 1400)
   }
 
-  const southLocked = !southOpen(s)
   const slots = ROOM_SLOTS.filter((sl) => sl.tab === tab && (!sl.needsDog || s.dog.arrived))
 
   // what he says now: the first visit's ask, then pointing at the bed, or whatever he's saying
@@ -334,8 +318,7 @@ export function Casita() {
             CLOTHES.map((c) => {
               const have = s.clothes.includes(c.id)
               const wearing = s.outfit[c.slot] === c.id
-              const locked = c.south && southLocked
-              const poor = !have && !locked && s.coins < c.price
+              const poor = !have && s.coins < c.price
               const glow = broke && want?.id === c.id
               return (
                 <button
@@ -343,10 +326,6 @@ export function Casita() {
                   data-want={c.id}
                   className={`scard${have ? ' scard--have' : ''}${wearing ? ' scard--on' : ''}${poor ? ' scard--short' : ''}${glow ? ' scard--glow' : ''}`}
                   onClick={() => {
-                    if (!have && locked) {
-                      feel('locked', 'warning')
-                      return speak({ text: southSay(s), pose: 'senala', ttl: 8000 })
-                    }
                     if (!have && poor) {
                       feel('locked', 'warning')
                       return speak(short(c.name, c.price))
@@ -361,9 +340,7 @@ export function Casita() {
                   </span>
                   <b>{c.name}</b>
                   <span className="scard__price">
-                    {locked ? (
-                      `${TRIP.emoji} Del viaje`
-                    ) : have ? (
+                    {have ? (
                       wearing ? 'Puesto' : 'Ponérselo'
                     ) : glow ? (
                       priceTag(c.id, c.price)

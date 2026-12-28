@@ -10,10 +10,10 @@ const GENERATING_MS = 4500
 // Placeholder reviews for the loading screen (Finch shows real ones there).
 const REVIEWS = [
   { title: '¡La mejor app!', text: 'Nunca pensé que un gauchito con bigote me iba a hacer tomar agua. Ahora no fallo un día.' },
-  { title: 'Mis mañanas', text: 'Cebo el mate, marco mis hábitos y mi Gauchito sale de aventura. Re lindo.' },
+  { title: 'Mis mañanas', text: 'Cebo el mate, marco mis hábitos y mi Gauchito se pone a construir. Re lindo.' },
   { title: '¡Por fin!', text: 'Probé mil apps de hábitos. Esta es la primera que me dura más de una semana.' },
   { title: '¡Qué ternura!', text: 'Me saluda a la mañana y a la noche. Siento que alguien me acompaña.' },
-  { title: 'Las historias', text: 'Cuento las horas para que vuelva de la aventura y me cuente qué le pasó.' },
+  { title: 'Qué intriga', text: 'Cuento las horas para que termine la obra y ver cómo quedó el rancho.' },
   { title: 'Recomendada', text: 'Mi Gauchito se llama Tito y ya tiene medio rancho armado gracias a mí.' },
 ]
 
