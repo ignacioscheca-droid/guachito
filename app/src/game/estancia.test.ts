@@ -13,12 +13,12 @@ describe('Restauración de la estancia', () => {
   })
 
   it('mantiene los nueve trabajos guardados después de Lucero', () => {
-    expect(JOURNEY.slice(10, 19).map(j => j.kind === 'build' && AREAS[j.area].obras[j.obra].id))
+    expect(JOURNEY.slice(9, 18).map(j => j.kind === 'build' && AREAS[j.area].obras[j.obra].id))
       .toEqual(['horno', 'mesa', 'parra', 'muelle', 'bote', 'rincon', 'estacion', 'anden', 'tanque'])
     for (let i = 0; i < 9; i++) {
-      expect(areaView(10 + i)).toEqual({ area: 3 + Math.floor(i / 3), built: i % 3 })
+      expect(areaView(9 + i)).toEqual({ area: 3 + Math.floor(i / 3), built: i % 3 })
     }
-    expect(areaView(19)).toEqual({ area: 5, built: 3 })
+    expect(areaView(18)).toEqual({ area: 5, built: 3 })
   })
 
   for (const area of AREAS) {
