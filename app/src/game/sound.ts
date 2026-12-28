@@ -52,6 +52,9 @@ let ctx: AudioContext | null = null
 let musicGain: GainNode | null = null
 let sfxGain: GainNode | null = null
 let music: HTMLAudioElement | null = null
+/** The opening video carries the music's first seconds itself: the loop waits for it. */
+let musicHeld = false
+let pendingFrom: number | null = null
 
 function audio(): AudioContext | null {
   if (ctx) return ctx
@@ -72,13 +75,15 @@ function audio(): AudioContext | null {
 
 function applyMusic() {
   if (!ctx || !musicGain) return
-  const on = settings.music && document.visibilityState === 'visible'
+  const on = settings.music && !musicHeld && document.visibilityState === 'visible'
   if (on) {
     if (!music) {
       music = new Audio(`${import.meta.env.BASE_URL}audio/musica.m4a`)
       music.loop = true
       music.preload = 'auto'
       ctx.createMediaElementSource(music).connect(musicGain)
+      if (pendingFrom != null) music.currentTime = pendingFrom
+      pendingFrom = null
     }
     void music.play().catch(() => {})
     if (import.meta.env.DEV) Object.assign(window, { __audio: { ctx, music, musicGain } })
@@ -87,9 +92,20 @@ function applyMusic() {
     musicGain.gain.setTargetAtTime(0, ctx.currentTime, 0.15)
     const m = music
     window.setTimeout(() => {
-      if (!settings.music || document.visibilityState !== 'visible') m.pause()
+      if (!settings.music || musicHeld || document.visibilityState !== 'visible') m.pause()
     }, 500)
   }
+}
+
+/**
+ * Holds the music while the opening video plays (its soundtrack is the music's first 10 s).
+ * Released with `from`, the loop goes on from where the video's audio stopped.
+ */
+export function holdMusic(hold: boolean, from?: number) {
+  musicHeld = hold
+  if (!hold && from != null && music) music.currentTime = from
+  else if (!hold && from != null) pendingFrom = from
+  applyMusic()
 }
 
 /** Audio starts with the first touch (browsers allow nothing before); then the music. */

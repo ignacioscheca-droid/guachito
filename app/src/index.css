@@ -2,6 +2,8 @@
   --paper: #fbf3e4;
   --card: #fffdf8;
   --cream: #fff7e9;
+  /* the opening video's last frame (public/video/intro.mp4): the onboarding sits on it */
+  --intro-cream: #fef4de;
   --sand: #e8d1a7;
   --sand-soft: #fff1d6;
   --earth: #5b3a24;
@@ -1853,6 +1855,75 @@ img {
   height: 22px;
 }
 
+/* ---------- intro: the opening video (screens/Intro.tsx) ---------- */
+
+.opening {
+  background: var(--intro-cream);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.opening__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  object-fit: cover;
+  background: var(--intro-cream);
+  pointer-events: none;
+  transition: opacity 0.35s ease-in;
+}
+.opening--leaving .opening__video {
+  opacity: 0;
+}
+.opening__sound {
+  position: absolute;
+  top: calc(var(--safe-top) + 14px);
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(58, 36, 23, 0.28);
+  font-size: 20px;
+  line-height: 44px;
+  animation: opening-in 0.4s ease-out both;
+}
+.opening__skip {
+  position: absolute;
+  right: 18px;
+  bottom: calc(var(--safe-bottom) + 18px);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(58, 36, 23, 0.28);
+  color: #fffaf2;
+  font-size: 13px;
+  font-weight: 800;
+  animation: opening-in 0.4s ease-out both;
+}
+.opening--leaving .opening__sound,
+.opening--leaving .opening__skip,
+.opening--ending .opening__sound,
+.opening--ending .opening__skip {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+@keyframes opening-in {
+  from {
+    opacity: 0;
+  }
+}
+/* after the video: the name screen comes up out of its cream */
+.mi--from-intro .mi-top,
+.mi--from-intro .mi-bubble,
+.mi--from-intro .mi-sheet {
+  animation: opening-in 0.6s ease-out both;
+}
+.mi--from-intro .mi-bubble,
+.mi--from-intro .mi-sheet {
+  animation-delay: 0.25s;
+}
+
 /* ---------- onboarding: escena del mate ---------- */
 
 .mi-scene {
@@ -1927,7 +1998,7 @@ img {
   display: flex;
   flex-direction: column;
   height: 100dvh;
-  background: var(--paper);
+  background: var(--intro-cream);
 }
 .mi-top {
   position: relative;
@@ -1949,7 +2020,7 @@ img {
   position: absolute;
   inset: auto 0 0 0;
   height: 30%;
-  background: linear-gradient(180deg, rgba(251, 243, 228, 0), var(--paper));
+  background: linear-gradient(180deg, rgba(254, 244, 222, 0), var(--intro-cream));
 }
 .mi-medio {
   position: relative;
