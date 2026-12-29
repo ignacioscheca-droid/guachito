@@ -205,7 +205,7 @@ and only "¡Sí, avisame!" opens the phone's dialog. Its design is the owner's, 
   theme-color and body = top, html = bottom. The status bar style (`default`) is fixed when the icon is added, so changing
   that meta would need reinstalling the app (and its save goes with it).
 - **Sound and touch (`src/game/sound.ts`):**
-  - **Music:** the owner's "At Peace With the Plains", with its silences trimmed, is `public/audio/musica.m4a`. It loops through a Web Audio gain, because iPhone ignores an audio element's volume. It starts with the first touch and stops while the app is hidden.
+  - **Music:** `public/audio/musica.m4a` is an original piece for solo nylon guitar (2026-12-29), written and rendered by `design/music/compose.py`; `build.sh` there also redoes the opening video's audio (its first 10 s). Samples by quartertone (Freesound, CC-BY: credit needed before the stores; README there). It replaced "At Peace With the Plains". It loops through a Web Audio gain, because iPhone ignores an audio element's volume. It starts with the first touch and stops while the app is hidden.
   - **Effects:** synthesized, with no files, and relaxed (owner, 2026-12-11: the old ones sounded like
     a casino): soft kalimba notes, low and warm, no bright shimmer or «ka-ching»: tap, a habit done or undone, the bar ticking up, the full bar, herraduras landing, leaving to work, the build (rumble, then the pop), the area fanfare, buy, place, locked and unlock.
   - **Haptics:** Android uses `navigator.vibrate`. iPhone has no vibrate, so they click a hidden `<input switch>`; Safari 18 gives a tick each time.

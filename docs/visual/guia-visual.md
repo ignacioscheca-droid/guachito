@@ -399,7 +399,7 @@ El sonido es la señal de calidad más barata (plan). Hoy todo es oscilador.
 | SO-01 | **Sonidos grabados o de biblioteca con licencia**, no sintetizados: moneda/herradura, mate (sorbo y bombilla), ladrido, rasgueo de guitarra, martillo, pasos en tierra | ≤ 40 KB cada uno, ogg/m4a |
 | SO-02 | **Voz de Paucho en sílabas** inventadas, 3 tonos (contento, curioso, con sueño), como Animal Crossing | Sincronizada con AN-09 |
 | SO-03 | **Mezcla**: efectos −12 dB, voz −14 dB, música −20 dB y baja 6 dB cuando habla Paucho | — |
-| SO-04 | **Música**: loop de guitarra criolla suave; licencia comercial confirmada antes de publicar (hoy «At Peace With the Plains» sin confirmar, plan) | — |
+| SO-04 | **Música**: loop de guitarra criolla suave; pieza propia desde 2026-12-29 (`design/music/`); falta el crédito a las muestras (CC-BY) antes de publicar | — |
 | SO-05 | **Hápticos**: `tap` en botones, `success` en hábito hecho, `celebrate` en nivel 3, nunca `warning` por algo que el jugador no hizo | `sound.ts` ya tiene los seis tipos |
 | SO-06 | **Todo funciona en silencio**: ningún dato vive solo en el sonido | — |
 | SO-07 | **Interruptores separados** de música, efectos y vibración (ya existen) | Mantener |
