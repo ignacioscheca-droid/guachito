@@ -90,6 +90,7 @@ export type GameState = {
   encargos: Encargos | null
   /** Room options owned (ids from ROOM_SLOTS, like "cama_1"), and the one in each place. */
   room: string[]
+  roomEdition?: number
   placed: Record<string, string>
   /** Gauchito Premium (for now only the test menu turns it on). */
   premium: boolean
@@ -163,6 +164,7 @@ const initial = (): GameState => ({
   log: {},
   encargos: null,
   room: [],
+  roomEdition: 2,
   placed: {},
   premium: false,
   clothes: [],
@@ -177,7 +179,7 @@ const initial = (): GameState => ({
 function parse(raw: string): GameState {
   const data = JSON.parse(raw)
   if (typeof data !== 'object' || data == null || data.version !== 2) throw new Error('not a Gauchito save')
-  return withSince(migratePlans(migrateRoom(migrateTrip({ ...initial(), ...data, noTrip: data.noTrip ?? false, planSince: data.planSince ?? sinceFromHistory(data) }))))
+  return withSince(migratePlans(migrateRoom(migrateTrip({ ...initial(), ...data, roomEdition: data.roomEdition, noTrip: data.noTrip ?? false, planSince: data.planSince ?? sinceFromHistory(data) }))))
 }
 
 /** Where the trip to the south was in the journey, until 2026-12-28 (docs/viajes.md). */
@@ -233,17 +235,35 @@ function withSince(s: GameState): GameState {
   return { ...s, planSince: Object.fromEntries(s.habits.map((id) => [id, s.planSince[id] ?? today])) }
 }
 
-/** A save from before the room had places: the bed becomes the catre, the rest is refunded. */
+/** Upgrade both previous inventories once. Split bundled items and refund discontinued paid items. */
 function migrateRoom(s: GameState): GameState {
-  if (!s.room.some((id) => id in LEGACY_ROOM || id === 'cama')) return s
-  const refund = s.room.reduce((sum, id) => sum + (LEGACY_ROOM[id] ?? 0), 0)
-  const bed = s.room.includes('cama')
-  return {
-    ...s,
-    coins: s.coins + refund,
-    room: bed ? ['cama_1'] : [],
-    placed: bed ? { cama: 'cama_1' } : {},
+  if (s.roomEdition === 2) return s
+  const swap: Record<string, string[]> = {
+    cama: ['cama_1'], cama_2: ['cama_2', 'manta_2'], mesa_top_1: ['mate_1', 'termo_1'],
+    estante_1: ['estante_1', 'planta_1'], estante_2: ['estante_2', 'adorno_2'],
+    estante_3: ['estante_3', 'adorno_3'], alfeizar_1: ['planta_3'], alfeizar_2: ['planta_2'],
+    ventana_bajo_1: ['guardado_1'], ventana_bajo_2: ['guardado_3'], ventana_bajo_3: ['guardado_2'],
   }
+  const retired: Record<string, number> = {
+    ...LEGACY_ROOM, calzado_1: 20, calzado_2: 60, calzado_3: 0,
+    cortinas_1: 30, cortinas_2: 100, cortinas_3: 160,
+  }
+  const owned = new Set<string>()
+  const placed: GameState['placed'] = {}
+  let coins = s.coins
+  for (const id of new Set(s.room)) {
+    if (Object.hasOwn(retired, id)) {
+      coins += retired[id]
+      continue
+    }
+    for (const next of swap[id] ?? [id]) {
+      owned.add(next)
+      if (id === 'cama' || Object.values(s.placed).includes(id)) {
+        placed[roomOption(next)?.slot ?? next.split('_')[0]] = next
+      }
+    }
+  }
+  return { ...s, coins, placed, room: [...owned], roomEdition: 2 }
 }
 
 function load(): GameState {

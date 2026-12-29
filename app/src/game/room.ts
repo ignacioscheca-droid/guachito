@@ -1,20 +1,13 @@
-// Paucho's room: 16 places, three options each (the owner's list, Claude Doc "Gauchito — El
-// cuarto de Paucho: todo el arte"). Option k of a place is cut from ChatGPT's cuarto_k
-// (design/tools/import_room.py): 1 plain, 2 better, 3 the estancia's. Most cost herraduras;
-// some come from friendship, and six are Gauchito Premium's
-// (they still cost herraduras).
-
 import { LEVELS } from './friendship'
 
-export type RoomTab = 'cama' | 'mesa' | 'pared' | 'ventana' | 'piso'
+export const ROOM_TABS = [
+  { id: 'cama', name: 'Descanso', icon: 'ui_tab_cama' },
+  { id: 'mesa', name: 'Mobiliario', icon: 'ui_tab_mesa' },
+  { id: 'personal', name: 'Objetos personales', icon: 'casita/mate_1' },
+  { id: 'pared', name: 'Decoración', icon: 'ui_tab_pared' },
+] as const
 
-export const ROOM_TABS: { id: RoomTab; name: string; icon: string }[] = [
-  { id: 'cama', name: 'Cama', icon: 'ui_tab_cama' },
-  { id: 'mesa', name: 'Mesa', icon: 'ui_tab_mesa' },
-  { id: 'pared', name: 'Paredes', icon: 'ui_tab_pared' },
-  { id: 'ventana', name: 'Ventana', icon: 'ui_tab_ventana' },
-  { id: 'piso', name: 'Piso', icon: 'ui_tab_piso' },
-]
+export type RoomTab = typeof ROOM_TABS[number]['id']
 
 export type RoomSource =
   | { kind: 'coins'; price: number }
@@ -34,22 +27,25 @@ function slot(id: string, name: string, tab: RoomTab, opts: [string, RoomSource]
 }
 
 export const ROOM_SLOTS: RoomSlot[] = [
-  slot('cama', 'Cama', 'cama', [['Catre', coins(30)], ['Cama con matra', coins(140)], ['Cama de estancia', premium(260)]]),
-  slot('pie', 'Pie de la cama', 'cama', [['Cajón con manta', coins(40)], ['Baúl de madera', coins(100)], ['Baúl de cuero', coins(180)]]),
-  slot('calzado', 'Calzado', 'cama', [['Alpargatas', coins(20)], ['Botas de cuero', coins(60)], ['Botas de potro', friend('Amigos')]]),
-  slot('mesa', 'Mesa', 'mesa', [['Mesa de tablones', coins(50)], ['Mesa con mantel', coins(120)], ['Mesa de truco', premium(250)]]),
-  slot('mesa_top', 'Sobre la mesa', 'mesa', [['Mate y termo', coins(30)], ['Cartas de truco', coins(50)], ['La libreta', friend('Compañeros')]]),
+  slot('cama', 'Cama', 'cama', [['Catre', coins(30)], ['Con cajones', coins(140)], ['Estancia', premium(260)]]),
+  slot('ropa', 'Ropa de cama', 'cama', [['Sábanas', coins(25)], ['Acolchado', coins(85)], ['Lino bordado', premium(200)]]),
+  slot('almohada', 'Almohadas', 'cama', [['Algodón', coins(15)], ['Terracota', coins(45)], ['Borlas', premium(110)]]),
+  slot('manta', 'Manta', 'cama', [['Lana', coins(35)], ['Matra', coins(95)], ['Alpaca', premium(210)]]),
+  slot('pie', 'Pie de cama', 'cama', [['Cajón', coins(40)], ['Baúl', coins(100)], ['Baúl de cuero', coins(180)]]),
+  slot('mesa', 'Mesa', 'mesa', [['Tablones', coins(50)], ['Mantel', coins(120)], ['Truco', premium(250)]]),
   slot('asiento', 'Asiento', 'mesa', [['Banquito', coins(30)], ['Silla de paja', coins(90)], ['Mecedora', premium(220)]]),
-  slot('estante', 'Estante', 'pared', [['Potus', coins(40)], ['Caballito y libros', coins(60)], ['Gramófono', premium(240)]]),
-  slot('pared', 'Sobre la cama', 'pared', [['Guitarra', coins(80)], ['Bombo legüero', coins(120)], ['Acordeón', coins(180)]]),
-  slot('reloj', 'Reloj', 'pared', [['Almanaque', coins(30)], ['Reloj redondo', coins(100)], ['Reloj de péndulo', premium(240)]]),
-  slot('cuadro', 'Cuadro', 'pared', [['Molino', coins(50)], ['Tejido pampa', coins(80)], ['Postales', coins(130)]]),
-  slot('perchero', 'Perchero', 'pared', [['Clavo con sombrero', coins(20)], ['Perchero', coins(80)], ['Perchero con boleadoras', friend('Compadres')]]),
-  slot('ventana_bajo', 'Bajo la ventana', 'ventana', [['Cajones con vela', coins(30)], ['Aparador', coins(120)], ['Cómoda fileteada', coins(200)]]),
-  slot('cortinas', 'Cortinas', 'ventana', [['Arpillera', coins(30)], ['Postigos verdes', coins(100)], ['Cortinas de telar', coins(160)]]),
-  slot('alfeizar', 'Alféizar', 'ventana', [['Malvón', coins(30)], ['Cactus en lata', coins(40)], ['Michi, el gatito', premium(300)]]),
-  slot('alfombra', 'Alfombra', 'piso', [['Cuero de vaca', coins(60)], ['Alfombra pampa', coins(120)], ['Lana de oveja', coins(180)]]),
-  slot('plato', 'Plato del perro', 'piso', [['Plato de lata', coins(20)], ['Bowl de barro', coins(50)], ['Bowls con base', coins(90)]], true),
+  slot('estante', 'Estantería', 'mesa', [['Repisa', coins(40)], ['Biblioteca', coins(110)], ['Tallada', premium(240)]]),
+  slot('guardado', 'Almacenamiento', 'mesa', [['Cajonera', coins(65)], ['Cómoda', coins(135)], ['Aparador', premium(270)]]),
+  slot('mate', 'Mate', 'personal', [['Calabaza', coins(15)], ['Madera', coins(50)], ['Plata', premium(160)]]),
+  slot('termo', 'Termo', 'personal', [['Clásico', coins(15)], ['Acero', coins(65)], ['Cuero', premium(180)]]),
+  slot('mesa_top', 'Objeto de mesa', 'personal', [['Radio', coins(95)], ['Cartas', coins(50)], ['Libreta', friend('Compañeros')]]),
+  slot('pared', 'Instrumento', 'personal', [['Guitarra', coins(80)], ['Bombo', coins(120)], ['Acordeón', coins(180)]]),
+  slot('accesorio', 'Accesorio gauchesco', 'personal', [['Lazo', coins(25)], ['Boleadoras', coins(70)], ['Rebenque', coins(110)]]),
+  slot('cuadro', 'Cuadros', 'pared', [['Molino', coins(50)], ['Tejido', coins(80)], ['Caballos', coins(130)]]),
+  slot('reloj', 'Reloj', 'pared', [['Almanaque', coins(30)], ['Redondo', coins(100)], ['Péndulo', premium(240)]]),
+  slot('planta', 'Plantas', 'pared', [['Potus', coins(40)], ['Cactus', coins(40)], ['Malvón', coins(30)]]),
+  slot('adorno', 'Adornos', 'pared', [['Vasija', coins(35)], ['Caballito', coins(60)], ['Gramófono', premium(240)]]),
+  slot('perchero', 'Perchero', 'pared', [['Sombrero', coins(20)], ['Ganchos', coins(80)], ['Tallado', friend('Compadres')]]),
 ]
 
 export const roomOption = (id: string) => ROOM_SLOTS.flatMap((s) => s.options).find((o) => o.id === id)
@@ -62,12 +58,7 @@ export const priceOf = (o: RoomOption) => (o.source.kind === 'coins' || o.source
 
 export const friendDays = (level: string) => LEVELS.find((l) => l.name === level)?.days ?? Infinity
 
-/** The picture of an option in the shop: its thumbnail, or the loose sprite for the ones that move or sit on another. */
-export function optionArt(o: RoomOption) {
-  if (o.slot === 'mesa_top') return ['room_top_mate', 'room_top_cartas', 'room_top_libreta'][o.k - 1]
-  if (o.id === 'alfeizar_3') return 'michi_sentado'
-  return `thumb_${o.id}`
-}
+export const optionArt = (o: RoomOption) => 'casita/' + o.id
 
 /** The old build's six things, refunded when a save from it loads (the bed is kept as the catre). */
 export const LEGACY_ROOM: Record<string, number> = { matra: 40, mesita: 50, baul: 60, cuadro: 70, estante: 80 }

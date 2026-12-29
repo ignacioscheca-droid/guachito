@@ -61,9 +61,13 @@ export function Paucho({ pose = 'idle', outfit = {}, celebrateKey = 0, className
 
   const shown: PauchoPose = cheering ? 'celebrate' : pose
   const wearPose: WearPose | null = shown === 'idle' ? 'idle' : shown === 'celebrate' ? 'celebrate' : null
+  const hat = shown === 'idle' && outfit.cabeza
+  const body = shown === 'idle' && outfit.cuerpo
   return (
     <div className={`paucho${cheering ? ' paucho--hop' : ''}${pose === 'idle' && !cheering ? ' paucho--breathe' : ''} ${className}`} style={style} onClick={onTap}>
-      <img src={art(POSE_ART[shown])} alt="" draggable={false} />
+      <img className={hat ? 'wear-base' : ''} src={art(POSE_ART[shown])} alt="" draggable={false} />
+      {body && <img className="wear-body" src={art('casita/' + body)} alt="" />}
+      {hat && <img className="wear-head" src={art('casita/' + hat)} alt="" />}
       {wearPose && overlays(wearPose, outfit).map((n) => <img key={n} src={art(n)} alt="" draggable={false} />)}
     </div>
   )
