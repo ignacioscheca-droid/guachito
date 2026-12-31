@@ -32,7 +32,7 @@ import { setErrorScreen } from './game/errorLog'
 import { shouldAskPush } from './game/push'
 import { setOff } from './game/setOff'
 
-type View = 'tabs' | 'reveal'
+type View = 'tabs' | 'reveal' | 'workshop' | 'workshopPreview'
 
 /** Ticks while Paucho works and marks the job finished when the eight hours are up. */
 function useWorkClock() {
@@ -236,6 +236,11 @@ export default function App() {
     say(voice.praise(id, r.firstTime), 2200)
   }
 
+  const afterJob = (completedArea: number | null) => {
+    // Only the real area 1 celebration can start the memory automatically.
+    setTab('inicio')
+    setView(completedArea === 0 && shouldPlayIntro('workshop') ? 'workshop' : 'tabs')
+  }
   const backHome = () => {
     setTab('inicio')
     setView('tabs')
@@ -291,7 +296,7 @@ export default function App() {
       />
     )
   } else if (view === 'reveal') {
-    content = <Reveal startAt={revealAt} onDone={backHome} />
+    content = <Reveal startAt={revealAt} onDone={afterJob} />
   } else {
     const status = s.work.status
     content = (
@@ -366,6 +371,15 @@ export default function App() {
   // Existing saves resume normally, without replaying onboarding.
   if (intro === 'playing') return <div className="app"><Intro onDone={introDone} /></div>
 
+  if (view === 'workshop' || view === 'workshopPreview') {
+    const preview = view === 'workshopPreview'
+    return (
+      <div className="app">
+        <Intro key="workshop" clip="workshop" preview={preview} onDone={preview ? () => setView('tabs') : backHome} />
+      </div>
+    )
+  }
+
   return (
     <div className="app">
       {content}
@@ -408,6 +422,7 @@ export default function App() {
         <TestMenu
           onClose={() => setTestMenu(false)}
           onIntro={() => setIntro('playing')}
+          onWorkshop={() => setView('workshopPreview')}
           onReset={() => setIntro(shouldPlayIntro() ? 'playing' : 'off')}
           onOnboarding={() => {
             // the replay opens with the intro too, seen or not

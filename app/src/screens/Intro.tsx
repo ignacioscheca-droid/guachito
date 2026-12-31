@@ -7,17 +7,19 @@ import { holdMusic } from '../game/sound'
 // (--intro-cream), so the cut can't be seen. Muted by default (iPhone won't autoplay sound):
 // A slow or blocked autoplay offers a user gesture instead of silently dropping the intro.
 
-const SEEN_KEY = 'gauchito.introSeen'
+const clips = {
+  opening: { key: 'gauchito.introSeen', file: 'intro.mp4', label: 'Intro: Gauchito llega a su campito' },
+  workshop: { key: 'gauchito.workshopSeen', file: 'taller.mp4', label: 'El taller del abuelo: Paucho de chico' },
+}
+type Clip = keyof typeof clips
 const START_HINT_MS = 1500
 const STALL_MS = 2500
 const SKIP_AFTER_MS = 1000
 const FADE_MS = 350
 
-const VIDEO = `${import.meta.env.BASE_URL}video/intro.mp4`
-
-function seen() {
+function seen(clip: Clip) {
   try {
-    return localStorage.getItem(SEEN_KEY) === '1'
+    return localStorage.getItem(clips[clip].key) === '1'
   } catch {
     return false
   }
@@ -25,28 +27,28 @@ function seen() {
 
 export function resetIntro() {
   try {
-    localStorage.removeItem(SEEN_KEY)
+    for (const clip of Object.values(clips)) localStorage.removeItem(clip.key)
   } catch {
     // Storage unavailable.
   }
 }
 
-function markSeen() {
+function markSeen(clip: Clip) {
   try {
-    localStorage.setItem(SEEN_KEY, '1')
+    localStorage.setItem(clips[clip].key, '1')
   } catch {
     /* blocked storage: it may show once more, that's all */
   }
 }
 
 /** First open only, and never for someone who asked the phone for less motion. */
-export function shouldPlayIntro() {
-  if (seen()) return false
+export function shouldPlayIntro(clip: Clip = 'opening') {
+  if (seen(clip)) return false
   return !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)
 }
 
 /** `played`: it got to play (to the end, or skipped by a tap); false if it never started. */
-export function Intro({ onDone }: { onDone: (played: boolean) => void }) {
+export function Intro({ onDone, clip = 'opening', preview = false }: { clip?: Clip; preview?: boolean; onDone: (played: boolean) => void }) {
   const video = useRef<HTMLVideoElement>(null)
   const [needsTap, setNeedsTap] = useState(false)
   const [started, setStarted] = useState(false)
@@ -120,7 +122,7 @@ export function Intro({ onDone }: { onDone: (played: boolean) => void }) {
 
   const skip = () => {
     if (!startedRef.current) {
-      markSeen()
+      if (!preview) markSeen(clip)
       return finish(false)
     }
     setLeaving(true)
@@ -131,20 +133,20 @@ export function Intro({ onDone }: { onDone: (played: boolean) => void }) {
       <video
         ref={video}
         className="opening__video"
-        src={VIDEO}
+        src={`${import.meta.env.BASE_URL}video/${clips[clip].file}`}
         muted
         playsInline
         autoPlay
         preload="auto"
         disablePictureInPicture
-        aria-label="Intro: Gauchito llega a su campito"
+        aria-label={clips[clip].label}
         onPlaying={() => {
           if (finished.current) return
           clearStall()
           if (startedRef.current) return
           startedRef.current = true
           setStarted(true)
-          markSeen()
+          if (!preview) markSeen(clip)
         }}
         onTimeUpdate={(e) => {
           clearStall()

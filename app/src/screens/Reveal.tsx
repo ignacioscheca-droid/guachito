@@ -14,7 +14,7 @@ import { speak } from '../game/voice'
  * it closed an area, the area's celebration and what comes next. Seeing it is what makes
  * it count (actions.completeJob), and what it unlocks shows up back home.
  */
-export function Reveal({ onDone, startAt = 'obra' }: { onDone: () => void; startAt?: 'obra' | 'area' }) {
+export function Reveal({ onDone, startAt = 'obra' }: { onDone: (completedArea: number | null) => void; startAt?: 'obra' | 'area' }) {
   const s = useGame((g) => g)
   // read once: completeJob moves the store on
   const [at] = useState(s.jobsDone)
@@ -44,7 +44,7 @@ export function Reveal({ onDone, startAt = 'obra' }: { onDone: () => void; start
 
   const finish = () => {
     actions.completeJob()
-    onDone()
+    onDone(lastOfArea ? job.area : null)
   }
   if (step === 'area') return <AreaDone area={job.area} onDone={finish} />
 

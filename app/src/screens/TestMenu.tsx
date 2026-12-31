@@ -11,6 +11,7 @@ import { demoAcceptMine, demoFriendMate, demoIncomingInvite, setDemo, useDuo } f
 export function TestMenu({
   onClose,
   onIntro,
+  onWorkshop,
   onReset,
   onOnboarding,
   onAskPush,
@@ -22,6 +23,7 @@ export function TestMenu({
 }: {
   onClose: () => void
   onIntro: () => void
+  onWorkshop: () => void
   onReset: () => void
   onOnboarding: () => void
   onAskPush: () => void
@@ -64,6 +66,7 @@ export function TestMenu({
         <button onClick={run(actions.debugCoins)}>+100 herraduras</button>
         <button onClick={run(actions.debugPremium)}>Gauchito Premium: {s.premium ? 'sí (sacarlo)' : 'no (activarlo)'}</button>
         <button onClick={run(onIntro)}>Ver la intro (10 s)</button>
+        <button onClick={run(onWorkshop)}>Ver el taller del abuelo (área 2, 10 s)</button>
         <button onClick={run(onOnboarding)}>Ver el onboarding (no borra nada)</button>
         <button onClick={run(onStreak)}>Ver la racha del día 1</button>
         <button onClick={run(onArea)}>Ver «¡Área completada!» (no suma nada)</button>
