@@ -9,6 +9,7 @@ import { holdMusic } from '../game/sound'
 
 const clips = {
   opening: { key: 'gauchito.introSeen', file: 'intro.mp4', label: 'Intro: Gauchito llega a su campito' },
+  lucero: { key: 'gauchito.luceroSeen', file: 'lucero.mp4', label: 'El hogar de Lucero: Paucho conoce al potrillo' },
   workshop: { key: 'gauchito.workshopSeen', file: 'taller.mp4', label: 'El taller del abuelo: Paucho de chico' },
 }
 type Clip = keyof typeof clips

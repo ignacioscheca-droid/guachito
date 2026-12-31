@@ -32,7 +32,7 @@ import { setErrorScreen } from './game/errorLog'
 import { shouldAskPush } from './game/push'
 import { setOff } from './game/setOff'
 
-type View = 'tabs' | 'reveal' | 'workshop' | 'workshopPreview'
+type View = 'tabs' | 'reveal' | 'workshop' | 'workshopPreview' | 'lucero' | 'luceroPreview'
 
 /** Ticks while Paucho works and marks the job finished when the eight hours are up. */
 function useWorkClock() {
@@ -237,9 +237,10 @@ export default function App() {
   }
 
   const afterJob = (completedArea: number | null) => {
-    // Only the real area 1 celebration can start the memory automatically.
+    // Only closing a real area celebration triggers the next memory.
     setTab('inicio')
-    setView(completedArea === 0 && shouldPlayIntro('workshop') ? 'workshop' : 'tabs')
+    const clip = completedArea === 0 ? 'workshop' : completedArea === 1 ? 'lucero' : null
+    setView(clip && shouldPlayIntro(clip) ? clip : 'tabs')
   }
   const backHome = () => {
     setTab('inicio')
@@ -371,11 +372,12 @@ export default function App() {
   // Existing saves resume normally, without replaying onboarding.
   if (intro === 'playing') return <div className="app"><Intro onDone={introDone} /></div>
 
-  if (view === 'workshop' || view === 'workshopPreview') {
-    const preview = view === 'workshopPreview'
+  if (view === 'workshop' || view === 'workshopPreview' || view === 'lucero' || view === 'luceroPreview') {
+    const preview = view === 'workshopPreview' || view === 'luceroPreview'
+    const clip = view === 'lucero' || view === 'luceroPreview' ? 'lucero' : 'workshop'
     return (
       <div className="app">
-        <Intro key="workshop" clip="workshop" preview={preview} onDone={preview ? () => setView('tabs') : backHome} />
+        <Intro key={clip} clip={clip} preview={preview} onDone={preview ? () => setView('tabs') : backHome} />
       </div>
     )
   }
@@ -423,6 +425,7 @@ export default function App() {
           onClose={() => setTestMenu(false)}
           onIntro={() => setIntro('playing')}
           onWorkshop={() => setView('workshopPreview')}
+          onLucero={() => setView('luceroPreview')}
           onReset={() => setIntro(shouldPlayIntro() ? 'playing' : 'off')}
           onOnboarding={() => {
             // the replay opens with the intro too, seen or not
