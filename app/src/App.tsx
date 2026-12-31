@@ -33,8 +33,8 @@ import { shouldAskPush } from './game/push'
 import { setOff } from './game/setOff'
 
 // Indexed by the area just completed, starting at zero.
-const memories = ['workshop', 'lucero', 'quincho'] as const
-const previews = { workshopPreview: 'workshop', luceroPreview: 'lucero', quinchoPreview: 'quincho' } as const
+const memories = ['workshop', 'lucero', 'quincho', 'laguna'] as const
+const previews = { workshopPreview: 'workshop', luceroPreview: 'lucero', quinchoPreview: 'quincho', lagunaPreview: 'laguna' } as const
 type View = 'tabs' | 'reveal' | typeof memories[number] | keyof typeof previews
 
 /** Ticks while Paucho works and marks the job finished when the eight hours are up. */
@@ -376,7 +376,7 @@ export default function App() {
   if (intro === 'playing') return <div className="app"><Intro onDone={introDone} /></div>
 
   if (view !== 'tabs' && view !== 'reveal') {
-    const preview = view === 'workshopPreview' || view === 'luceroPreview' || view === 'quinchoPreview'
+    const preview = view === 'workshopPreview' || view === 'luceroPreview' || view === 'quinchoPreview' || view === 'lagunaPreview'
     const clip = preview ? previews[view] : view
     return (
       <div className="app">
@@ -430,6 +430,7 @@ export default function App() {
           onWorkshop={() => setView('workshopPreview')}
           onLucero={() => setView('luceroPreview')}
           onQuincho={() => setView('quinchoPreview')}
+          onLaguna={() => setView('lagunaPreview')}
           onReset={() => setIntro(shouldPlayIntro() ? 'playing' : 'off')}
           onOnboarding={() => {
             // the replay opens with the intro too, seen or not
