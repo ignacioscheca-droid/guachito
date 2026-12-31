@@ -13,6 +13,7 @@ export function TestMenu({
   onIntro,
   onWorkshop,
   onLucero,
+  onQuincho,
   onReset,
   onOnboarding,
   onAskPush,
@@ -26,6 +27,7 @@ export function TestMenu({
   onIntro: () => void
   onWorkshop: () => void
   onLucero: () => void
+  onQuincho: () => void
   onReset: () => void
   onOnboarding: () => void
   onAskPush: () => void
@@ -70,6 +72,7 @@ export function TestMenu({
         <button onClick={run(onIntro)}>Ver la intro (10 s)</button>
         <button onClick={run(onWorkshop)}>Ver el taller del abuelo (área 2, 10 s)</button>
         <button onClick={run(onLucero)}>Ver el hogar de Lucero (área 3, 10 s)</button>
+        <button onClick={run(onQuincho)}>Ver el quincho (área 4, 10 s)</button>
         <button onClick={run(onOnboarding)}>Ver el onboarding (no borra nada)</button>
         <button onClick={run(onStreak)}>Ver la racha del día 1</button>
         <button onClick={run(onArea)}>Ver «¡Área completada!» (no suma nada)</button>
