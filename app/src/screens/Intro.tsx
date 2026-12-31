@@ -9,6 +9,7 @@ import { holdMusic } from '../game/sound'
 
 const clips = {
   opening: { key: 'gauchito.introSeen', file: 'intro.mp4', label: 'Intro: Gauchito llega a su campito' },
+  estacion: { key: 'gauchito.estacionSeen', file: 'estacion.mp4', label: 'La estación: el primer viaje en tren de Paucho con su abuelo' },
   laguna: { key: 'gauchito.lagunaSeen', file: 'laguna.mp4', label: 'La laguna: Paucho y su abuelo van de pesca' },
   quincho: { key: 'gauchito.quinchoSeen', file: 'quincho.mp4', label: 'El quincho: Paucho hace pan con su abuelo' },
   lucero: { key: 'gauchito.luceroSeen', file: 'lucero.mp4', label: 'El hogar de Lucero: Paucho conoce al potrillo' },
