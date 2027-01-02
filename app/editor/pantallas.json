@@ -551,7 +551,7 @@
    "flow": "casita",
    "id": "tienda",
    "title": "La tienda",
-   "when": "Una pestaña por parte del cuarto."
+   "when": "Dos partes: Casa, con una pestaña por tipo de objeto, y Gauchito, con su ropa y el termo de la racha."
   },
   {
    "flow": "casita",

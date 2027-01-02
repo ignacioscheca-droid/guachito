@@ -106,6 +106,8 @@ const recalentar = async (t) => { await duo(t); await t.toca('.duo-chunk--gold')
 const casitaNueva = tab(CASITA, avanzada({ room: [], placed: {}, coins: 30 }), 6000)
 const senala = async (t) => { await casitaNueva(t); await t.boton(); await t.pasa(6000) }
 const tienda = (n, mas) => async (t) => { await tab(CASITA, taller({ dias: 20, coins: 400, ...mas }), 2500)(t); await t.toca('.shopstrip__tabs button', n); await t.pasa(600) }
+const suRopa = (cual) => async (t) => { await tienda(0)(t); await t.toca('.room-switch button', 1); await t.pasa(600); await t.dice('.shopstrip__tabs button', cual); await t.pasa(600) }
+const pideDe = (n, cosa, mas) => async (t) => { await tienda(n, mas)(t); await t.dice('.scard', cosa); await t.pasa(2500) }
 const seAbre = (u, mas) => inicio(avanzada({ dias: 9, jobsDone: 5, dog: { arrived: true, name: 'Lucero' }, unlockQueue: [u], ...mas }), 2500)
 const perro = (ms) => inicio(avanzada({ jobsDone: 4, dog: { arrived: true, name: '' } }), ms)
 const avisar = async (t) => {
@@ -201,10 +203,15 @@ export const RECETAS = {
   'recalentar-dos': [['Se enfrió', recalentar], ['Recalentada', async (t) => { await recalentar(t); await t.toca('.duo-full .btn--gold'); await t.pasa(8000) }]],
 
   'casita-primera': [['Te pide ayuda', casitaNueva], ['Señala la cama', senala], ['Te agradece', async (t) => { await senala(t); await t.toca('.scard'); await t.pasa(5000) }]],
-  tienda: [['Cama', tienda(0)], ['Mesa', tienda(1)], ['Paredes', tienda(2)], ['Ventana', tienda(3)], ['Piso', tienda(4)], ['Paucho', tienda(5)]],
+  tienda: [
+    ['Descanso', tienda(0)], ['Mobiliario', tienda(1)], ['Objetos personales', tienda(2)], ['Decoración', tienda(3)],
+    ['Gauchito: cabeza', suRopa('Cabeza')], ['Gauchito: cuello', suRopa('Cuello')], ['Gauchito: cuerpo', suRopa('Cuerpo')], ['Gauchito: racha', suRopa('Racha')],
+    ['Antes de comprar', pideDe(0, 'Algodón')],
+  ],
   'tienda-no': [
-    ['No alcanzan las herraduras', tab(CASITA, taller({ coins: 5 }), 5000)],
-    ['Algo que todavía no se puede', async (t) => { await tienda(0, { dias: 12 })(t); await t.toca('.scard:has(.scard__star)'); await t.pasa(5000) }],
+    ['No alcanzan las herraduras', pideDe(0, 'Algodón', { coins: 5 })],
+    ['Algo que todavía no se puede', pideDe(0, 'Estancia')],
+    ['Falta la mesa', pideDe(2, 'Calabaza')],
   ],
 
   desbloqueo: [['Encargos', seAbre('encargos')], ['Casita', seAbre('casita')], ['Paucho', seAbre('paucho')], ['Mapa', seAbre('areas')]],
