@@ -61,6 +61,16 @@ const sale = async (t) => { await llena(t); await t.toca('.ptalk'); await t.pasa
 const lista = (jobsDone, mas) => inicio(avanzada({ jobsDone, work: { status: 'done', startedAt: null }, ...mas }), 9000)
 const muestra = (j, mas) => async (t) => { await lista(j, mas)(t); await t.boton(); await t.pasa(12000) }
 const sigue = async (t) => { await muestra(1)(t); await t.toca('.ptalk'); await t.pasa(1500) }
+/** The abuelo's video that plays once area `a` (from 1) is celebrated, got to the way a person does. */
+const arranca = (t) => t.js(() => document.querySelector('.opening__video').dispatchEvent(new Event('playing')))
+const recuerdo = (a, sigue = true) => async (t) => {
+  await muestra(a * 3 - 1, a > 1 ? { dog: { arrived: true, name: 'Lucero' } } : {})(t)
+  await t.toca('.ptalk'); await t.pasa(6000) // the celebration, up to Paucho
+  await t.toca('.adone .ptalk'); await t.pasa(600) // his whole line
+  await t.toca('.adone .btn--gold'); await t.pasa(300)
+  if (!(await t.hay('.opening__video'))) throw new Error('no salió el video')
+  if (sigue) { await arranca(t); await t.pasa(1500) } else await t.pasa(2000)
+}
 const areaLista = async (t) => { await muestra(2)(t); await t.toca('.ptalk'); await t.pasa(4000) }
 
 // ── racha
@@ -158,6 +168,10 @@ export const RECETAS = {
   trabajando: [['Lista para empezar', inicio(avanzada({ energy: 30, work: { status: 'ready', startedAt: null } }))], ['Trabajando', inicio((t) => avanzada({ energy: 0, work: trabajando(t) }))]],
   'obra-lista': [['Te recibe', lista(1)], ['Te la muestra', muestra(1)], ['Lo que sigue', sigue]],
   'area-lista': [['El título', areaLista], ['Qué viene ahora', async (t) => { await areaLista(t); await t.pasa(14000) }]],
+  recuerdos: [
+    ...['Área 1 → El taller', 'Área 2 → Lucero', 'Área 3 → El quincho', 'Área 4 → La laguna', 'Área 5 → La estación'].map((n, i) => [n, recuerdo(i + 1)]),
+    ['Si el video no arranca solo', recuerdo(1, false)],
+  ],
   'nombres-obras': [['Pantalla', inicio(avanzada())]],
 
   'mate-diario': [

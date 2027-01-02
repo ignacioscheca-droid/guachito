@@ -298,6 +298,14 @@
   },
   {
    "flow": "obras",
+   "id": "recuerdos",
+   "title": "Videos entre área y área",
+   "when": "Al completar cada una de las primeras cinco áreas, antes de entrar a la siguiente: 10 segundos de Paucho de chico con su abuelo en el lugar que viene. Cada uno sale una sola vez. 🔇 activa el sonido.",
+   "removed": "De «Área completada» se pasaría directo a la próxima área.",
+   "removable": true
+  },
+  {
+   "flow": "obras",
    "id": "nombres-obras",
    "title": "Nombres de las áreas y las obras",
    "when": "Se usan en toda la app: el mapa, los avisos y lo que dice Paucho.",

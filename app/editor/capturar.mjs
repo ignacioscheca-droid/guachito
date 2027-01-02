@@ -131,7 +131,8 @@ function fase(browser, url, busca) {
         for (const i of app.querySelectorAll('input')) i.setAttribute('value', i.value)
         const c = (window.__copia = app.cloneNode(true))
         for (const e of c.querySelectorAll('.testfab, .arrive-veil, script')) e.remove()
-        for (const v of c.querySelectorAll('video')) { const i = document.createElement('img'); i.className = v.className; i.src = 'a/intro.webp'; i.alt = ''; v.replaceWith(i) }
+        // a video is its still, and the file the Editor plays over it in the phone
+        for (const v of c.querySelectorAll('video')) { const i = document.createElement('img'), n = v.getAttribute('src').match(/([\w-]+)\.mp4$/)[1]; i.className = v.className; i.src = `a/video_${n}.webp`; i.dataset.video = `video/${n}.mp4`; i.alt = ''; v.replaceWith(i) }
         // a line that is still typing itself, and the rest of it, are one text
         for (const e of c.querySelectorAll('.sk-bubble')) e.textContent = e.textContent
         c.normalize()

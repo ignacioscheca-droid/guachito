@@ -204,9 +204,9 @@ fs.rmSync(path.join(salida, '.css'), { recursive: true })
 // the pictures the screens and the styles use
 const todo = [css, JSON.stringify(tpl), ...fs.readdirSync(path.join(salida, 'flujos')).map((f) => fs.readFileSync(path.join(salida, 'flujos', f), 'utf8'))].join('\n')
 let peso = 0
-const imgs = new Set([...todo.matchAll(/(?:src=\\?"|url\(["']?)(a\/[\w./-]+)/g)].map((m) => m[1]))
+const imgs = new Set([...todo.matchAll(/(?:src=\\?"|url\(["']?|data-video=\\?")((?:a|video)\/[\w./-]+)/g)].map((m) => m[1]))
 for (const i of imgs) {
-  const de = i === 'a/intro.webp' ? path.join(aqui, 'intro.webp') : path.join(app, 'public', i)
+  const de = i.startsWith('a/video_') ? path.join(aqui, i.slice(2)) : path.join(app, 'public', i) // the videos' stills live here
   if (!fs.existsSync(de)) { fallas.push({ id: 'imágenes', label: i, error: 'no está en public/' }); continue }
   fs.mkdirSync(path.dirname(path.join(salida, i)), { recursive: true }); fs.copyFileSync(de, path.join(salida, i)); peso += fs.statSync(de).size
 }

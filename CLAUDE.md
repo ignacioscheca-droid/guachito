@@ -316,6 +316,11 @@ C ceremonias, U interfaz, P ritmo, T técnica), each marked "Automático", "Juez
   where the video's soundtrack stopped. Played → the name screen fades in over `--intro-cream`
   (#fef4de, the video's last frame as browsers decode it) (it does without the fade if the video never played: error or prefers-reduced-motion).
   "Ver el onboarding" in the test menu replays it too.
+- Videos between areas (2026-12-31): closing each of the first five areas plays a 10 s memory of Paucho as a boy with his
+  abuelo in the place that comes next, so the player wants to restore it: `taller`, `lucero`, `quincho`, `laguna`, `estacion`
+  (`public/video/`, the owner made them with ChatGPT). It goes after `AreaDone`'s «¡Arranquemos!» and before Home
+  (`memories` and `afterJob` in App.tsx; the player is `Intro` with its `clip`), once each (`gauchito.<clip>Seen`), skippable;
+  the test menu replays them. In the Editor they are «Videos entre área y área» (tab «Barra y obras»), and they really play.
 - Onboarding (`app/src/screens/Onboarding.tsx`), shortened 2026-10-29 (owner's call after reviewing
   every flow), and again 2026-12-22 from the owner's edits in the «Editor» artifact
   (https://claude.ai/artifact/7rXwqykYcuKpaXBkJSfi9m): the mate scene and `FirstGift` are gone. There is ONE mate.

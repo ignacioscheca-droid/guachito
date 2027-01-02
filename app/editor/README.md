@@ -17,6 +17,7 @@ muestra todas las pantallas de la app con sus textos editables. Se genera desde 
 | `recetas.mjs` | cómo llegar a cada pantalla en la app: una partida guardada y qué tocar |
 | `catalogo.mjs` | lee todos los textos del código |
 | `capturar.mjs` | abre la app con el reloj y el azar fijos y copia cada pantalla |
+| `video_*.webp` | el cuadro fijo de cada video de `public/video/` (un video nuevo necesita el suyo, con su nombre, a 585 px de ancho). El teléfono del Editor reproduce el video de verdad, en silencio y en bucle; 🔇 le pone sonido |
 | `respuestas.json` (en la salida) | la pestaña «Hábitos por respuesta»: sale sola de `AREAS` y `PROPOSED` (`game/aboutYou.ts`, `game/content.ts`) |
 | `sin-pantalla.json` | textos del código que no son para la persona |
 

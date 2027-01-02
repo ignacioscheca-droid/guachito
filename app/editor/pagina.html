@@ -193,6 +193,15 @@ function mount(host,html){
   r.innerHTML='<div class="app">'+html+'</div>';
   r.querySelectorAll('button,input,a').forEach(e=>e.tabIndex=-1);paint(r);return r;
 }
+/* the phone plays the app's videos, over and over; the strip keeps their still */
+function videos(r){
+  for(const i of r.querySelectorAll('img[data-video]')){
+    const v=el('video',{className:i.className,src:i.dataset.video,poster:i.getAttribute('src'),muted:true,loop:true,playsInline:true,preload:'auto'});
+    const b=r.querySelector('.opening__sound');if(!b)continue; // the state where it didn't start
+    i.replaceWith(v);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{});
+    b.tabIndex=0;b.style.cursor='pointer';b.onclick=e=>{e.stopPropagation();v.muted=!v.muted;b.textContent=v.muted?'🔇':'🔊';b.setAttribute('aria-label',v.muted?'Activar el sonido':'Silenciar');if(v.paused)v.play().catch(()=>{})};
+  }
+}
 function light(key){
   const r=$('phone').shadowRoot;if(!r)return;
   r.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
@@ -225,7 +234,7 @@ function mode(m){
   $('view').querySelectorAll('textarea').forEach(grow);fit();
 }
 function showPhone(){
-  const s=SCREENS[cur];slotKey=s.slot?(s.extra.includes(slotKey)?slotKey:s.extra[0]):null;const r=mount($('phone'),htmlOf(s,st));
+  const s=SCREENS[cur];slotKey=s.slot?(s.extra.includes(slotKey)?slotKey:s.extra[0]):null;const r=mount($('phone'),htmlOf(s,st));videos(r);
   if(s.states[st].focus){const n=r.querySelector(s.states[st].focus);for(let p=n?.parentElement;p;p=p.parentElement)if(p.scrollHeight>p.clientHeight+4&&/auto|scroll/.test(getComputedStyle(p).overflowY)){p.scrollTop+=(n.getBoundingClientRect().top-p.getBoundingClientRect().top)/($('phone').getBoundingClientRect().width/390)-12;break}}
   $('phone').style.opacity=isOff(s)?.4:1;$('gone').hidden=!isOff(s);
   $('states').replaceChildren(...(s.states.length>1?s.states.map((x,i)=>{const b=el('button',{textContent:x.label,onclick:()=>{st=i;showPhone()}});b.setAttribute('aria-pressed',i===st);return b}):[]));
